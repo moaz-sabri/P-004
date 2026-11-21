@@ -17,6 +17,7 @@
     this.token = "";
     this.user = this._loadUser();
     this.listeners = [];
+    this.sessionVersion = 0;
   }
 
   AuthManager.prototype._loadUser = function () {
@@ -173,17 +174,27 @@
   };
 
   AuthManager.prototype.logout = function () {
-    fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(function (err) {
+    var self = this;
+    var version = ++this.sessionVersion;
+    var request = fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "include",
+      cache: "no-store"
+    }).catch(function (err) {
       console.warn("Logout request failed; local session cleared:", err);
     });
     this.token = "";
     this.user = null;
     localStorage.removeItem(USER_KEY);
     this._notify();
+    return request.then(function () {
+      return version;
+    });
   };
 
   AuthManager.prototype.verifySession = function () {
     var self = this;
+    var version = this.sessionVersion;
     var U = global.StudioUtils;
     var options = {
       headers: { "Authorization": self.token ? "Bearer " + self.token : "" },
@@ -196,6 +207,7 @@
 
     return fetcher
       .then(function (data) {
+        if (version !== self.sessionVersion) return null;
         if (data && data.success && data.user) {
           self.user = data.user;
           localStorage.setItem(USER_KEY, JSON.stringify(data.user));
@@ -207,6 +219,7 @@
       })
       .catch(function () {
         // If offline or network error, keep cached user session
+        if (version !== self.sessionVersion) return null;
         return self.user;
       });
   };
