@@ -66,7 +66,7 @@
       '  <div class="card-footer">',
       '    <select class="phase-select" data-action="change-phase" data-id="' + proj.id + '" aria-label="المرحلة">',
       phases.map(function (ph) {
-        return '<option value="' + ph.id + '" ' + (Number(ph.id) === Number(proj.phase) ? "selected" : "") + '>' + ph.label + '</option>';
+        return '<option value="' + ph.id + '" ' + (Number(ph.id) === Number(proj.phase) ? "selected" : "") + '>' + U.escapeHtml(ph.label) + '</option>';
       }).join(""),
       '    </select>',
       '    <button class="btn btn-secondary btn-sm" data-action="open-project-tasks" data-project-id="' + proj.id + '" title="عرض المهام المرتبطة">فتح المهام</button>',

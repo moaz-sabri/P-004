@@ -1,6 +1,6 @@
 # دفتر | Daftar
 
-تطبيق Offline-First لإدارة المشاريع والمهام والمواعيد والعملاء. يعمل بدون حساب على الجهاز، ويزامن مع الخادم بعد تسجيل الدخول.
+تطبيق Offline-First لإدارة المشاريع والمهام والمواعيد والعملاء. يعمل بدون حساب على الجهاز فقط، وبالحساب تُزامَن البيانات. ويستمر العمل دون اتصال.
 
 **التقنيات:** Vanilla JS + CSS + Webpack، PHP 8.4 (PDO)، MySQL 8، Nginx، Docker.
 
@@ -34,6 +34,8 @@ npm test
 npm run test:php
 API_URL=http://localhost:8080/api npm run test:api   # على قاعدة تجريبية فقط
 ```
+
+سير المشروع: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — فكرة المنتج: [docs/PRODUCT.md](docs/PRODUCT.md)
 
 المساهمة: [CONTRIBUTING.md](CONTRIBUTING.md) — النشر: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — الخطة: [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md)
 

@@ -14,6 +14,8 @@
     if (global.StudioSync) global.StudioSync.reset();
     if (global.StudioStore) global.StudioStore.clearLocal();
     localStorage.removeItem(OWNER_KEY);
+    // After leaving an account, ask again how to continue.
+    localStorage.removeItem("studio_guest");
   }
 
   // Guest data (no owner) is kept and claimed; another account's data is removed.

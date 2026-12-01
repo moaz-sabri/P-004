@@ -645,12 +645,17 @@
     if (resetDataBtn) {
       resetDataBtn.addEventListener("click", function () {
         M.openConfirmModal({
-          title: "إعادة ضبط المصنع",
-          message: "هل تريد حقاً استعادة البيانات الافتراضية وحذف أي تعديلات حالية؟",
-          confirmText: "نعم، استعد البيانات الافتراضية",
+          title: "مسح بيانات هذا الجهاز",
+          message: "ستُمسح البيانات المحفوظة هنا، ومنها أي تعديلات لم تُرفع بعد. ما رُفع إلى حسابك يعود بالمزامنة.",
+          confirmText: "نعم، امسح",
           onConfirm: function () {
-            S.resetDefaults();
-            M.showToast("تمت استعادة البيانات الافتراضية بنجاح", "success");
+            S.clearLocal();
+            // Forget the sync position so the account's data is downloaded again.
+            if (global.StudioSync) {
+              global.StudioSync.reset();
+              global.StudioSync.sync();
+            }
+            M.showToast("تم مسح بيانات هذا الجهاز", "success");
           }
         });
       });

@@ -183,7 +183,7 @@
       topToolbarHtml += [
         '<div class="online-auth-notice">',
         '  <div class="online-auth-notice-text">',
-        '    <strong>⚠️ أنت متصل بالإنترنت:</strong> لحفظ التعديلات ومشاركتها بين أجهزتك، سجّل الدخول أو أنشئ حساباً. يمكنك المتابعة محلياً دون حساب، وستُنقل بياناتك عند تسجيل الدخول.',
+        '    <strong>بدون حساب:</strong> بياناتك على هذا الجهاز فقط.',
         '  </div>',
         '  <div class="online-auth-notice-actions">',
         '    <button class="btn btn-sm" id="agendaAuthPromptBtn">تسجيل الدخول / إنشاء حساب</button>',

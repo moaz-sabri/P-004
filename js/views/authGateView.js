@@ -29,35 +29,15 @@
     this.checkGate();
   };
 
-  /**
-   * Determine whether the auth gate should lock the app.
-   * - Web / Online (HTTP / HTTPS / localhost): MUST be logged in. Guest not allowed.
-   * - Local standalone / Offline file (file:/// or installed PWA disconnected): Guest allowed.
-   */
+  // Set when the user chose to work without an account on this device.
+  var GUEST_KEY = "studio_guest";
+
+  /** On the web the app asks for an account first, unless the user chose to stay local. */
   AuthGateView.prototype.shouldLock = function () {
     var Auth = global.StudioAuth;
-    if (!Auth) return false;
-    if (Auth.isLoggedIn()) return false;
-
-    // Local downloaded file mode (file://)
-    if (window.location.protocol === "file:") {
-      return false;
-    }
-
-    // Offline-first: browsing the web app without a network must remain usable
-    // locally. Login is required only when the network is actually available.
-    if (!navigator.onLine) {
-      return false;
-    }
-
-    // Installed PWA running while offline
-    var isStandalonePwa = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
-    if (isStandalonePwa && !navigator.onLine) {
-      return false;
-    }
-
-    // In all web scenarios, lock until user logs in or registers
-    return true;
+    if (!Auth || Auth.isLoggedIn()) return false;
+    if (window.location.protocol === "file:" || !navigator.onLine) return false;
+    return localStorage.getItem(GUEST_KEY) !== "1";
   };
 
   AuthGateView.prototype.checkGate = function () {
@@ -100,13 +80,13 @@
       '        </svg>',
       '      </div>',
       '      <h2 class="auth-gate-title">دفتر</h2>',
-      '      <p class="auth-gate-subtitle">تسجيل الدخول ومزامنة المواعيد والمشاريع</p>',
+      '      <p class="auth-gate-subtitle">مواعيدك ومهامك ومشاريعك</p>',
       '    </div>',
 
       '    <div class="auth-gate-notice">',
       '      <div class="auth-notice-icon">🔒</div>',
       '      <div class="auth-notice-text">',
-      '        <strong>مرحباً بك!</strong> تسجيل الدخول مطلوب فقط للمزامنة السحابية عند توفر الإنترنت. يمكنك متابعة العمل محلياً دون اتصال، ثم تسجيل الدخول لاحقاً لمزامنة بياناتك.',
+      '        <strong>مرحباً بك!</strong> الحساب يحفظ خطتك ويزامنها بين أجهزتك.',
       '      </div>',
       '    </div>',
 
@@ -165,7 +145,8 @@
       '      </button>',
       '    </form>',
 
-      // Local Standalone PWA Section
+      '    <button type="button" class="btn btn-secondary btn-block" id="gateGuestBtn" style="margin-top: 10px;">المتابعة بدون حساب</button>',
+      '    <p class="gate-guest-note">تبقى بياناتك على هذا الجهاز فقط، دون مزامنة. وتنتقل إلى حسابك إن سجّلت لاحقاً.</p>',
       '  </div>',
       '</div>'
     ].join("");
@@ -184,8 +165,6 @@
     var formLogin = document.getElementById("gateLoginForm");
     var formReg = document.getElementById("gateRegisterForm");
     var errBox = document.getElementById("gateErrorBox");
-    var installBtn = document.getElementById("gateInstallAppBtn");
-    var installGuide = document.getElementById("gateInstallGuide");
 
     function clearInputErrors() {
       var inputs = document.querySelectorAll("#authGateContainer .form-control");
@@ -220,31 +199,13 @@
     }
 
     // PWA Install Button Handler
-    if (installBtn) {
-      installBtn.addEventListener("click", function () {
-        var appInst = global.StudioAppInstance;
-        if (appInst && appInst.deferredInstallPrompt) {
-          appInst.deferredInstallPrompt.prompt();
-          appInst.deferredInstallPrompt.userChoice.then(function (choice) {
-            if (choice && choice.outcome === "accepted") {
-              if (M) M.showToast("تم تثبيت التطبيق بنجاح! يمكنك الآن استخدامه محلياً.", "success");
-            }
-            appInst.deferredInstallPrompt = null;
-          });
-        } else {
-          if (installGuide) {
-            installGuide.innerHTML = [
-              '<div class="install-guide-box">',
-              '  <strong>طريقة التثبيت السريع:</strong>',
-              '  <ol style="margin: 8px 16px 0 0; padding: 0; font-size: 0.84rem; line-height: 1.6;">',
-              '    <li>اضغط على رمز التثبيت <strong>(⊕)</strong> في شريط عنوان المتصفح، أو من قائمة المتصفح <strong>(⋮)</strong> اختر <strong>"تثبيت التطبيق"</strong> (Install App).</li>',
-              '    <li>بعد التثبيت، سيفتح التطبيق في نافذة مستقلة كبرنامج كامل يعمل بدون إنترنت وبدون حساب.</li>',
-              '  </ol>',
-              '</div>'
-            ].join("");
-            installGuide.style.display = "block";
-          }
-        }
+    var guestBtn = document.getElementById("gateGuestBtn");
+    if (guestBtn) {
+      guestBtn.addEventListener("click", function () {
+        localStorage.setItem(GUEST_KEY, "1");
+        self.checkGate();
+        if (global.StudioAppInstance) global.StudioAppInstance.render();
+        if (M) M.showToast("بياناتك محفوظة على هذا الجهاز فقط. يمكنك إنشاء حساب لاحقاً.", "info", 5000);
       });
     }
 

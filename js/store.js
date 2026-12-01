@@ -898,7 +898,7 @@
   };
 
   Store.prototype.exportData = function () {
-    return JSON.stringify(this.state, null, 2);
+    return JSON.stringify(Object.assign({}, this.state, { projectPhases: this.getProjectPhases() }), null, 2);
   };
 
   Store.prototype.importData = function (jsonString) {
@@ -910,7 +910,8 @@
       // Ids and colors end up inside HTML attributes.
       var safeId = /^[A-Za-z0-9_-]{1,64}$/;
       var rows = parsed.projects.concat(parsed.items, parsed.clients || [], parsed.categories || []);
-      var unsafe = rows.some(function (row) {
+      var badPhase = (parsed.projectPhases || []).some(function (p) { return !p || !isFinite(Number(p.id)); });
+      var unsafe = badPhase || rows.some(function (row) {
         return !row || !safeId.test(String(row.id)) || (row.color && !/^#[0-9a-fA-F]{3,8}$/.test(row.color));
       });
       if (unsafe) {
@@ -931,6 +932,7 @@
         .forEach(function (group) {
           group[1].forEach(function (row) { syncEnqueue(group[0], row.id, "create", row); });
         });
+      if (Array.isArray(parsed.projectPhases)) this.saveProjectPhases(parsed.projectPhases);
       this._notify();
       return { success: true };
     } catch (e) {

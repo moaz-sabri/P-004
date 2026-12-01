@@ -188,3 +188,7 @@ body {
 .weekday-picker { display: flex; flex-wrap: wrap; gap: 8px 14px; border: 0; padding: 0; }
 .weekday-picker legend { margin-bottom: 6px; font-weight: 600; }
 .weekday-picker label { display: inline-flex; gap: 4px; align-items: center; }
+
+/* The guide lists itself as a fifth link. */
+@media (max-width: 640px) { body[data-page="guide"] .main-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gate-guest-note { margin-top: 8px; color: var(--ink-muted); font-size: .8rem; text-align: center; }

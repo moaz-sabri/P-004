@@ -78,3 +78,14 @@ test("a linked item waits for the earlier one and cannot form a loop", () => {
   store.toggleItemDone(first.id);
   assert.equal(store.getBlocker(second), null);
 });
+
+test("a backup carries custom project phases", () => {
+  const source = loadStore();
+  const phases = source.getProjectPhases();
+  phases[0].label = "idea";
+  source.saveProjectPhases(phases);
+
+  const target = loadStore();
+  assert.equal(target.importData(source.exportData()).success, true);
+  assert.equal(target.getProjectPhases()[0].label, "idea");
+});
