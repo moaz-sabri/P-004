@@ -31,6 +31,7 @@
     this.token = "";
     this.user = this._loadUser();
     this.listeners = [];
+    this.sessionVersion = 0;
   }
 
   AuthManager.prototype._loadUser = function () {
@@ -191,6 +192,7 @@
   // Explicit sign-out: upload what is pending, then remove the account's data from this device.
   AuthManager.prototype.logout = function () {
     var self = this;
+<<<<<<< HEAD
     var sync = global.StudioSync;
     var flush = sync && sync.queue.length ? sync.sync() : Promise.resolve();
 
@@ -204,6 +206,15 @@
       self._endSession();
       clearDeviceData();
       return true;
+=======
+    var version = ++this.sessionVersion;
+    var request = fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "include",
+      cache: "no-store"
+    }).catch(function (err) {
+      console.warn("Logout request failed; local session cleared:", err);
+>>>>>>> 806ce51e8cbd342c61931fe7e79f50aec5847526
     });
   };
 
@@ -213,10 +224,14 @@
     this.user = null;
     localStorage.removeItem(USER_KEY);
     this._notify();
+    return request.then(function () {
+      return version;
+    });
   };
 
   AuthManager.prototype.verifySession = function () {
     var self = this;
+    var version = this.sessionVersion;
     var U = global.StudioUtils;
     var options = {
       headers: { "Authorization": self.token ? "Bearer " + self.token : "" },
@@ -229,6 +244,7 @@
 
     return fetcher
       .then(function (data) {
+        if (version !== self.sessionVersion) return null;
         if (data && data.success && data.user) {
           self.user = data.user;
           takeOwnership(data.user);
@@ -241,6 +257,7 @@
       })
       .catch(function () {
         // If offline or network error, keep cached user session
+        if (version !== self.sessionVersion) return null;
         return self.user;
       });
   };

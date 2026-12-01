@@ -44,6 +44,12 @@
       return false;
     }
 
+    // Offline-first: browsing the web app without a network must remain usable
+    // locally. Login is required only when the network is actually available.
+    if (!navigator.onLine) {
+      return false;
+    }
+
     // Installed PWA running while offline
     var isStandalonePwa = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
     if (isStandalonePwa && !navigator.onLine) {
@@ -100,7 +106,7 @@
       '    <div class="auth-gate-notice">',
       '      <div class="auth-notice-icon">🔒</div>',
       '      <div class="auth-notice-text">',
-      '        <strong>مرحباً بك!</strong> لحماية بياناتك ومزامنة أعمالك مع الخادم السحابي، يلزم تسجيل الدخول أو إنشاء حساب جديد. إذا كنت تفضل العمل على جهازك محلياً بدون حساب وبدون إنترنت، يمكنك تثبيت التطبيق بالزر المخصص أدناه.',
+      '        <strong>مرحباً بك!</strong> تسجيل الدخول مطلوب فقط للمزامنة السحابية عند توفر الإنترنت. يمكنك متابعة العمل محلياً دون اتصال، ثم تسجيل الدخول لاحقاً لمزامنة بياناتك.',
       '      </div>',
       '    </div>',
 
@@ -164,23 +170,6 @@
       '    </form>',
 
       // Local Standalone PWA Section
-      '    <div class="auth-gate-local-box">',
-      '      <div class="local-box-icon">💻</div>',
-      '      <div class="local-box-content">',
-      '        <div class="local-box-title">ترغب بالعمل بدون حساب وبدون إنترنت؟</div>',
-      '        <p class="local-box-desc">يمكنك تثبيت دفتر كبرنامج محلي على جهازك للعمل بدون إنترنت وبدون حساب، مع إمكانية المزامنة لاحقاً عند إنشاء حساب.</p>',
-      '        <button type="button" class="btn btn-secondary btn-install-local" id="gateInstallAppBtn">',
-      '          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">',
-      '            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>',
-      '            <line x1="8" y1="21" x2="16" y2="21"/>',
-      '            <line x1="12" y1="17" x2="12" y2="21"/>',
-      '          </svg>',
-      '          <span>تثبيت النسخة المحلية على الجهاز (بدون حساب)</span>',
-      '        </button>',
-      '        <div id="gateInstallGuide" class="install-guide-text" style="display:none;"></div>',
-      '      </div>',
-      '    </div>',
-
       '  </div>',
       '</div>'
     ].join("");

@@ -133,11 +133,12 @@
       for (var opt in options) finalOptions[opt] = options[opt];
     }
 
-    if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
-      navigator.serviceWorker.ready.then(function (reg) {
-        reg.showNotification(title, finalOptions);
+    if ("serviceWorker" in navigator) {
+      return navigator.serviceWorker.ready.then(function (reg) {
+        return reg.showNotification(title, finalOptions);
+      }).catch(function () {
+        try { return new Notification(title, finalOptions); } catch (e) { return null; }
       });
-      return true;
     }
 
     try {

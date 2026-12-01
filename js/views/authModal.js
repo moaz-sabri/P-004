@@ -140,8 +140,14 @@
 
       if (logoutBtn) {
         logoutBtn.addEventListener("click", function () {
+<<<<<<< HEAD
           auth.logout().then(function (done) {
             if (!done) return;
+=======
+          logoutBtn.disabled = true;
+          logoutBtn.textContent = "جاري تسجيل الخروج...";
+          auth.logout().then(function () {
+>>>>>>> 806ce51e8cbd342c61931fe7e79f50aec5847526
             closeDialog();
             location.reload();
           });
