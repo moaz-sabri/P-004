@@ -1,0 +1,26 @@
+<dialog id="notificationDialog">
+  <div class="modal-header">
+    <h3>مركز التنبيهات والإشعارات</h3>
+    <button class="btn-icon" data-dialog-close aria-label="إغلاق">✕</button>
+  </div>
+  <div style="margin: 14px 0;">
+    <div id="notifStatusText" style="margin-bottom: 12px; font-size: 0.92rem;"></div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;">
+{% if compactNotifications %}
+      <button class="btn btn-secondary btn-sm" onclick="StudioNotifications.playChime()">🔊 اختبار النغمة</button>
+      <button class="btn btn-secondary btn-sm" onclick="StudioNotifications.testNotification()">🔔 تجربة إشعار</button>
+{% else %}
+      <button class="btn btn-sm" id="requestPermBtn">تفعيل إشعارات سطح المكتب</button>
+      <button class="btn btn-secondary btn-sm" id="testChimeBtn">🔊 اختبار نغمة التنبيه</button>
+      <button class="btn btn-secondary btn-sm" id="testNotifBtn">🔔 إرسال إشعار تجريبي</button>
+{% endif %}
+    </div>
+
+    <h4 style="font-size: 0.95rem; margin-bottom: 8px; color: var(--ink-secondary);">المواعيد والمهام العاجلة:</h4>
+    <div id="notifTasksList" style="max-height: 220px; overflow-y: auto;"></div>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn btn-secondary" data-dialog-close>إغلاق</button>
+  </div>
+</dialog>

@@ -1,0 +1,21 @@
+{% extends 'layouts/base.twig' %}
+
+{% block body %}
+<main class="app-container">
+  {% include 'partials/header.twig' %}
+  <div id="authGateContainer" style="display:none;"></div>
+  {% include 'partials/nav.twig' %}
+  {% block content %}{% endblock %}
+</main>
+
+{% block quickAdd %}
+{% include 'partials/speed-dial.twig' %}
+{% endblock %}
+
+{% include 'dialogs/notification.twig' %}
+{% include 'dialogs/task.twig' %}
+{% include 'dialogs/project.twig' %}
+{% block dialogs %}{% endblock %}
+{% include 'dialogs/confirm.twig' %}
+{% include 'dialogs/category-manager.twig' %}
+{% endblock %}

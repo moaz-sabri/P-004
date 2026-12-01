@@ -1,0 +1,24 @@
+{% extends 'layouts/app.twig' %}
+
+{% set page = 'settings' %}
+{% set compactNotifications = true %}
+{% set activeTab = 'settings' %}
+{% set title = 'إعدادات النظام والنسخ' %}
+{% set heading = 'إعدادات النظام والنسخ الاحتياطي' %}
+{% set description = 'إعدادات النظام والنسخ الاحتياطي - إدارة التنبيهات، المظهر، وحفظ واستعادة البيانات محلياً' %}
+
+{% block content %}
+{% include 'partials/help-link.twig' with { class: 'settings-help-link', anchor: 'tips', title: 'شرح النسخ الاحتياطي والتنبيهات والعمل دون إنترنت', label: 'شرح الإعدادات', text: 'تحتاج شرحًا للإعدادات؟' } %}
+<div class="settings-grid">
+  {% include 'settings/sync.twig' %}
+  {% include 'settings/account.twig' %}
+  {% include 'settings/calendar.twig' %}
+  {% include 'settings/theme.twig' %}
+  {% include 'settings/notifications.twig' %}
+  {% include 'settings/categories.twig' %}
+  {% include 'settings/backup.twig' %}
+  {% include 'settings/reset.twig' %}
+</div>
+{% endblock %}
+
+{% block quickAdd %}{% endblock %}

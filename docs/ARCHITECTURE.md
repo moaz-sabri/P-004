@@ -4,7 +4,7 @@
 ```text
 المتصفح (صفحات + localStorage)  ──/api──►  Nginx ──► PHP ──► MySQL
 ```
-التطبيق متعدد الصفحات: كل صفحة في `src/` تحمّل حزمة JS واحدة، و`data-page` يحدد العرض.
+التطبيق متعدد الصفحات: كل صفحة في `templates/pages/` تُبنى إلى HTML ثابت وتحمّل حزمة JS واحدة، و`data-page` يحدد العرض.
 
 ## دورة حياة التعديل
 1. المستخدم يحفظ من نافذة (`js/views/modal/`) أو يضغط زراً (`js/app/events.js`).
@@ -47,7 +47,19 @@
 1. `docker/mysql/init.sql`
 2. `SCHEMA` في `EntityRepository.php`
 3. `addItem` (أو ما يقابلها) و`applyServerChanges` في `store.js`
-4. النموذج في صفحات `src/`، وقراءته وكتابته في `js/views/modal/entities.js`
+4. النموذج في `templates/dialogs/`، وقراءته وكتابته في `js/views/modal/entities.js`
 5. اختبار في `tests/`، وسطر في جدول الحقول في [PRODUCT.md](PRODUCT.md)
 
 المخطط يُنشأ على قاعدة فارغة فقط. قبل وجود بيانات حقيقية يجب إضافة ترقيات.
+
+## القوالب
+| المجلد | المحتوى |
+|---|---|
+| `templates/layouts/` | `base` (الرأس `<head>`) و`app` (هيكل صفحات التطبيق) |
+| `templates/pages/` | ملف لكل صفحة، يحدد العنوان والمحتوى فقط |
+| `templates/partials/` | الرأس، التنقل، البحث، زر الإضافة |
+| `templates/dialogs/` | نافذة لكل ملف |
+| `templates/settings/` | بطاقة لكل ملف |
+| `templates/icons/` | أيقونات التنقل |
+
+صفحة جديدة: ملف في `pages/` يرث `layouts/app.twig`، وتبويب في `partials/nav.twig`، ومسار في `js/router.js` و`devServer` (في `webpack.config.js`).

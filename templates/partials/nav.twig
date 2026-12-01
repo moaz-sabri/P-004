@@ -1,0 +1,14 @@
+{% set tabs = [
+  { route: 'agenda', href: './', label: 'الأجندة' },
+  { route: 'projects', href: '/projects', label: 'المشاريع' },
+  { route: 'entities', href: '/entities', label: 'الجهات' },
+  { route: 'settings', href: '/settings', label: 'الإعدادات' },
+] %}
+<nav class="main-nav" aria-label="أقسام التطبيق الرئيسية">
+  {% for tab in tabs %}
+    <a href="{{ tab.href }}" class="nav-tab" data-route="{{ tab.route }}" aria-current="{{ tab.route == activeTab ? 'page' : 'false' }}">
+      {% include 'icons/' ~ tab.route ~ '.twig' %}
+      <span>{{ tab.label }}</span>
+    </a>
+  {% endfor %}
+</nav>

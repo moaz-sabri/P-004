@@ -2153,3 +2153,16 @@ body.auth-locked .app-header {
   margin-bottom: 0;
   justify-content: space-between;
 }
+
+.toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.toolbar-row > .search-box { flex: 1 1 220px; min-width: 0; }
+
+/* Narrow phones: let the title column shrink so the header never gets clipped. */
+@media (max-width: 480px) {
+  .app-header { grid-template-columns: minmax(0, 1fr) auto; }
+  .app-header .brand-section { min-width: 0; }
+  .app-header .brand-title { font-size: 1.1rem; }
+  .app-header .header-actions { gap: 4px; }
+  .app-header .header-actions > button { width: 36px; min-width: 36px; height: 36px; padding-inline: 0; justify-content: center; }
+  .app-header .header-actions > .btn-conflict-alert { width: auto; padding-inline: 8px; }
+}

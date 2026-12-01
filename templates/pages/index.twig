@@ -1,0 +1,15 @@
+{% extends 'layouts/app.twig' %}
+
+{% set page = 'agenda' %}
+{% set activeTab = 'agenda' %}
+{% set title = 'الأجندة والمواعيد' %}
+{% set heading = 'دفتر' %}
+{% set description = 'دفتر - نظام محلي متكامل لإدارة المشاريع، مهام التصميم، ومواعيد العملاء والتسليم بدون إنترنت' %}
+
+{% block content %}
+<div class="toolbar-section">
+  {% include 'partials/help-link.twig' with { anchor: 'daily-work', title: 'شرح إضافة وتعديل وإنهاء المهام', label: 'شرح المهام', text: 'كيف أتعامل مع المهام؟' } %}
+  {% include 'partials/search.twig' with { placeholder: 'ابحث عن مهمة، عميل، مشروع، أو هاتف... (اضغط / للبحث السريع)' } %}
+</div>
+<div id="viewContainer"></div>
+{% endblock %}

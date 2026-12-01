@@ -2,7 +2,7 @@
 
 تطبيق Offline-First لإدارة المشاريع والمهام والمواعيد والعملاء. يعمل بدون حساب على الجهاز فقط، وبالحساب تُزامَن البيانات. ويستمر العمل دون اتصال.
 
-**التقنيات:** Vanilla JS + CSS + Webpack، PHP 8.4 (PDO)، MySQL 8، Nginx، Docker.
+**التقنيات:** Vanilla JS + Twig + CSS + Webpack، PHP 8.4 (PDO)، MySQL 8، Nginx، Docker.
 
 ## التشغيل
 
@@ -22,7 +22,8 @@ phpMyAdmin اختياري: `docker compose --profile tools up -d`.
 api/            REST API
   repositories/ قراءة وكتابة الكيانات المتزامنة
   services/     قواعد المزامنة
-js/  css/  src/ مصادر الواجهة (src = صفحات HTML)
+templates/      قوالب Twig (تُبنى إلى HTML)
+js/  css/       مصادر الواجهة
 docker/         Nginx و PHP و مخطط MySQL
 tests/          اختبارات JS و PHP
 ```

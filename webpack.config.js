@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const Twig = require("twig");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
@@ -43,18 +44,31 @@ const SCRIPTS = [
   "./js/app/boot.js",
 ];
 
-// Discover every HTML template in src/ so any .html file is built and
-// injected with the bundled assets automatically, without having to register
-// it in a manual routing/page list.
-const SRC_DIR = path.resolve(__dirname, "src");
+// Pages are Twig templates rendered at build time, so the output stays static and works offline.
+// Every file in templates/pages becomes <name>.html.
+const TEMPLATES_DIR = path.resolve(__dirname, "templates");
 const PAGES = fs
-  .readdirSync(SRC_DIR)
-  .filter((file) => file.toLowerCase().endsWith(".html"))
+  .readdirSync(path.join(TEMPLATES_DIR, "pages"))
+  .filter((file) => file.endsWith(".twig"))
   .sort()
-  .map((file) => ({
-    name: path.basename(file, ".html"),
-    template: path.join(SRC_DIR, file),
-  }));
+  .map((file) => path.basename(file, ".twig"));
+
+Twig.cache(false);
+const renderPage = (name) => Twig.twig({
+  path: path.join(TEMPLATES_DIR, "pages", `${name}.twig`),
+  base: TEMPLATES_DIR,
+  async: false,
+  rethrow: true,
+}).render();
+
+// Rebuild in watch mode when any template changes.
+const watchTemplatesPlugin = {
+  apply(compiler) {
+    compiler.hooks.thisCompilation.tap("WatchTemplates", (compilation) => {
+      compilation.contextDependencies.add(TEMPLATES_DIR);
+    });
+  },
+};
 
 // Writes sw.js with the exact list of built files, so the cache never goes stale.
 const serviceWorkerPlugin = {
@@ -87,8 +101,8 @@ module.exports = (env, argv) => {
     ...PAGES.map(
       (page) =>
         new HtmlWebpackPlugin({
-          template: page.template,
-          filename: `${page.name}.html`,
+          templateContent: () => renderPage(page),
+          filename: `${page}.html`,
           inject: "body",
           chunks: ["main"],
           minify: isProd
@@ -110,6 +124,7 @@ module.exports = (env, argv) => {
         { from: "icons", to: "icons" },
         ],
     }),
+    watchTemplatesPlugin,
     serviceWorkerPlugin,
   ];
 
@@ -138,7 +153,7 @@ module.exports = (env, argv) => {
       chunkFilename: `js/[name].[contenthash:12].${revisionSuffix}.js`,
       assetModuleFilename: "assets/[hash][ext][query]",
       clean: {
-        // HTML is generated only from src/; stale build output is removed.
+        // HTML is generated only from templates/; stale build output is removed.
         keep: () => false,
       },
       publicPath: "./",

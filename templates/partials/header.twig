@@ -1,0 +1,50 @@
+<header class="app-header">
+  <div class="brand-section">
+    <h1 class="brand-title">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg>
+    <span>{{ heading }}</span>
+    </h1>
+    <p class="brand-date" id="todayDate">...</p>
+  </div>
+
+  <!-- Quick Metrics Stats Cards -->
+  <div class="stats-container" id="statsContainer"></div>
+
+  <!-- Header Actions -->
+  <div class="header-actions">
+    <!-- Sync Status Button -->
+    <button class="btn-sync-status" id="syncStatusBtn" title="حالة الاتصال وحفظ البيانات">
+      <span class="sync-bullet" id="syncStatusBullet"></span>
+      <span id="syncStatusText">دون اتصال</span>
+    </button>
+
+    <!-- Conflict Alert Badge -->
+    <button class="btn-conflict-alert" id="conflictAlertBtn" title="يوجد تعارض في المزامنة بحاجة للمراجعة" style="display:none;">
+      <span class="alert-icon">⚠️</span>
+      <span>تعارضات (<span id="conflictAlertCount">0</span>)</span>
+    </button>
+
+    <!-- User Profile Button -->
+    <button class="btn-user-profile" id="userProfileBtn" title="الملف الشخصي والحساب">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span id="userProfileName">دخول</span>
+    </button>
+
+    <!-- Notification Bell & Badge -->
+    <button class="btn-icon btn-notification" id="notifBtn" title="مركز الإشعارات والتنبيهات" aria-label="الإشعارات">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      <span class="notification-badge" id="notifBadge" style="display:none;">0</span>
+    </button>
+
+    <!-- Theme Switcher -->
+    <button class="btn-icon" id="themeToggleBtn" title="التبديل بين الوضع الليلي والنهاري" aria-label="تبديل الثيم">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/>
+        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+      </svg>
+    </button>
+  </div>
+</header>

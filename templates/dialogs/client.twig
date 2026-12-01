@@ -1,0 +1,26 @@
+<dialog id="clientDialog">
+  <div class="modal-header">
+    <h3 id="clientModalTitle">إضافة جهة جديدة</h3>
+    <button class="btn-icon" data-dialog-close aria-label="إغلاق">✕</button>
+  </div>
+  <form id="clientForm">
+    <div class="form-group">
+      <label for="clientName">اسم الجهة *</label>
+      <input id="clientName" class="form-control" placeholder="مثال: أ. عبد الله، شركة الأفق" required>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="clientPhone">رقم الهاتف (اختياري)</label>
+        <input id="clientPhone" type="tel" class="form-control" placeholder="05XXXXXXXX" dir="ltr">
+      </div>
+      <div class="form-group">
+        <label for="clientEmail">البريد (اختياري)</label>
+        <input id="clientEmail" type="email" class="form-control" placeholder="email@example.com" dir="ltr">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" data-dialog-close>إلغاء</button>
+      <button type="button" class="btn" onclick="StudioModalView.saveClient()">حفظ الجهة</button>
+    </div>
+  </form>
+</dialog>
