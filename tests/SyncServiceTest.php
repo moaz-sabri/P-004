@@ -30,4 +30,7 @@ SyncService::validateBatch([
     ],
 ]);
 
+check(SyncService::isValidId('a1b2c3d4'), 'normal id is valid');
+check(!SyncService::isValidId('x" onmouseover="y'), 'markup in id is rejected');
+
 fwrite(STDOUT, "PHP SyncService tests passed.\n");

@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `name` VARCHAR(100) NOT NULL DEFAULT '',
   `email` VARCHAR(100) DEFAULT '',
   `password_hash` VARCHAR(255) NOT NULL,
-  `role` VARCHAR(20) NOT NULL DEFAULT 'admin',
+  `role` VARCHAR(20) NOT NULL DEFAULT 'user',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX `idx_username` (`username`)
@@ -22,16 +22,18 @@ CREATE TABLE IF NOT EXISTS `users` (
 
 -- 2. Projects Table
 CREATE TABLE IF NOT EXISTS `projects` (
-  `id` VARCHAR(64) PRIMARY KEY,
+  `id` VARCHAR(64) NOT NULL,
   `user_id` INT NOT NULL,
   `name` VARCHAR(255) NOT NULL,
   `client` VARCHAR(255) DEFAULT '',
   `cid` VARCHAR(64) DEFAULT '',
   `phase` INT NOT NULL DEFAULT 0,
   `due` VARCHAR(50) DEFAULT '',
+  `client_ts` BIGINT NOT NULL DEFAULT 0,
   `is_deleted` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`, `user_id`),
   INDEX `idx_proj_user` (`user_id`),
   INDEX `idx_proj_due` (`due`),
   INDEX `idx_proj_deleted` (`is_deleted`),
@@ -40,7 +42,7 @@ CREATE TABLE IF NOT EXISTS `projects` (
 
 -- 3. Items / Tasks Table
 CREATE TABLE IF NOT EXISTS `items` (
-  `id` VARCHAR(64) PRIMARY KEY,
+  `id` VARCHAR(64) NOT NULL,
   `user_id` INT NOT NULL,
   `title` VARCHAR(255) NOT NULL,
   `kind` VARCHAR(50) NOT NULL DEFAULT 'task',
@@ -51,9 +53,13 @@ CREATE TABLE IF NOT EXISTS `items` (
   `who` VARCHAR(255) DEFAULT '',
   `phone` VARCHAR(50) DEFAULT '',
   `done` TINYINT(1) NOT NULL DEFAULT 0,
+  `type` VARCHAR(20) NOT NULL DEFAULT 'task',
+  `cancelled` TINYINT(1) NOT NULL DEFAULT 0,
+  `client_ts` BIGINT NOT NULL DEFAULT 0,
   `is_deleted` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`, `user_id`),
   INDEX `idx_items_user` (`user_id`),
   INDEX `idx_items_date` (`date`),
   INDEX `idx_items_pid` (`pid`),
@@ -63,16 +69,18 @@ CREATE TABLE IF NOT EXISTS `items` (
 
 -- 4. Clients Table
 CREATE TABLE IF NOT EXISTS `clients` (
-  `id` VARCHAR(64) PRIMARY KEY,
+  `id` VARCHAR(64) NOT NULL,
   `user_id` INT NOT NULL,
   `name` VARCHAR(255) NOT NULL,
   `phone` VARCHAR(50) DEFAULT '',
   `email` VARCHAR(100) DEFAULT '',
   `company` VARCHAR(255) DEFAULT '',
   `notes` JSON NULL,
+  `client_ts` BIGINT NOT NULL DEFAULT 0,
   `is_deleted` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`, `user_id`),
   INDEX `idx_clients_user` (`user_id`),
   INDEX `idx_clients_deleted` (`is_deleted`),
   CONSTRAINT `fk_clients_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
@@ -86,6 +94,7 @@ CREATE TABLE IF NOT EXISTS `categories` (
   `color` VARCHAR(50) DEFAULT '',
   `colorClass` VARCHAR(50) DEFAULT '',
   `icon` VARCHAR(50) DEFAULT '',
+  `client_ts` BIGINT NOT NULL DEFAULT 0,
   `is_deleted` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

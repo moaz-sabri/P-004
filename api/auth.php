@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware.php';
+require_once __DIR__ . '/services/SyncService.php';
+require_once __DIR__ . '/repositories/EntityRepository.php';
 require_once __DIR__ . '/authorization.php';
 
 $pdo = get_db_connection();
@@ -143,101 +145,21 @@ switch ($action) {
         $nowMs = (int)(microtime(true) * 1000);
         $claimedCount = 0;
 
-        // 1. Projects
-        $projects = is_array($input['projects'] ?? null) ? $input['projects'] : [];
-        $stmtProj = $pdo->prepare('
-            INSERT INTO projects (id, user_id, name, client, cid, phase, due, is_deleted)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 0)
-            ON DUPLICATE KEY UPDATE 
-                user_id = VALUES(user_id),
-                name = VALUES(name),
-                client = VALUES(client),
-                cid = VALUES(cid),
-                phase = VALUES(phase),
-                due = VALUES(due),
-                is_deleted = 0
-        ');
-        foreach ($projects as $p) {
-            if (empty($p['id']) || empty($p['name'])) continue;
-            $stmtProj->execute([
-                $p['id'],
-                $userId,
-                $p['name'],
-                $p['client'] ?? '',
-                $p['cid'] ?? '',
-                (int)($p['phase'] ?? 0),
-                $p['due'] ?? ''
-            ]);
-            log_change($pdo, $userId, 'project', $p['id'], 'create', 'offline', $p, $nowMs, 'applied');
-            $claimedCount++;
+        // Only rows the server does not have yet: never overwrite or resurrect.
+        $repository = new EntityRepository($pdo, $userId);
+        $pdo->beginTransaction();
+        foreach (['project' => 'name', 'item' => 'title', 'client' => 'name'] as $type => $required) {
+            $rows = $input[$type . 's'] ?? [];
+            foreach (is_array($rows) ? $rows : [] as $row) {
+                if (!is_array($row) || !SyncService::isValidId($row['id'] ?? null) || empty($row[$required])) continue;
+                $id = (string)$row['id'];
+                if ($repository->find($type, $id) !== null) continue;
+                $repository->save($type, $id, $row, $nowMs);
+                log_change($pdo, $userId, $type, $id, 'create', 'offline', $row, $nowMs, 'applied');
+                $claimedCount++;
+            }
         }
-
-        // 2. Items
-        $items = is_array($input['items'] ?? null) ? $input['items'] : [];
-        $stmtItem = $pdo->prepare('
-            INSERT INTO items (id, user_id, title, kind, date, time, pid, cid, who, phone, done, is_deleted)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
-            ON DUPLICATE KEY UPDATE 
-                user_id = VALUES(user_id),
-                title = VALUES(title),
-                kind = VALUES(kind),
-                date = VALUES(date),
-                time = VALUES(time),
-                pid = VALUES(pid),
-                cid = VALUES(cid),
-                who = VALUES(who),
-                phone = VALUES(phone),
-                done = VALUES(done),
-                is_deleted = 0
-        ');
-        foreach ($items as $it) {
-            if (empty($it['id']) || empty($it['title'])) continue;
-            $stmtItem->execute([
-                $it['id'],
-                $userId,
-                $it['title'],
-                $it['kind'] ?? 'task',
-                $it['date'] ?? '',
-                $it['time'] ?? '',
-                $it['pid'] ?? '',
-                $it['cid'] ?? '',
-                $it['who'] ?? '',
-                $it['phone'] ?? '',
-                !empty($it['done']) ? 1 : 0
-            ]);
-            log_change($pdo, $userId, 'item', $it['id'], 'create', 'offline', $it, $nowMs, 'applied');
-            $claimedCount++;
-        }
-
-        // 3. Clients
-        $clients = is_array($input['clients'] ?? null) ? $input['clients'] : [];
-        $stmtClient = $pdo->prepare('
-            INSERT INTO clients (id, user_id, name, phone, email, company, notes, is_deleted)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 0)
-            ON DUPLICATE KEY UPDATE 
-                user_id = VALUES(user_id),
-                name = VALUES(name),
-                phone = VALUES(phone),
-                email = VALUES(email),
-                company = VALUES(company),
-                notes = VALUES(notes),
-                is_deleted = 0
-        ');
-        foreach ($clients as $cl) {
-            if (empty($cl['id']) || empty($cl['name'])) continue;
-            $notesJson = isset($cl['notes']) ? json_encode($cl['notes'], JSON_UNESCAPED_UNICODE) : null;
-            $stmtClient->execute([
-                $cl['id'],
-                $userId,
-                $cl['name'],
-                $cl['phone'] ?? '',
-                $cl['email'] ?? '',
-                $cl['company'] ?? '',
-                $notesJson
-            ]);
-            log_change($pdo, $userId, 'client', $cl['id'], 'create', 'offline', $cl, $nowMs, 'applied');
-            $claimedCount++;
-        }
+        $pdo->commit();
 
         json_response([
             'success'       => true,

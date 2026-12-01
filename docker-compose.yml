@@ -22,12 +22,13 @@ services:
     volumes:
       - ./:/var/www/html
     environment:
+      APP_ENV: ${APP_ENV:-development}
       DB_HOST: ${DB_HOST:-db}
       DB_PORT: ${DB_PORT:-3306}
       DB_NAME: ${DB_NAME:-studio_planner}
       DB_USER: ${DB_USER:-studio_user}
-      DB_PASSWORD: ${DB_PASSWORD:-studio_secure_pass_2026}
-      AUTH_SECRET: ${AUTH_SECRET:-studio_secret_key_change_in_production_894872918237}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
     depends_on:
       db:
         condition: service_healthy
@@ -39,16 +40,16 @@ services:
     container_name: studio_planner_db
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-studio_root_pass_2026}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
       MYSQL_DATABASE: ${DB_NAME:-studio_planner}
       MYSQL_USER: ${DB_USER:-studio_user}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-studio_secure_pass_2026}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
     # MySQL remains private to the Docker network. Use a local override file if needed.
     volumes:
       - db_data:/var/lib/mysql
       - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-studio_root_pass_2026}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}"]
       interval: 5s
       timeout: 5s
       retries: 10

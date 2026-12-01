@@ -74,3 +74,12 @@ test("failed sync rejects and preserves pending changes", async () => {
   await assert.rejects(manager.sync(), /network down/);
   assert.equal(manager.queue.length, 1);
 });
+
+test("undo after delete sends a create, not the delete", () => {
+  const manager = loadManager(createStorage()).manager;
+  manager.enqueueChange("item", "i-1", "delete", {});
+  manager.enqueueChange("item", "i-1", "create", { title: "Back" });
+  assert.equal(manager.queue.length, 1);
+  assert.equal(manager.queue[0].action, "create");
+  assert.equal(manager.queue[0].payload.title, "Back");
+});

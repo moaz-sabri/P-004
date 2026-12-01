@@ -1,0 +1,37 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: daftar
+          MYSQL_USER: daftar
+          MYSQL_PASSWORD: ci-password
+          MYSQL_ROOT_PASSWORD: ci-root-password
+        ports: ["3306:3306"]
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_NAME: daftar
+      DB_USER: daftar
+      DB_PASSWORD: ci-password
+      AUTH_SECRET: ci-only-secret-0123456789012345678901
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.4", extensions: pdo_mysql, mbstring }
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:php
+      - run: npm run build
+      - name: API tests
+        run: |
+          php -S 127.0.0.1:8099 api/index.php > php.log 2>&1 &
+          sleep 2
+          API_URL=http://127.0.0.1:8099/api npm run test:api

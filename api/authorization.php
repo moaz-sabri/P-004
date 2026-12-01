@@ -24,7 +24,7 @@ const STUDIO_ROLE_PERMISSIONS = [
         'projects.view', 'projects.manage',
         'items.view', 'items.manage',
         'clients.view', 'clients.manage',
-        'sync.use',
+        'sync.use', 'audit.view',
     ],
 ];
 

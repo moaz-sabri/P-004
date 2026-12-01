@@ -25,6 +25,12 @@ final class SyncService
         return in_array($action, self::ACTIONS, true);
     }
 
+    /** Ids are rendered into HTML attributes by the client, so keep them to a safe alphabet. */
+    public static function isValidId(mixed $id): bool
+    {
+        return (is_string($id) || is_int($id)) && preg_match('/^[A-Za-z0-9_-]{1,64}$/', (string)$id) === 1;
+    }
+
     public static function validateBatch(array $changes, int $maxChanges = 500): void
     {
         if (count($changes) > $maxChanges) {
@@ -46,7 +52,7 @@ final class SyncService
                     json_response(['success' => false, 'error' => "نوع الكيان في العملية رقم {$index} غير صالح."], 400);
                 }
             }
-            if ($entityId === '' || strlen($entityId) > 64 || !self::isValidAction($action)) {
+            if (!self::isValidId($entityId) || !self::isValidAction($action)) {
                 json_response(['success' => false, 'error' => "بيانات العملية رقم {$index} غير صالحة."], 400);
             }
             if ($operationId !== '' && !preg_match('/^[A-Za-z0-9_-]{8,64}$/', $operationId)) {

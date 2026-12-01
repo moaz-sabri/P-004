@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="لوحة المشاريع والكانبان - متابعة مراحل التصميم، التنفيذ، والتسليم">
-  <meta name="theme-color" content="#1f6355">
+  <meta name="theme-color" content="#0f766e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="دفتر">
@@ -24,11 +24,7 @@
     <header class="app-header">
       <div class="brand-section">
         <h1 class="brand-title">
-          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 2 7 12 12 22 7 12 22 12 12 2 7"/>
-            <polyline points="2 17 12 22 22 17"/>
-            <polyline points="2 12 12 17 22 12"/>
-          </svg>
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg>
           <span>لوحة المشاريع والمراحل</span>
         </h1>
         <p class="brand-date" id="todayDate">...</p>
@@ -92,51 +88,32 @@
     <!-- Multi-Page Navigation Bar -->
     <nav class="main-nav" aria-label="أقسام التطبيق الرئيسية">
       <a href="./" class="nav-tab" data-route="agenda" aria-current="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-          <line x1="16" y1="2" x2="16" y2="6"/>
-          <line x1="8" y1="2" x2="8" y2="6"/>
-          <line x1="3" y1="10" x2="21" y2="10"/>
-        </svg>
-        <span>الأجندة والمواعيد</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg>
+        <span>الأجندة</span>
       </a>
 
       <a href="/projects" class="nav-tab" data-route="projects" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="12 2 2 7 12 12 22 7 12 22 12 12 2 7"/>
-          <polyline points="2 17 12 22 22 17"/>
-          <polyline points="2 12 12 17 22 12"/>
-        </svg>
-        <span>المشاريع </span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
+        <span>المشاريع</span>
       </a>
-      <a href="/kanban" class="nav-tab" data-route="kanban" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="12 2 2 7 12 12 22 7 12 22 12 12 2 7"/>
-          <polyline points="2 17 12 22 22 17"/>
-          <polyline points="2 12 12 17 22 12"/>
-        </svg>
-        <span>كانبان</span></a>
 
       <a href="/entities" class="nav-tab" data-route="entities" aria-current="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-          <circle cx="9" cy="7" r="4"/>
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>
         <span>الجهات</span>
       </a>
 
       <a href="/settings" class="nav-tab" data-route="settings" aria-current="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-        <span>إعدادات النظام والنسخ</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>الإعدادات</span>
       </a>
     </nav>
 
     <!-- Project Controls & Search -->
     <div class="toolbar-section">
+      <nav class="view-toggle" aria-label="طريقة عرض المشاريع">
+        <a href="/projects" aria-current="page">قائمة</a>
+        <a href="/kanban">لوحة</a>
+      </nav>
       <a class="context-help" href="/guide#projects-workflow" title="شرح متابعة المشاريع ونقلها بين المراحل" aria-label="شرح المشاريع"><span class="context-help-icon">؟</span><span>كيف أتابع المشروع؟</span></a>
       <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
         <div class="search-box" style="flex:1; min-width: 220px;">
@@ -172,10 +149,7 @@
   <div class="speed-dial-container" id="speedDialContainer">
     <div class="speed-dial-menu" role="menu" aria-label="قائمة الإضافة السريعة">
       <button class="speed-dial-item" data-quick-action="project">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="12 2 2 7 12 12 22 7 12 22 12 12 2 7"/>
-          <polyline points="2 17 12 22 22 17"/>
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
         <span>مشروع جديد</span>
       </button>
 
@@ -231,9 +205,17 @@
         <input id="taskTitle" class="form-control" placeholder="مثال: زيارة موقع، اختيار الأقمشة، إرسال الفاتورة" required>
       </div>
 
+      <div class="form-group">
+        <label for="taskType">نوع العنصر</label>
+        <select id="taskType" class="form-control">
+          <option value="task">مهمة</option>
+          <option value="appointment">موعد</option>
+        </select>
+      </div>
+
       <div class="form-row">
         <div class="form-group">
-          <label for="taskKind">نوع النشاط والتصنيف</label>
+          <label for="taskKind">التصنيف</label>
           <div style="display:flex; gap:6px; align-items:center;">
             <select id="taskKind" class="form-control" style="flex:1;"></select>
             <button type="button" class="btn-icon btn-sm" id="taskModalAddCategoryBtn" title="إدارة وإضافة الأقسام والتصنيفات" aria-label="إدارة التصنيفات">
@@ -269,6 +251,7 @@
         <div class="form-group">
           <label for="taskDate">التاريخ</label>
           <input id="taskDate" type="date" class="form-control" required>
+          <small id="taskDateHint" hidden>اتركه فارغاً إذا لم تحجز الموعد بعد.</small>
         </div>
         <div class="form-group">
           <label for="taskTime">الوقت (اختياري)</label>
@@ -276,9 +259,13 @@
         </div>
       </div>
 
+      <div class="form-group" id="taskCancelledGroup" hidden>
+        <label><input type="checkbox" id="taskCancelled"> ملغى</label>
+      </div>
+
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" data-dialog-close>إلغاء</button>
-        <button type="submit" class="btn">حفظ المهمة</button>
+        <button type="submit" class="btn">حفظ</button>
       </div>
     </form>
   </dialog>

@@ -9,10 +9,12 @@ node_modules/
 # Webpack build output
 dist/
 
-# Generated bundles copied to the project root by the build step
-/js/main.*.js
-/css/main.*.css
 
 # Logs
 npm-debug.log*
 *.log
+
+# Files queued for manual removal
+_to_delete/
+dist.zip
+.vscode/

@@ -3,7 +3,7 @@ const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
-const WebpackObfuscator = require("webpack-obfuscator");
+
 
 // Unique build revision so every build produces new asset versions/filenames.
 const BUILD_REVISION = process.env.BUILD_REVISION || String(Date.now());
@@ -11,6 +11,7 @@ const BUILD_REVISION = process.env.BUILD_REVISION || String(Date.now());
 // Source scripts must load in this dependency order (IIFE globals).
 const SCRIPTS = [
   "./js/utils.js",
+  "./js/icons.js",
   "./js/router.js",
   "./js/templates.js",
   "./js/viewTemplates.js",
@@ -20,7 +21,11 @@ const SCRIPTS = [
   "./js/store.js",
   "./js/notificationManager.js",
   "./js/views/statsView.js",
-  "./js/views/modalView.js",
+  "./js/views/modal/core.js",
+  "./js/views/modal/entities.js",
+  "./js/views/modal/system.js",
+  "./js/views/modal/categories.js",
+  "./js/views/modal/boot.js",
   "./js/views/conflictModal.js",
   "./js/views/authModal.js",
   "./js/views/authGateView.js",
@@ -28,7 +33,12 @@ const SCRIPTS = [
   "./js/views/agendaView.js",
   "./js/views/kanbanView.js",
   "./js/views/clientsView.js",
-  "./js/app.js",
+  "./js/app/core.js",
+  "./js/app/pwa.js",
+  "./js/app/account.js",
+  "./js/app/render.js",
+  "./js/app/events.js",
+  "./js/app/boot.js",
 ];
 
 // Discover every HTML template in src/ so any .html file is built and
@@ -43,6 +53,25 @@ const PAGES = fs
     name: path.basename(file, ".html"),
     template: path.join(SRC_DIR, file),
   }));
+
+// Writes sw.js with the exact list of built files, so the cache never goes stale.
+const serviceWorkerPlugin = {
+  apply(compiler) {
+    const { Compilation, sources } = compiler.webpack;
+    compiler.hooks.thisCompilation.tap("ServiceWorker", (compilation) => {
+      compilation.hooks.processAssets.tap(
+        { name: "ServiceWorker", stage: Compilation.PROCESS_ASSETS_STAGE_REPORT },
+        () => {
+          const assets = Object.keys(compilation.assets).filter((n) => !n.endsWith(".map")).sort();
+          const source = fs.readFileSync(path.resolve(__dirname, "sw.js"), "utf8")
+            .replace("__REVISION__", BUILD_REVISION)
+            .replace("__ASSETS__", JSON.stringify(["./", ...assets.map((n) => "./" + n)]));
+          compilation.emitAsset("sw.js", new sources.RawSource(source));
+        }
+      );
+    });
+  },
+};
 
 module.exports = (env, argv) => {
   const isProd = argv.mode === "production";
@@ -77,20 +106,10 @@ module.exports = (env, argv) => {
       patterns: [
         { from: "manifest.json", to: "manifest.json" },
         { from: "icons", to: "icons" },
-        { from: "sw.js", to: "sw.js" },
-      ],
+        ],
     }),
+    serviceWorkerPlugin,
   ];
-
-  // Keep bundle clean, fast, and debuggable without TDZ obfuscation issues
-  // WebpackObfuscator was causing: Uncaught ReferenceError: Cannot access before initialization
-  /*
-  if (isProd) {
-    plugins.push(
-      new WebpackObfuscator(...)
-    );
-  }
-  */
 
   return {
     mode: isProd ? "production" : "development",

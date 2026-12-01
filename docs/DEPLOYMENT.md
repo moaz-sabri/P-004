@@ -41,7 +41,7 @@ docker compose config --quiet
 على Windows يمكن تشغيل الفحص الموحد:
 
 ```powershell
-npm run preflight
+npm test && npm run test:php && npm run build
 ```
 
 ## النسخ الاحتياطي

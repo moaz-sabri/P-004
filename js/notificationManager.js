@@ -169,7 +169,7 @@
     var currentMinutes = String(now.getMinutes()).padStart(2, "0");
     var currentTimeStr = currentHours + ":" + currentMinutes;
 
-    var items = S.getItems().filter(function (i) { return !i.done && i.date === today; });
+    var items = S.getItems().filter(function (i) { return S.isOpen(i) && i.date === today; });
 
     for (var i = 0; i < items.length; i++) {
       var item = items[i];

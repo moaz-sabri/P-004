@@ -28,7 +28,8 @@
   }
 
   function markActive() {
-    var current = getPageKey();
+    // The board is a second view of the projects page.
+    var current = getPageKey() === "kanban" ? "projects" : getPageKey();
     document.querySelectorAll(".nav-tab[data-route]").forEach(function (link) {
       var active = link.dataset.route === current;
       link.setAttribute("aria-current", active ? "page" : "false");

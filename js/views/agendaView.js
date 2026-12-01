@@ -8,20 +8,7 @@
   var T = global.StudioTemplates;
 
   function getIconSvg(name) {
-    switch (name) {
-      case "phone":
-        return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
-      case "clock":
-        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
-      case "edit":
-        return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
-      case "trash":
-        return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-      case "flag":
-        return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
-      default:
-        return "";
-    }
+    return global.StudioIcons.get(name, 15);
   }
 
   function renderItemRow(item) {
@@ -63,14 +50,19 @@
       ? '<span class="meta-item meta-project">' + U.escapeHtml(proj.name) + '</span>'
       : '<span class="meta-item" style="color:var(--ink-muted)">بدون مشروع</span>';
 
+    var stateHtml = item.cancelled
+      ? '<span class="tag">ملغى</span>'
+      : global.StudioStore.needsBooking(item) ? '<span class="tag tag-late">يجب حجزه</span>' : "";
+
     var whoHtml = item.who ? '<span class="meta-item">· ' + U.escapeHtml(item.who) + '</span>' : "";
 
     return [
-      '<div class="task-row ' + (item.done ? "is-done" : "") + '" data-id="' + item.id + '">',
+      '<div class="task-row ' + (item.done || item.cancelled ? "is-done" : "") + '" data-id="' + item.id + '">',
       checkHtml,
       '  <div class="task-content" ' + (!isProjMilestone ? 'data-action="edit-item" data-id="' + item.id + '"' : "") + '>',
       '    <div class="task-title">' + U.escapeHtml(item.title) + '</div>',
       '    <div class="task-meta">',
+      stateHtml,
       timeHtml,
       projectBadge,
       whoHtml,
@@ -105,6 +97,10 @@
       baseItems = CW.filterItemsForWeek(baseItems, weekInfo);
     }
 
+    // Unbooked appointments have no date, so the week filter must not hide them.
+    var bookingItems = S.getUnifiedItems({ kind: activeFilter, query: searchQuery, projectId: projectId })
+      .filter(function (i) { return S.needsBooking(i); });
+
     var chipCounts = { all: baseItems.length };
     for (var b = 0; b < baseItems.length; b++) {
       var itemKind = baseItems[b].kind || "task";
@@ -130,7 +126,7 @@
       '</button>'
     ].concat(visibleCategories.map(function (cat) {
       var count = chipCounts[cat.id] || 0;
-      var dotStyle = cat.color ? 'style="background-color:' + cat.color + ';"' : "";
+      var dotStyle = cat.color ? 'style="background-color:' + U.escapeHtml(cat.color) + ';"' : "";
       return '<button class="chip-btn" data-filter="' + cat.id + '" aria-pressed="' + (activeFilter === cat.id) + '">' +
         '<span class="chip-dot" ' + dotStyle + '></span>' +
         '<span>' + U.escapeHtml(cat.label) + '</span>' +
@@ -183,7 +179,7 @@
 
     topToolbarHtml += weeklyBarHtml + chipsHtml;
 
-    if (allItems.length === 0) {
+    if (allItems.length === 0 && bookingItems.length === 0) {
       var isSearch = searchQuery.trim() || activeFilter !== "all" || (CW && CW.filterByWeek);
       var emptyMsg = "الأجندة فارغة حالياً";
       if (CW && CW.filterByWeek) {
@@ -201,13 +197,13 @@
       ].join("");
     }
 
-    var openItems = allItems.filter(function (i) { return !i.done; }).sort(function (a, b) {
+    var openItems = allItems.filter(function (i) { return S.isOpen(i) && i.date; }).sort(function (a, b) {
       var d = (a.date || "").localeCompare(b.date || "");
       if (d !== 0) return d;
       return (a.time || "").localeCompare(b.time || "");
     });
 
-    var doneItems = allItems.filter(function (i) { return i.done; }).sort(function (a, b) {
+    var doneItems = allItems.filter(function (i) { return !S.isOpen(i); }).sort(function (a, b) {
       return (b.date || "").localeCompare(a.date || "");
     });
 
@@ -215,6 +211,13 @@
     var upcomingItems = openItems.filter(function (i) { return i.date >= today; });
 
     var output = topToolbarHtml;
+
+    if (bookingItems.length > 0) {
+      output += '<section class="agenda-section">' +
+        '<h3 class="agenda-group-title"><span>يجب حجزه</span><span class="count-badge">' + bookingItems.length + '</span></h3>' +
+        bookingItems.map(renderItemRow).join("") +
+        '</section>';
+    }
 
     if (lateItems.length > 0) {
       output += '<section class="agenda-section">' +
@@ -251,7 +254,7 @@
 
     if (doneItems.length > 0) {
       output += '<section class="agenda-section">' +
-        '<h3 class="agenda-group-title"><span>منجز</span><span class="count-badge">' + doneItems.length + '</span></h3>' +
+        '<h3 class="agenda-group-title"><span>منجز وملغى</span><span class="count-badge">' + doneItems.length + '</span></h3>' +
         doneItems.map(renderItemRow).join("") +
         '</section>';
     }

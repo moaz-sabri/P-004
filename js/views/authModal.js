@@ -140,9 +140,11 @@
 
       if (logoutBtn) {
         logoutBtn.addEventListener("click", function () {
-          auth.logout();
-          closeDialog();
-          location.reload();
+          auth.logout().then(function (done) {
+            if (!done) return;
+            closeDialog();
+            location.reload();
+          });
         });
       }
       if (syncNowBtn) {

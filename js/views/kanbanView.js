@@ -9,16 +9,7 @@
   var T = global.StudioTemplates;
 
   function getIconSvg(name) {
-    switch (name) {
-      case "plus":
-        return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-      case "trash":
-        return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-      case "calendar":
-        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-      default:
-        return "";
-    }
+    return global.StudioIcons.get(name, 14);
   }
 
   function renderProjectCard(proj) {
@@ -116,7 +107,7 @@
       phases.map(function (phase, idx) {
         var count = projects.filter(function (p) { return Number(p.phase) === Number(phase.id); }).length;
         return '<button type="button" class="kanban-mobile-tab ' + (idx === 0 ? "is-active" : "") + '" data-phase-tab="' + phase.id + '">' +
-          '<span>' + phase.label + '</span>' +
+          '<span>' + U.escapeHtml(phase.label) + '</span>' +
           '<span class="tab-badge">' + count + '</span>' +
           '</button>';
       }).join(""),
@@ -135,7 +126,7 @@
         return [
           '<div class="kanban-col" data-phase-col="' + phase.id + '">',
           '  <div class="col-header">',
-          '    <div class="col-title"><span>' + phase.label + '</span><div class="col-actions"><button class="btn-icon btn-sm" data-action="edit-kanban-column" data-phase-id="' + phase.id + '" title="تعديل اسم العمود" aria-label="تعديل اسم العمود">✎</button><button class="btn-icon btn-sm btn-delete" data-action="delete-kanban-column" data-phase-id="' + phase.id + '" title="حذف العمود" aria-label="حذف العمود">' + getIconSvg("trash") + '</button></div></div>',
+          '    <div class="col-title"><span>' + U.escapeHtml(phase.label) + '</span><div class="col-actions"><button class="btn-icon btn-sm" data-action="edit-kanban-column" data-phase-id="' + phase.id + '" title="تعديل اسم العمود" aria-label="تعديل اسم العمود">✎</button><button class="btn-icon btn-sm btn-delete" data-action="delete-kanban-column" data-phase-id="' + phase.id + '" title="حذف العمود" aria-label="حذف العمود">' + getIconSvg("trash") + '</button></div></div>',
           '    <span class="col-count">' + phaseProjects.length + '</span>',
           '  </div>',
           '  <div class="col-cards-list" data-phase="' + phase.id + '">',

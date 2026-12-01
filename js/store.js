@@ -114,9 +114,13 @@
     var defaults = JSON.parse(JSON.stringify(T.PHASES || []));
     try {
       var saved = JSON.parse(localStorage.getItem(PHASES_KEY) || "null");
-      if (Array.isArray(saved) && saved.length) return saved;
+      if (Array.isArray(saved) && saved.length) defaults = saved;
     } catch (e) {}
-    return defaults;
+    // Phases saved before the "done" flag existed treated ids 3 and up as finished.
+    return defaults.map(function (p) {
+      if (p.done === undefined) p.done = Number(p.id) >= 3;
+      return p;
+    });
   };
 
   Store.prototype.saveProjectPhases = function (phases) {
@@ -130,7 +134,7 @@
         id = nextId++;
       }
       usedIds[id] = true;
-      return { id: id, key: p.key || ("phase_" + id), label: String(p.label || "مرحلة " + (i + 1)).trim() };
+      return { id: id, key: p.key || ("phase_" + id), label: String(p.label || "مرحلة " + (i + 1)).trim(), done: !!p.done };
     });
     localStorage.setItem(PHASES_KEY, JSON.stringify(phases));
     this._notify();
@@ -269,6 +273,12 @@
         syncEnqueue("item", associated[a].id, "delete", {});
       }
       this.state.items = (this.state.items || []).filter(function (i) { return i.pid !== id; });
+    } else {
+      (this.state.items || []).forEach(function (item) {
+        if (item.pid !== id) return;
+        item.pid = "";
+        syncEnqueue("item", item.id, "update", { pid: "" });
+      });
     }
     this._notify();
   };
@@ -337,6 +347,12 @@
       }
     }
     syncEnqueue("client", id, "update", client);
+    // Projects keep a copy of the party's name.
+    (this.state.projects || []).forEach(function (project) {
+      if (project.cid !== id || project.client === client.name) return;
+      project.client = client.name;
+      syncEnqueue("project", project.id, "update", { client: client.name });
+    });
     this._notify();
     return client;
   };
@@ -349,11 +365,17 @@
 
     var items = this.state.items || [];
     for (var i = 0; i < items.length; i++) {
-      if (items[i].cid === id) items[i].cid = "";
+      if (items[i].cid === id) {
+        items[i].cid = "";
+        syncEnqueue("item", items[i].id, "update", { cid: "" });
+      }
     }
     var projects = this.state.projects || [];
     for (var p = 0; p < projects.length; p++) {
-      if (projects[p].cid === id) projects[p].cid = "";
+      if (projects[p].cid === id) {
+        projects[p].cid = "";
+        syncEnqueue("project", projects[p].id, "update", { cid: "" });
+      }
     }
     this._notify();
   };
@@ -423,7 +445,10 @@
       id: U.generateId(),
       title: (params.title || "").trim(),
       kind: params.kind || "task",
-      date: params.date || U.getTodayIso(),
+      type: params.type === "appointment" ? "appointment" : "task",
+      // An appointment without a date still needs booking.
+      date: params.date || (params.type === "appointment" ? "" : U.getTodayIso()),
+      cancelled: false,
       time: params.time || "",
       pid: params.pid || "",
       cid: (params.cid || params.clientId || "").trim(),
@@ -455,7 +480,8 @@
     var item = this.getItem(id);
     if (item) {
       item.done = !item.done;
-      syncEnqueue("item", id, "update", { done: item.done });
+      item.cancelled = false;
+      syncEnqueue("item", id, "update", { done: item.done, cancelled: false });
       this._notify();
     }
   };
@@ -494,7 +520,7 @@
     var projects = this.state.projects || [];
     for (var p = 0; p < projects.length; p++) {
       var proj = projects[p];
-      if (proj.phase < 3 && proj.due) {
+      if (!this.isPhaseDone(proj.phase) && proj.due) {
         list.push({
           id: "del-" + proj.id,
           title: "تسليم: " + proj.name,
@@ -533,9 +559,30 @@
     return list;
   };
 
+  /** Still waiting to be done: neither completed nor cancelled. */
+  Store.prototype.isOpen = function (item) {
+    return !item.done && !item.cancelled;
+  };
+
+  Store.prototype.needsBooking = function (item) {
+    return item.type === "appointment" && !item.date && this.isOpen(item);
+  };
+
+  /** Open, dated and due today or earlier. */
+  Store.prototype.getUrgentItems = function () {
+    var today = U.getTodayIso();
+    var self = this;
+    return this.getItems().filter(function (i) { return self.isOpen(i) && i.date && i.date <= today; });
+  };
+
+  Store.prototype.isPhaseDone = function (phaseId) {
+    return this.getProjectPhases().some(function (p) { return Number(p.id) === Number(phaseId) && p.done; });
+  };
+
   Store.prototype.getStats = function () {
     var today = U.getTodayIso();
-    var openItems = this.getUnifiedItems().filter(function (i) { return !i.done; });
+    var self = this;
+    var openItems = this.getUnifiedItems().filter(function (i) { return self.isOpen(i) && i.date; });
 
     var todayCount = openItems.filter(function (i) { return i.date === today; }).length;
     var weekCount = openItems.filter(function (i) {
@@ -543,7 +590,7 @@
       return diff >= 0 && diff <= 7;
     }).length;
     var lateCount = openItems.filter(function (i) { return i.date < today; }).length;
-    var activeProjects = (this.state.projects || []).filter(function (p) { return p.phase < 3; }).length;
+    var activeProjects = (this.state.projects || []).filter(function (p) { return !self.isPhaseDone(p.phase); }).length;
 
     return {
       today: todayCount,
@@ -554,7 +601,7 @@
   };
 
   Store.prototype.getProjectStats = function (projectId) {
-    var allProjTasks = (this.state.items || []).filter(function (i) { return i.pid === projectId; });
+    var allProjTasks = (this.state.items || []).filter(function (i) { return i.pid === projectId && !i.cancelled; });
     var total = allProjTasks.length;
     var completed = allProjTasks.filter(function (i) { return i.done; }).length;
     var percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
@@ -740,7 +787,9 @@
             cid: si.cid || "",
             who: si.who || "",
             phone: si.phone || "",
-            done: !!si.done
+            done: !!si.done,
+            type: si.type || "task",
+            cancelled: !!Number(si.cancelled)
           };
           if (itIdx !== -1) {
             currentItems[itIdx] = cleanItem;
@@ -831,6 +880,13 @@
     }
   };
 
+  // Removes everything that belongs to the signed-in account from this device.
+  Store.prototype.clearLocal = function () {
+    localStorage.removeItem(PHASES_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    this.resetDefaults();
+  };
+
   Store.prototype.exportData = function () {
     return JSON.stringify(this.state, null, 2);
   };
@@ -841,6 +897,15 @@
       if (!parsed || !Array.isArray(parsed.projects) || !Array.isArray(parsed.items)) {
         throw new Error("تنسيق الملف غير صالح.");
       }
+      // Ids and colors end up inside HTML attributes.
+      var safeId = /^[A-Za-z0-9_-]{1,64}$/;
+      var rows = parsed.projects.concat(parsed.items, parsed.clients || [], parsed.categories || []);
+      var unsafe = rows.some(function (row) {
+        return !row || !safeId.test(String(row.id)) || (row.color && !/^#[0-9a-fA-F]{3,8}$/.test(row.color));
+      });
+      if (unsafe) {
+        throw new Error("الملف يحتوي على معرّفات أو ألوان غير صالحة.");
+      }
       this.state = {
         version: 2,
         theme: parsed.theme || "auto",
@@ -850,6 +915,12 @@
         items: parsed.items,
         categories: Array.isArray(parsed.categories) ? parsed.categories : JSON.parse(JSON.stringify(T.DEFAULT_CATEGORIES || []))
       };
+      // Queue the imported rows so they reach the server too.
+      var imported = this.state;
+      [["category", imported.categories], ["client", imported.clients], ["project", imported.projects], ["item", imported.items]]
+        .forEach(function (group) {
+          group[1].forEach(function (row) { syncEnqueue(group[0], row.id, "create", row); });
+        });
       this._notify();
       return { success: true };
     } catch (e) {

@@ -14,6 +14,7 @@
   function SyncManager() {
     this.isOnline = navigator.onLine;
     this.isSyncing = false;
+    this.inFlight = {};
     this.queue = this._loadQueue();
     this.conflicts = this._loadConflicts();
     this.lastSyncTimestamp = parseInt(localStorage.getItem(LAST_SYNC_KEY) || "0", 10);
@@ -159,7 +160,7 @@
 
     var existingIdx = -1;
     for (var i = 0; i < this.queue.length; i++) {
-      if (this.queue[i].entity_type === entityType && this.queue[i].entity_id === String(entityId)) {
+      if (!this.inFlight[this.queue[i].id] && this.queue[i].entity_type === entityType && this.queue[i].entity_id === String(entityId)) {
         existingIdx = i;
         break;
       }
@@ -167,11 +168,19 @@
 
     if (existingIdx !== -1) {
       var prev = this.queue[existingIdx];
+      // A merged change is a new operation: the old id may already be applied
+      // on the server if its response was lost.
+      prev.id = change.id;
+      prev.operation_id = change.id;
       if (prev.action === "create" && action === "update") {
         prev.payload = Object.assign({}, prev.payload, payload);
         prev.client_timestamp = change.client_timestamp;
       } else if (prev.action === "create" && action === "delete") {
         this.queue.splice(existingIdx, 1);
+      } else if (prev.action === "delete" && action === "create") {
+        prev.action = "create";
+        prev.payload = Object.assign({}, payload);
+        prev.client_timestamp = change.client_timestamp;
       } else if (action === "delete") {
         prev.action = "delete";
         prev.payload = {};
@@ -207,6 +216,7 @@
     this._notify();
 
     var sendingChanges = this.queue.slice();
+    sendingChanges.forEach(function (c) { self.inFlight[c.id] = true; });
     var options = {
       method: "POST",
       headers: {
@@ -245,7 +255,7 @@
         self._saveConflicts();
 
         if (data.server_changes && global.StudioStore) {
-          global.StudioStore.applyServerChanges(data.server_changes);
+          global.StudioStore.applyServerChanges(self._withoutPending(data.server_changes));
         }
 
         return data;
@@ -263,8 +273,31 @@
       })
       .finally(function () {
         self.isSyncing = false;
+        self.inFlight = {};
         self._notify();
       });
+  };
+
+  // Rows edited locally while the request was in flight are newer than the server's copy.
+  SyncManager.prototype._withoutPending = function (changes) {
+    var pending = {};
+    this.queue.forEach(function (c) { pending[c.entity_type + ":" + c.entity_id] = true; });
+    var types = { projects: "project", items: "item", clients: "client", categories: "category" };
+    var result = Object.assign({}, changes);
+    Object.keys(types).forEach(function (key) {
+      result[key] = (changes[key] || []).filter(function (row) { return !pending[types[key] + ":" + row.id]; });
+    });
+    return result;
+  };
+
+  SyncManager.prototype.reset = function () {
+    this.queue = [];
+    this.conflicts = [];
+    this.lastSyncTimestamp = 0;
+    localStorage.removeItem(LAST_SYNC_KEY);
+    this._saveQueue();
+    this._saveConflicts();
+    this._notify();
   };
 
   SyncManager.prototype.resolveConflict = function (conflictId, resolution, entityType, entityId, payload) {

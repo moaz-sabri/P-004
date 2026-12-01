@@ -8,6 +8,20 @@
   "use strict";
 
   var USER_KEY = "studio_auth_user";
+  var OWNER_KEY = "studio_data_owner";
+
+  function clearDeviceData() {
+    if (global.StudioSync) global.StudioSync.reset();
+    if (global.StudioStore) global.StudioStore.clearLocal();
+    localStorage.removeItem(OWNER_KEY);
+  }
+
+  // Guest data (no owner) is kept and claimed; another account's data is removed.
+  function takeOwnership(user) {
+    var owner = localStorage.getItem(OWNER_KEY);
+    if (owner && owner !== String(user.id)) clearDeviceData();
+    localStorage.setItem(OWNER_KEY, String(user.id));
+  }
   function csrfToken() {
     var match = document.cookie.match(/(?:^|; )studio_csrf=([^;]*)/);
     return match ? decodeURIComponent(match[1]) : "";
@@ -123,6 +137,7 @@
         self.user = data.user;
         // Session is maintained by the HttpOnly cookie; token storage remains
         // only for backward compatibility with older deployments.
+        takeOwnership(data.user);
         localStorage.setItem(USER_KEY, JSON.stringify(data.user));
 
         if (data.settings && global.StudioStore) {
@@ -161,6 +176,7 @@
         }
         self.token = data.token;
         self.user = data.user;
+        takeOwnership(data.user);
         localStorage.setItem(USER_KEY, JSON.stringify(data.user));
 
         // Claim and associate all local offline items to the newly registered user
@@ -172,10 +188,27 @@
       });
   };
 
+  // Explicit sign-out: upload what is pending, then remove the account's data from this device.
   AuthManager.prototype.logout = function () {
-    fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(function (err) {
-      console.warn("Logout request failed; local session cleared:", err);
+    var self = this;
+    var sync = global.StudioSync;
+    var flush = sync && sync.queue.length ? sync.sync() : Promise.resolve();
+
+    return flush.catch(function () {}).then(function () {
+      if (sync && sync.queue.length && !global.confirm("توجد تغييرات لم تُرفع بعد وستُحذف من هذا الجهاز. هل تريد الخروج؟")) {
+        return false;
+      }
+      fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(function (err) {
+        console.warn("Logout request failed; local session cleared:", err);
+      });
+      self._endSession();
+      clearDeviceData();
+      return true;
     });
+  };
+
+  // Session ended without the user asking: keep local data so nothing is lost.
+  AuthManager.prototype._endSession = function () {
     this.token = "";
     this.user = null;
     localStorage.removeItem(USER_KEY);
@@ -198,11 +231,12 @@
       .then(function (data) {
         if (data && data.success && data.user) {
           self.user = data.user;
+          takeOwnership(data.user);
           localStorage.setItem(USER_KEY, JSON.stringify(data.user));
           self._notify();
           return data.user;
         }
-        self.logout();
+        self._endSession();
         return null;
       })
       .catch(function () {

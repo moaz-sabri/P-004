@@ -10,6 +10,7 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware.php';
 require_once __DIR__ . '/services/SyncService.php';
 require_once __DIR__ . '/authorization.php';
+require_once __DIR__ . '/repositories/EntityRepository.php';
 
 $pdo = get_db_connection();
 $user = require_auth($pdo);
@@ -26,272 +27,89 @@ $changes = is_array($input['changes'] ?? null) ? $input['changes'] : [];
 SyncService::validateBatch($changes);
 
 // Sort client changes by client_timestamp ascending
-usort($changes, function ($a, $b) {
-    return ($a['client_timestamp'] ?? 0) <=> ($b['client_timestamp'] ?? 0);
-});
+usort($changes, fn (array $a, array $b): int => ($a['client_timestamp'] ?? 0) <=> ($b['client_timestamp'] ?? 0));
 
+$repository = new EntityRepository($pdo, $userId);
 $appliedCount = 0;
 $conflicts = [];
 $nowMs = (int)(microtime(true) * 1000);
 
-// Process each incoming change
-foreach ($changes as $change) {
-    $entityType = $change['entity_type'] ?? '';
-    $entityId   = (string)($change['entity_id'] ?? '');
-    $action     = $change['action'] ?? '';
-    $operationId = (string)($change['operation_id'] ?? '');
-    $source     = ($change['source'] ?? '') === 'offline' ? 'offline' : 'online';
-    $payload    = is_array($change['payload'] ?? null) ? $change['payload'] : [];
-    $clientTs   = (int)($change['client_timestamp'] ?? $nowMs);
+// The batch is all-or-nothing: a failure keeps the whole queue on the client for retry.
+$pdo->beginTransaction();
 
-    $table = SyncService::tableForEntity($entityType);
-    if (!$table || !$entityId || !$action) {
-        continue;
-    }
+foreach ($changes as $change) {
+    $entityType  = (string)$change['entity_type'];
+    $entityId    = (string)$change['entity_id'];
+    $action      = (string)$change['action'];
+    $operationId = (string)($change['operation_id'] ?? '') ?: null;
+    $source      = ($change['source'] ?? '') === 'offline' ? 'offline' : 'online';
+    $payload     = is_array($change['payload'] ?? null) ? $change['payload'] : [];
+    // A device clock running ahead must not win every future conflict.
+    $editedAt    = min((int)($change['client_timestamp'] ?? $nowMs), $nowMs);
 
     // Idempotency: a retried network request must not apply the same operation twice.
-    if ($operationId !== '') {
-        $stmtDuplicate = $pdo->prepare('SELECT id FROM change_log WHERE user_id = ? AND operation_id = ? LIMIT 1');
-        $stmtDuplicate->execute([$userId, $operationId]);
-        if ($stmtDuplicate->fetch()) {
+    if ($operationId !== null) {
+        $duplicate = $pdo->prepare('SELECT id FROM change_log WHERE user_id = ? AND operation_id = ? LIMIT 1');
+        $duplicate->execute([$userId, $operationId]);
+        if ($duplicate->fetch()) {
             continue;
         }
     }
 
-    // Special case for settings
     if ($entityType === 'setting') {
-        $key = $entityId;
-        $val = is_string($payload['value'] ?? null) ? $payload['value'] : json_encode($payload['value'] ?? '');
-        $stmt = $pdo->prepare('
-            INSERT INTO user_settings (user_id, setting_key, setting_value)
-            VALUES (?, ?, ?)
-            ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)
-        ');
-        $stmt->execute([$userId, $key, $val]);
-        log_change($pdo, $userId, 'setting', $key, 'update', $source, ['value' => $val], $clientTs, 'applied');
+        $value = is_string($payload['value'] ?? null) ? $payload['value'] : json_encode($payload['value'] ?? '');
+        $pdo->prepare('INSERT INTO user_settings (user_id, setting_key, setting_value) VALUES (?, ?, ?)
+            ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)')->execute([$userId, $entityId, $value]);
+        log_change($pdo, $userId, 'setting', $entityId, 'update', $source, ['value' => $value], $editedAt, 'applied', null, $operationId);
         $appliedCount++;
         continue;
     }
 
-    // Check existing entity in database
-    $stmtFind = $pdo->prepare("SELECT *, UNIX_TIMESTAMP(updated_at)*1000 AS updated_at_ms FROM `{$table}` WHERE user_id = ? AND id = ? LIMIT 1");
-    $stmtFind->execute([$userId, $entityId]);
-    $existing = $stmtFind->fetch();
+    $existing = $repository->find($entityType, $entityId);
+    $isDeleted = $existing !== null && !empty($existing['is_deleted']);
+    $isNewerOnServer = $existing !== null && (int)$existing['client_ts'] > $editedAt;
 
-    $isConflict = false;
-    $conflictType = '';
-    $conflictMsg = '';
-    $serverPayload = null;
+    $conflict = match (true) {
+        $action === 'update' && ($existing === null || $isDeleted)
+            => ['update_on_deleted', 'تم تعديل هذا العنصر بينما تم حذفه من الخادم.', ['is_deleted' => 1]],
+        $action === 'update' && $isNewerOnServer
+            => ['stale_update', 'توجد على الخادم نسخة أحدث من هذا التعديل.', $existing],
+        $action === 'delete' && !$isDeleted && $isNewerOnServer
+            => ['delete_on_modified', 'تم حذف هذا العنصر ولكن أُجري عليه تعديل أحدث على الخادم.', $existing],
+        default => null,
+    };
 
-    // --- CONFLICT & ILLOGICAL CHECKS ---
-    if ($action === 'update') {
-        if (!$existing || !empty($existing['is_deleted'])) {
-            // Illogical: Modified offline, but deleted or not found on server
-            $isConflict = true;
-            $conflictType = 'update_on_deleted';
-            $conflictMsg = 'تم تعديل هذا العنصر أوفلاين بينما تم حذفه من الخادم.';
-            $serverPayload = ['is_deleted' => 1];
-        } else {
-            // Both updated: check timestamps
-            $serverTs = (int)$existing['updated_at_ms'];
-            if ($serverTs > $lastSyncTimestamp && $serverTs > $clientTs) {
-                // Server has a newer update than the client's offline change!
-                // Apply LWW: Server update wins automatically, but log as conflict/notice if payloads differ significantly
-                $serverPayload = $existing;
-            }
-        }
-    } elseif ($action === 'delete') {
-        if ($existing && empty($existing['is_deleted'])) {
-            $serverTs = (int)$existing['updated_at_ms'];
-            if ($serverTs > $lastSyncTimestamp) {
-                // Illogical: Deleted offline, but modified on server concurrently!
-                $isConflict = true;
-                $conflictType = 'delete_on_modified';
-                $conflictMsg = 'تم حذف هذا العنصر أوفلاين ولكن تم إجراء تعديلات جديدة عليه على الخادم.';
-                $serverPayload = $existing;
-            }
-        }
-    }
-
-    if ($isConflict) {
-        $conflictDetails = [
-            'conflict_type'   => $conflictType,
-            'message'         => $conflictMsg,
-            'client_payload'  => $payload,
-            'server_payload'  => $serverPayload,
-            'client_timestamp'=> $clientTs,
-            'server_timestamp'=> $nowMs
+    if ($conflict !== null) {
+        $details = [
+            'conflict_type'    => $conflict[0],
+            'message'          => $conflict[1],
+            'client_payload'   => $payload,
+            'server_payload'   => $conflict[2],
+            'client_timestamp' => $editedAt,
+            'server_timestamp' => $nowMs,
         ];
-        $logId = log_change(
-            $pdo, $userId, $entityType, $entityId, $action, $source,
-            $payload, $clientTs, 'conflict', $conflictDetails, $operationId ?: null
-        );
-
-        $conflicts[] = array_merge([
-            'conflict_id' => $logId,
-            'entity_type' => $entityType,
-            'entity_id'   => $entityId,
-            'action'      => $action
-        ], $conflictDetails);
+        $logId = log_change($pdo, $userId, $entityType, $entityId, $action, $source, $payload, $editedAt, 'conflict', $details, $operationId);
+        $conflicts[] = ['conflict_id' => $logId, 'entity_type' => $entityType, 'entity_id' => $entityId, 'action' => $action] + $details;
         continue;
     }
 
-    // --- APPLY CHANGE (LWW & Normal Processing) ---
-    if ($entityType === 'project') {
-        if ($action === 'create' || $action === 'update') {
-            $stmt = $pdo->prepare('
-                INSERT INTO projects (id, user_id, name, client, cid, phase, due, is_deleted)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 0)
-                ON DUPLICATE KEY UPDATE 
-                    name = VALUES(name),
-                    client = VALUES(client),
-                    cid = VALUES(cid),
-                    phase = VALUES(phase),
-                    due = VALUES(due),
-                    is_deleted = 0
-            ');
-            $stmt->execute([
-                $entityId,
-                $userId,
-                $payload['name'] ?? '',
-                $payload['client'] ?? '',
-                $payload['cid'] ?? '',
-                (int)($payload['phase'] ?? 0),
-                $payload['due'] ?? ''
-            ]);
-        } elseif ($action === 'delete') {
-            $stmt = $pdo->prepare('UPDATE projects SET is_deleted = 1 WHERE user_id = ? AND id = ?');
-            $stmt->execute([$userId, $entityId]);
-        }
-    } elseif ($entityType === 'item') {
-        if ($action === 'create' || $action === 'update') {
-            $stmt = $pdo->prepare('
-                INSERT INTO items (id, user_id, title, kind, date, time, pid, cid, who, phone, done, is_deleted)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
-                ON DUPLICATE KEY UPDATE 
-                    title = VALUES(title),
-                    kind = VALUES(kind),
-                    date = VALUES(date),
-                    time = VALUES(time),
-                    pid = VALUES(pid),
-                    cid = VALUES(cid),
-                    who = VALUES(who),
-                    phone = VALUES(phone),
-                    done = VALUES(done),
-                    is_deleted = 0
-            ');
-            $stmt->execute([
-                $entityId,
-                $userId,
-                $payload['title'] ?? '',
-                $payload['kind'] ?? 'task',
-                $payload['date'] ?? '',
-                $payload['time'] ?? '',
-                $payload['pid'] ?? '',
-                $payload['cid'] ?? '',
-                $payload['who'] ?? '',
-                $payload['phone'] ?? '',
-                !empty($payload['done']) ? 1 : 0
-            ]);
-        } elseif ($action === 'delete') {
-            $stmt = $pdo->prepare('UPDATE items SET is_deleted = 1 WHERE user_id = ? AND id = ?');
-            $stmt->execute([$userId, $entityId]);
-        }
-    } elseif ($entityType === 'client') {
-        if ($action === 'create' || $action === 'update') {
-            $notesJson = isset($payload['notes']) ? json_encode($payload['notes'], JSON_UNESCAPED_UNICODE) : null;
-            $stmt = $pdo->prepare('
-                INSERT INTO clients (id, user_id, name, phone, email, company, notes, is_deleted)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 0)
-                ON DUPLICATE KEY UPDATE 
-                    name = VALUES(name),
-                    phone = VALUES(phone),
-                    email = VALUES(email),
-                    company = VALUES(company),
-                    notes = VALUES(notes),
-                    is_deleted = 0
-            ');
-            $stmt->execute([
-                $entityId,
-                $userId,
-                $payload['name'] ?? '',
-                $payload['phone'] ?? '',
-                $payload['email'] ?? '',
-                $payload['company'] ?? '',
-                $notesJson
-            ]);
-        } elseif ($action === 'delete') {
-            $stmt = $pdo->prepare('UPDATE clients SET is_deleted = 1 WHERE user_id = ? AND id = ?');
-            $stmt->execute([$userId, $entityId]);
-        }
-    } elseif ($entityType === 'category') {
-        if ($action === 'create' || $action === 'update') {
-            $stmt = $pdo->prepare('
-                INSERT INTO categories (id, user_id, label, color, colorClass, icon, is_deleted)
-                VALUES (?, ?, ?, ?, ?, ?, 0)
-                ON DUPLICATE KEY UPDATE 
-                    label = VALUES(label),
-                    color = VALUES(color),
-                    colorClass = VALUES(colorClass),
-                    icon = VALUES(icon),
-                    is_deleted = 0
-            ');
-            $stmt->execute([
-                $entityId,
-                $userId,
-                $payload['label'] ?? '',
-                $payload['color'] ?? '',
-                $payload['colorClass'] ?? '',
-                $payload['icon'] ?? ''
-            ]);
-        } elseif ($action === 'delete') {
-            $stmt = $pdo->prepare('UPDATE categories SET is_deleted = 1 WHERE user_id = ? AND id = ?');
-            $stmt->execute([$userId, $entityId]);
-        }
+    if ($action === 'delete') {
+        $repository->delete($entityType, $entityId, $editedAt);
+    } else {
+        $repository->save($entityType, $entityId, $payload, $editedAt);
     }
 
-    log_change($pdo, $userId, $entityType, $entityId, $action, $source, $payload, $clientTs, 'applied', null, $operationId ?: null);
+    log_change($pdo, $userId, $entityType, $entityId, $action, $source, $payload, $editedAt, 'applied', null, $operationId);
     $appliedCount++;
 }
 
-// Fetch all changes from server that occurred since lastSyncTimestamp
-$sinceSql = $lastSyncTimestamp > 0 ? 'AND updated_at > FROM_UNIXTIME(? / 1000)' : '';
-$sinceParams = $lastSyncTimestamp > 0 ? [$userId, $lastSyncTimestamp] : [$userId];
+$pdo->commit();
 
-// 1. Projects
-$stmt = $pdo->prepare("SELECT id, name, client, cid, phase, due, is_deleted, UNIX_TIMESTAMP(updated_at)*1000 AS updated_at_ms FROM projects WHERE user_id = ? {$sinceSql}");
-$stmt->execute($sinceParams);
-$serverProjects = $stmt->fetchAll();
+$serverChanges = $repository->changedSince($lastSyncTimestamp);
 
-// 2. Items
-$stmt = $pdo->prepare("SELECT id, title, kind, date, time, pid, cid, who, phone, done, is_deleted, UNIX_TIMESTAMP(updated_at)*1000 AS updated_at_ms FROM items WHERE user_id = ? {$sinceSql}");
-$stmt->execute($sinceParams);
-$serverItems = $stmt->fetchAll();
-foreach ($serverItems as &$item) {
-    $item['done'] = (bool)$item['done'];
-}
-
-// 3. Clients
-$stmt = $pdo->prepare("SELECT id, name, phone, email, company, notes, is_deleted, UNIX_TIMESTAMP(updated_at)*1000 AS updated_at_ms FROM clients WHERE user_id = ? {$sinceSql}");
-$stmt->execute($sinceParams);
-$serverClients = $stmt->fetchAll();
-foreach ($serverClients as &$client) {
-    $client['notes'] = $client['notes'] ? json_decode($client['notes'], true) : [];
-}
-
-// 4. Categories
-$stmt = $pdo->prepare("SELECT id, label, color, colorClass, icon, is_deleted, UNIX_TIMESTAMP(updated_at)*1000 AS updated_at_ms FROM categories WHERE user_id = ? {$sinceSql}");
-$stmt->execute($sinceParams);
-$serverCategories = $stmt->fetchAll();
-
-// 5. Settings
-$stmt = $pdo->prepare("SELECT setting_key, setting_value FROM user_settings WHERE user_id = ?");
+$stmt = $pdo->prepare('SELECT setting_key, setting_value FROM user_settings WHERE user_id = ?');
 $stmt->execute([$userId]);
-$settingsRows = $stmt->fetchAll();
-$serverSettings = [];
-foreach ($settingsRows as $row) {
-    $serverSettings[$row['setting_key']] = $row['setting_value'];
-}
+$serverChanges['settings'] = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 
 // Also fetch any existing unresolved conflicts from change_log
 $stmtConflicts = $pdo->prepare("
@@ -322,11 +140,5 @@ json_response([
     'server_timestamp' => $nowMs,
     'applied_count'    => $appliedCount,
     'conflicts'        => $allConflicts,
-    'server_changes'   => [
-        'projects'   => $serverProjects,
-        'items'      => $serverItems,
-        'clients'    => $serverClients,
-        'categories' => $serverCategories,
-        'settings'   => $serverSettings
-    ]
+    'server_changes'   => $serverChanges
 ]);
