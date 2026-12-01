@@ -30,6 +30,8 @@ const SCRIPTS = [
   "./js/views/authModal.js",
   "./js/views/authGateView.js",
   "./js/views/changeLogModal.js",
+  "./js/views/familyPanel.js",
+  "./js/views/reminders.js",
   "./js/views/agendaView.js",
   "./js/views/kanbanView.js",
   "./js/views/clientsView.js",

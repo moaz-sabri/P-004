@@ -38,6 +38,31 @@
     toggle();
   }
 
+  /** "Share with family" box, shown only inside a space and only on your own rows. */
+  function shareBox(form, id, row) {
+    var box = document.getElementById(id);
+    if (!box) {
+      var group = document.createElement("div");
+      group.className = "form-group";
+      group.innerHTML = '<label><input type="checkbox" id="' + id + '"> مشاركة مع العائلة</label>';
+      form.insertBefore(group, form.querySelector(".modal-actions"));
+      box = group.querySelector("input");
+    }
+    box.checked = !!(row && row.shared);
+    box.closest(".form-group").hidden = !global.StudioStore.getSpace() || !!(row && row.owner);
+    return box;
+  }
+
+  /** Links into private data are only the creator's to change. */
+  function lockOwnerFields(ids, row) {
+    ids.forEach(function (id) {
+      var field = document.getElementById(id);
+      if (!field) return;
+      field.disabled = !!(row && row.owner);
+      if (field.disabled && document.getElementById(id + "New")) document.getElementById(id + "New").hidden = true;
+    });
+  }
+
   /** Returns the chosen party id, creating the party first when it is new. */
   function readClientSelect(selectId) {
     var select = document.getElementById(selectId);
@@ -91,6 +116,10 @@
     var S = global.StudioStore;
     this.editItemId = itemId || null;
     var item = itemId ? S.getItem(itemId) : null;
+    if (item && !S.canEdit(item)) {
+      this.showToast("هذا العنصر مشارك معك للقراءة فقط", "info");
+      return;
+    }
     var projects = S.getProjects();
 
     var dialog = document.getElementById("taskDialog");
@@ -200,6 +229,22 @@
       if (!item && !clientSelect.value) fillClient();
     }
 
+    var share = shareBox(dialog.querySelector("form"), "taskShared", item);
+    // A task inside a shared project is shared too, unless unchecked.
+    if (projectInp) {
+      var chooseProject = projectInp.onchange;
+      var followProject = function () {
+        var picked = S.getProject(projectInp.value);
+        if (picked && picked.shared) share.checked = true;
+      };
+      projectInp.onchange = function () {
+        if (chooseProject) chooseProject();
+        followProject();
+      };
+      if (!item) followProject();
+    }
+    lockOwnerFields(["taskProject", "taskClient", "taskAfter"], item);
+
     dialog.showModal();
     if (titleInp) titleInp.focus();
   };
@@ -238,7 +283,8 @@
       date: document.getElementById("taskDate") && document.getElementById("taskDate").value ? document.getElementById("taskDate").value : (type === "appointment" ? "" : U.getTodayIso()),
       time: document.getElementById("taskTime") ? document.getElementById("taskTime").value : "",
       pid: document.getElementById("taskProject") ? document.getElementById("taskProject").value : "",
-      cid: readClientSelect("taskClient")
+      cid: readClientSelect("taskClient"),
+      shared: !!(document.getElementById("taskShared") && document.getElementById("taskShared").checked)
     };
 
     if (this.editItemId) {
@@ -261,6 +307,10 @@
     if (!dialog) return;
     this.editProjectId = projectId || null;
     var project = projectId ? S.getProject(projectId) : null;
+    if (project && !S.canEdit(project)) {
+      this.showToast("هذا المشروع مشارك معك للقراءة فقط", "info");
+      return;
+    }
 
     var nameInput = document.getElementById("projectName");
     var clientSelect = document.getElementById("projectClientSelect");
@@ -274,6 +324,9 @@
     if (title) title.textContent = project ? "تعديل المشروع" : "مشروع جديد";
     var submit = dialog.querySelector('button[type="submit"]');
     if (submit) submit.textContent = project ? "حفظ التعديلات" : "إنشاء المشروع";
+
+    shareBox(dialog.querySelector("form"), "projectShared", project);
+    lockOwnerFields(["projectClientSelect"], project);
 
     dialog.showModal();
     if (nameInput) nameInput.focus();
@@ -294,11 +347,13 @@
 
     var due = document.getElementById("projectDue") ? document.getElementById("projectDue").value : "";
 
+    var shared = !!(document.getElementById("projectShared") && document.getElementById("projectShared").checked);
+
     if (this.editProjectId) {
-      S.updateProject(this.editProjectId, { name: name, cid: cid, due: due });
+      S.updateProject(this.editProjectId, { name: name, cid: cid, due: due, shared: shared });
       this.showToast('تم تحديث مشروع "' + name + '" بنجاح', "success");
     } else {
-      S.addProject({ name: name, cid: cid, due: due });
+      S.addProject({ name: name, cid: cid, due: due, shared: shared });
       this.showToast('تم إنشاء مشروع "' + name + '" بنجاح', "success");
     }
     if (global.StudioNotifications) global.StudioNotifications.playChime();

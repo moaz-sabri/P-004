@@ -11,6 +11,7 @@ require_once __DIR__ . '/middleware.php';
 require_once __DIR__ . '/services/SyncService.php';
 require_once __DIR__ . '/authorization.php';
 require_once __DIR__ . '/repositories/EntityRepository.php';
+require_once __DIR__ . '/services/SpaceService.php';
 
 $pdo = get_db_connection();
 $user = require_auth($pdo);
@@ -30,6 +31,8 @@ SyncService::validateBatch($changes);
 usort($changes, fn (array $a, array $b): int => ($a['client_timestamp'] ?? 0) <=> ($b['client_timestamp'] ?? 0));
 
 $repository = new EntityRepository($pdo, $userId);
+$spaces = new SpaceService($pdo);
+$rejected = [];
 $appliedCount = 0;
 $conflicts = [];
 $nowMs = (int)(microtime(true) * 1000);
@@ -61,6 +64,27 @@ foreach ($changes as $change) {
         $pdo->prepare('INSERT INTO user_settings (user_id, setting_key, setting_value) VALUES (?, ?, ?)
             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)')->execute([$userId, $entityId, $value]);
         log_change($pdo, $userId, 'setting', $entityId, 'update', $source, ['value' => $value], $editedAt, 'applied', null, $operationId);
+        $appliedCount++;
+        continue;
+    }
+
+    // A row another member shared: edit it in place, within what the role allows.
+    // Rejected edits create no conflict; the client simply receives the current row again.
+    $ownerId = (int)($payload['owner'] ?? 0);
+    unset($payload['owner']);
+    if ($ownerId > 0 && $ownerId !== $userId) {
+        $target = new EntityRepository($pdo, $ownerId);
+        $row = in_array($entityType, ['project', 'item'], true) ? $target->find($entityType, $entityId) : null;
+        if (
+            $action !== 'update' || $row === null || !empty($row['is_deleted']) || empty($row['shared'])
+            || (int)$row['client_ts'] > $editedAt || !$spaces->canEdit($userId, $ownerId)
+        ) {
+            $rejected[] = ['entity_type' => $entityType, 'entity_id' => $entityId];
+            continue;
+        }
+        $payload = SpaceService::editableFields($payload);
+        $target->save($entityType, $entityId, $payload, $editedAt);
+        log_change($pdo, $userId, $entityType, $entityId, $action, $source, $payload, $editedAt, 'applied', null, $operationId);
         $appliedCount++;
         continue;
     }
@@ -107,6 +131,9 @@ $pdo->commit();
 
 $serverChanges = $repository->changedSince($lastSyncTimestamp);
 
+// Sent in full every time, so unsharing, deletion and removal need no tombstones.
+$serverChanges['family'] = $spaces->familyData($userId, $repository);
+
 $stmt = $pdo->prepare('SELECT setting_key, setting_value FROM user_settings WHERE user_id = ?');
 $stmt->execute([$userId]);
 $serverChanges['settings'] = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
@@ -137,6 +164,7 @@ foreach ($existingConflictRows as $row) {
 
 json_response([
     'success'          => true,
+    'rejected'         => $rejected,
     'server_timestamp' => $nowMs,
     'applied_count'    => $appliedCount,
     'conflicts'        => $allConflicts,

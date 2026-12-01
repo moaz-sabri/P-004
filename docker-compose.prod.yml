@@ -8,6 +8,13 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+  cron:
+    restart: always
+    environment:
+      APP_ENV: production
+    read_only: true
+    tmpfs:
+      - /tmp
   db:
     restart: always
 

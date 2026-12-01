@@ -85,10 +85,10 @@ function assert_production_secrets(): void {
     }
 }
 
-/** Creates the schema on an empty database. */
+/** Creates missing tables. Every statement is "IF NOT EXISTS". */
 function ensure_schema(PDO $pdo): void {
     $exists = $pdo->query('SELECT COUNT(*) FROM information_schema.tables
-        WHERE table_schema = DATABASE() AND table_name = "users"');
+        WHERE table_schema = DATABASE() AND table_name = "push_subscriptions"');
     if ((int)$exists->fetchColumn() > 0) {
         return;
     }

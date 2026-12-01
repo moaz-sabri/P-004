@@ -258,6 +258,10 @@
           global.StudioStore.applyServerChanges(self._withoutPending(data.server_changes));
         }
 
+        if (data.rejected && data.rejected.length && global.StudioModalView) {
+          global.StudioModalView.showToast("لم يُقبل تعديل على عنصر مشترك (تغيّرت صلاحيته أو سبقك عضو آخر)", "error");
+        }
+
         return data;
       })
       .catch(function (err) {
@@ -287,6 +291,7 @@
     Object.keys(types).forEach(function (key) {
       result[key] = (changes[key] || []).filter(function (row) { return !pending[types[key] + ":" + row.id]; });
     });
+    result.pending = pending;
     return result;
   };
 

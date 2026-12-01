@@ -10,8 +10,8 @@ final class EntityRepository
 {
     /** entity => [table, [column => default]] */
     private const SCHEMA = [
-        'project' => ['projects', ['name' => '', 'cid' => '', 'phase' => 0, 'due' => '']],
-        'item' => ['items', ['title' => '', 'kind' => 'general', 'date' => '', 'time' => '', 'pid' => '', 'cid' => '', 'done' => false, 'type' => 'task', 'cancelled' => false, 'days' => '', 'end_time' => '', 'until_date' => '', 'skip' => [], 'after_id' => '']],
+        'project' => ['projects', ['name' => '', 'cid' => '', 'phase' => 0, 'due' => '', 'shared' => false]],
+        'item' => ['items', ['title' => '', 'kind' => 'general', 'date' => '', 'time' => '', 'pid' => '', 'cid' => '', 'done' => false, 'type' => 'task', 'cancelled' => false, 'days' => '', 'end_time' => '', 'until_date' => '', 'skip' => [], 'after_id' => '', 'shared' => false]],
         'client' => ['clients', ['name' => '', 'phone' => '', 'email' => '', 'notes' => []]],
         'category' => ['categories', ['label' => '', 'color' => '', 'colorClass' => '', 'icon' => '']],
     ];
@@ -86,8 +86,51 @@ final class EntityRepository
         return $result;
     }
 
+    /**
+     * What other members shared: their shared projects and items, plus the name and
+     * phone (never e-mail or notes) of the parties those rows point to.
+     *
+     * @param list<int> $ownerIds
+     */
+    public function sharedBy(array $ownerIds): array
+    {
+        $result = ['projects' => [], 'items' => [], 'clients' => []];
+        if ($ownerIds === []) {
+            return $result;
+        }
+
+        $marks = implode(', ', array_fill(0, count($ownerIds), '?'));
+        $parties = [];
+        foreach (['project' => 'projects', 'item' => 'items'] as $type => $table) {
+            $stmt = $this->pdo->prepare("SELECT * FROM `{$table}`
+                WHERE user_id IN ({$marks}) AND shared = 1 AND is_deleted = 0");
+            $stmt->execute($ownerIds);
+            foreach ($stmt->fetchAll() as $row) {
+                $owner = (int)$row['user_id'];
+                if ($row['cid'] !== '') {
+                    $parties[$owner . ':' . $row['cid']] = [$owner, $row['cid']];
+                }
+                unset($row['user_id'], $row['created_at'], $row['updated_at'], $row['client_ts']);
+                $result[$table][] = $this->hydrate($type, $row) + ['owner' => $owner];
+            }
+        }
+
+        $stmt = $this->pdo->prepare('SELECT id, name, phone FROM clients WHERE user_id = ? AND id = ? AND is_deleted = 0');
+        foreach ($parties as [$owner, $id]) {
+            $stmt->execute([$owner, $id]);
+            if ($client = $stmt->fetch()) {
+                $result['clients'][] = $client + ['owner' => $owner];
+            }
+        }
+
+        return $result;
+    }
+
     private function hydrate(string $type, array $row): array
     {
+        if (array_key_exists('shared', $row)) {
+            $row['shared'] = (bool)$row['shared'];
+        }
         if ($type === 'item') {
             $row['done'] = (bool)$row['done'];
             $row['cancelled'] = (bool)($row['cancelled'] ?? false);

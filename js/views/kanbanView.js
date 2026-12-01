@@ -18,6 +18,7 @@
     var today = U.getTodayIso();
     var stats = S.getProjectStats(proj.id);
 
+    var editable = S.canEdit(proj);
     var deadlineHtml = "";
     if (proj.due) {
       var diff = U.daysDifference(proj.due, today);
@@ -46,11 +47,13 @@
     }
 
     return [
-      '<div class="project-card" draggable="true" data-project-id="' + proj.id + '" tabindex="0">',
+      '<div class="project-card" draggable="' + editable + '" data-project-id="' + proj.id + '" tabindex="0">',
       '  <div class="card-top">',
       '    <div class="project-card-name">' + U.escapeHtml(proj.name) + '</div>',
-      '    <button class="task-action-btn" data-action="edit-project" data-id="' + proj.id + '" title="تعديل المشروع">تعديل</button>',
-      '    <button class="task-action-btn btn-delete" data-action="delete-project" data-id="' + proj.id + '" title="حذف المشروع">' + getIconSvg("trash") + '</button>',
+      editable ? '    <button class="task-action-btn" data-action="edit-project" data-id="' + proj.id + '" title="تعديل المشروع">تعديل</button>' : "",
+      proj.owner
+        ? '    <span class="tag">من ' + U.escapeHtml(S.getOwnerName(proj)) + '</span>'
+        : '    <button class="task-action-btn btn-delete" data-action="delete-project" data-id="' + proj.id + '" title="حذف المشروع">' + getIconSvg("trash") + '</button>',
       '  </div>',
       '  <div class="project-card-client">' + U.escapeHtml(global.StudioStore.getClientName(proj.cid) || "بدون جهة محددة") + '</div>',
       deadlineHtml,
@@ -64,7 +67,7 @@
       '    </div>',
       '  </div>',
       '  <div class="card-footer">',
-      '    <select class="phase-select" data-action="change-phase" data-id="' + proj.id + '" aria-label="المرحلة">',
+      '    <select class="phase-select" data-action="change-phase" data-id="' + proj.id + '" aria-label="المرحلة"' + (editable ? "" : " disabled") + '>',
       phases.map(function (ph) {
         return '<option value="' + ph.id + '" ' + (Number(ph.id) === Number(proj.phase) ? "selected" : "") + '>' + U.escapeHtml(ph.label) + '</option>';
       }).join(""),
@@ -81,7 +84,11 @@
     var searchQuery = (options.searchQuery || "").trim().toLowerCase();
     var S = global.StudioStore;
     var phases = S.getProjectPhases ? S.getProjectPhases() : T.PHASES;
-    var projects = S.getProjects();
+    // Another member's board may have stages this one lacks: show those in the first column.
+    var known = phases.map(function (ph) { return Number(ph.id); });
+    var projects = S.getProjects().map(function (p) {
+      return p.owner && known.indexOf(Number(p.phase)) === -1 ? Object.assign({}, p, { phase: phases[0].id }) : p;
+    });
 
     if (searchQuery) {
       projects = projects.filter(function (p) {

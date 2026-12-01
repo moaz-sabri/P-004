@@ -5,5 +5,7 @@
     var app = new global.StudioAppClass();
     app.init();
     global.StudioApp = app;
+    // Opening a page fetches what changed elsewhere, including what the family shared.
+    if (global.StudioSync) global.StudioSync.sync().catch(function () {});
   });
 })(window);

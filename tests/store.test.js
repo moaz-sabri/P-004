@@ -89,3 +89,21 @@ test("a backup carries custom project phases", () => {
   assert.equal(target.importData(source.exportData()).success, true);
   assert.equal(target.getProjectPhases()[0].label, "idea");
 });
+
+test("shared rows follow the server and stay out of the export", () => {
+  const store = loadStore();
+  const family = {
+    role: "member", members: [{ id: 7, name: "Sam", role: "owner" }], clients: [],
+    items: [{ id: "f1", title: "theirs", owner: 7, shared: true, date: "2026-01-01", cid: "" }], projects: [],
+  };
+  store.applyServerChanges({ family });
+
+  assert.equal(store.getOwnerName(store.getItem("f1")), "Sam");
+  store.deleteItem("f1");
+  assert.ok(store.getItem("f1"), "only the creator deletes");
+  assert.equal(store.updateItem("f1", { shared: false }).shared, true);
+  assert.equal(store.exportData().includes("theirs"), false);
+
+  store.applyServerChanges({ family: null });
+  assert.equal(store.getItem("f1"), null);
+});

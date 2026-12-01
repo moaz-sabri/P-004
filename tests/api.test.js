@@ -57,3 +57,44 @@ test("sync, conflicts and isolation", { skip: !BASE && "API_URL is not set" }, a
 
   assert.equal((await call("change_log?limit=5", null, alice)).success, true);
 });
+
+test("family sharing: only shared rows, only allowed edits", { skip: !BASE && "API_URL is not set" }, async () => {
+  const [owner, member, outsider] = [await register(), await register(), await register()];
+  const pull = (token) => sync(token, "setting", "theme", "update", { value: "auto" });
+  const shared = async (token, id) => (await pull(token)).server_changes.family.items.find((row) => row.id === id);
+
+  const space = (await call("space", { action: "create", name: "home" }, owner)).space;
+  const joined = (await call("space", { action: "join", code: space.invite_code }, member)).space;
+  assert.equal(joined.invite_code, null, "only the owner sees the code");
+  const [ownerId, memberId] = joined.members.map((m) => m.id);
+
+  await sync(owner, "client", "c1", "create", { name: "clinic", phone: "1", email: "a@b.c", notes: [{ text: "secret" }] });
+  await sync(owner, "item", "pub", "create", { title: "shared", date: "2026-01-01", cid: "c1", shared: true });
+  await sync(owner, "item", "priv", "create", { title: "private", date: "2026-01-01" });
+
+  const family = (await pull(member)).server_changes.family;
+  assert.deepEqual(family.items.map((row) => row.id), ["pub"]);
+  assert.deepEqual(Object.keys(family.clients[0]).sort(), ["id", "name", "owner", "phone"]);
+  assert.equal((await pull(outsider)).server_changes.family, null);
+  const intruder = await sync(outsider, "item", "pub", "update", { owner: ownerId, title: "x" });
+  assert.equal(intruder.rejected.length, 1);
+
+  await sync(member, "item", "pub", "update", { owner: ownerId, done: true, shared: false, cid: "" });
+  let row = await shared(member, "pub");
+  assert.deepEqual([row.done, row.shared, row.cid], [true, true, "c1"]);
+  assert.equal((await sync(member, "item", "pub", "delete", { owner: ownerId })).rejected.length, 1);
+  assert.equal((await sync(member, "item", "priv", "update", { owner: ownerId, title: "x" })).rejected.length, 1);
+
+  await call("space", { action: "set_role", user_id: memberId, role: "viewer" }, owner);
+  assert.equal((await sync(member, "item", "pub", "update", { owner: ownerId, done: false })).rejected.length, 1);
+  assert.equal((await call("space", { action: "remove", user_id: ownerId }, member)).success, false);
+
+  await call("space", { action: "remove", user_id: memberId }, owner);
+  assert.equal((await pull(member)).server_changes.family, null);
+  assert.equal((await sync(member, "item", "pub", "update", { owner: ownerId, done: false })).rejected.length, 1);
+
+  await call("space", { action: "leave" }, owner);
+  const next = (await call("space", { action: "create", name: "again" }, owner)).space;
+  await call("space", { action: "join", code: next.invite_code }, member);
+  assert.equal(await shared(member, "pub"), undefined, "closing a space unshares everything");
+});

@@ -29,6 +29,33 @@ services:
       DB_USER: ${DB_USER:-studio_user}
       DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+      PUSH_CONTACT: ${PUSH_CONTACT:-mailto:admin@example.com}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - studio_network
+
+  cron:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+    container_name: studio_planner_cron
+    restart: unless-stopped
+    # Sends due reminders once a minute.
+    command: sh -c 'while true; do php /var/www/html/api/bin/send_reminders.php; sleep 60; done'
+    volumes:
+      - ./:/var/www/html:ro
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME:-studio_planner}
+      DB_USER: ${DB_USER:-studio_user}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+      PUSH_CONTACT: ${PUSH_CONTACT:-mailto:admin@example.com}
     depends_on:
       db:
         condition: service_healthy

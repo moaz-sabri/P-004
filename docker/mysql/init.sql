@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS `projects` (
   `cid` VARCHAR(64) DEFAULT '',
   `phase` INT NOT NULL DEFAULT 0,
   `due` VARCHAR(50) DEFAULT '',
+  `shared` TINYINT(1) NOT NULL DEFAULT 0,
   `client_ts` BIGINT NOT NULL DEFAULT 0,
   `is_deleted` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -57,6 +58,7 @@ CREATE TABLE IF NOT EXISTS `items` (
   `until_date` VARCHAR(20) NOT NULL DEFAULT '',
   `skip` TEXT NULL,
   `after_id` VARCHAR(64) NOT NULL DEFAULT '',
+  `shared` TINYINT(1) NOT NULL DEFAULT 0,
   `client_ts` BIGINT NOT NULL DEFAULT 0,
   `is_deleted` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -142,3 +144,50 @@ CREATE TABLE IF NOT EXISTS `change_log` (
 -- New accounts register through the application, which seeds their own
 -- categories and settings. This prevents a known admin credential in fresh
 -- production databases.
+
+-- Family space: a user belongs to at most one.
+CREATE TABLE IF NOT EXISTS `spaces` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(100) NOT NULL,
+  `invite_code` VARCHAR(16) NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_space_code` (`invite_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `space_members` (
+  `user_id` INT NOT NULL PRIMARY KEY,
+  `space_id` INT NOT NULL,
+  `role` ENUM('owner', 'member', 'viewer') NOT NULL DEFAULT 'member',
+  `joined_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_members_space` (`space_id`),
+  CONSTRAINT `fk_members_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_members_space` FOREIGN KEY (`space_id`) REFERENCES `spaces` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Reminders: what was already sent, the signing key, and subscribed devices.
+CREATE TABLE IF NOT EXISTS `reminders` (
+  `user_id` INT NOT NULL,
+  `ref` VARCHAR(120) NOT NULL,
+  `title` VARCHAR(300) NOT NULL,
+  `body` VARCHAR(100) NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`user_id`, `ref`),
+  CONSTRAINT `fk_reminders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `app_keys` (
+  `name` VARCHAR(20) NOT NULL PRIMARY KEY,
+  `value` TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Keep last: while it is missing, the API runs this script again (new tables only).
+CREATE TABLE IF NOT EXISTS `push_subscriptions` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT NOT NULL,
+  `endpoint` TEXT NOT NULL,
+  `endpoint_hash` CHAR(64) NOT NULL,
+  `timezone` VARCHAR(64) NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_push_endpoint` (`endpoint_hash`),
+  CONSTRAINT `fk_push_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

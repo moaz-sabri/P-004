@@ -8,7 +8,7 @@
     "build": "webpack --config webpack.config.js --mode production",
     "test": "node --test tests/*.test.js",
     "test:api": "node --test tests/api.test.js",
-    "test:php": "php tests/SyncServiceTest.php && php tests/AuthTokenTest.php && php tests/AuthorizationTest.php"
+    "test:php": "php tests/SyncServiceTest.php && php tests/AuthTokenTest.php && php tests/AuthorizationTest.php && php tests/ReminderServiceTest.php"
   },
   "dependencies": {},
   "devDependencies": {

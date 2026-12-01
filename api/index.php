@@ -20,6 +20,16 @@ if ($uri === 'sync/resolve' || $uri === 'sync_resolve.php') {
     exit;
 }
 
+if ($uri === 'space') {
+    require __DIR__ . '/space.php';
+    exit;
+}
+
+if ($uri === 'push') {
+    require __DIR__ . '/push.php';
+    exit;
+}
+
 if (str_starts_with($uri, 'auth')) {
     $action = preg_replace('#^auth/?#', '', $uri);
     $_GET['action'] = $action ?: ($_GET['action'] ?? '');

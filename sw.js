@@ -56,3 +56,21 @@ self.addEventListener("notificationclick", (event) => {
     })
   );
 });
+
+// The push message is empty: ask our server (with the session cookie) what is due.
+self.addEventListener("push", (event) => {
+  const show = (title, options) => self.registration.showNotification(title, {
+    icon: "./icons/icon-192.png", dir: "rtl", lang: "ar", ...options,
+  });
+  const fallback = () => show("دفتر", { body: "لديك تذكير. افتح التطبيق.", tag: "daftar" });
+
+  event.waitUntil(
+    fetch("/api/push", { credentials: "include", cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => {
+        if (!data.success || !data.reminders.length) return fallback();
+        return Promise.all(data.reminders.map((r) => show(r.title, { body: r.body, tag: r.ref })));
+      })
+      .catch(fallback)
+  );
+});

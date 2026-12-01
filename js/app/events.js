@@ -533,7 +533,7 @@
       var S = global.StudioStore, phases = S.getProjectPhases(), phase = phases.filter(function (p) { return String(p.id) === String(phaseId); })[0];
       if (!phase) return;
       if (phases.length <= 1) { M.showToast("يجب إبقاء عمود واحد على الأقل", "error"); return; }
-      if (S.getProjects().some(function (p) { return p.phase === phase.id; })) { M.showToast("لا يمكن حذف عمود يحتوي على مشاريع", "error"); return; }
+      if (S.getProjects().some(function (p) { return !p.owner && p.phase === phase.id; })) { M.showToast("لا يمكن حذف عمود يحتوي على مشاريع", "error"); return; }
       M.openConfirmModal({ title: "حذف العمود", message: 'هل تريد حذف العمود "' + phase.label + '" نهائيًا؟', onConfirm: function () { S.saveProjectPhases(phases.filter(function (p) { return String(p.id) !== String(phaseId); })); self.render(); M.showToast("تم حذف العمود", "success"); } });
     };
 

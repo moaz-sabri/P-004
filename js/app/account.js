@@ -92,6 +92,8 @@
 
     if (this.page === "settings") {
       this.renderAdminUsersPanel(user);
+      global.StudioFamilyPanel.render(user);
+      global.StudioReminders.render(user);
     }
   };
 

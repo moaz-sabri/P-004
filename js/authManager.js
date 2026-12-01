@@ -14,6 +14,7 @@
     if (global.StudioSync) global.StudioSync.reset();
     if (global.StudioStore) global.StudioStore.clearLocal();
     localStorage.removeItem(OWNER_KEY);
+    if (global.StudioReminders) global.StudioReminders.forget();
     // After leaving an account, ask again how to continue.
     localStorage.removeItem("studio_guest");
   }
@@ -83,8 +84,10 @@
     var U = global.StudioUtils;
     if (!S) return Promise.resolve(null);
 
-    var projects = S.getProjects();
-    var items = S.getItems();
+    // Rows other members shared are theirs, never to be claimed.
+    var own = function (row) { return !row.owner; };
+    var projects = S.getProjects().filter(own);
+    var items = S.getItems().filter(own);
     var clients = S.getClients();
 
     if (projects.length === 0 && items.length === 0 && clients.length === 0) {

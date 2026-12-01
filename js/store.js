@@ -11,8 +11,23 @@
   var LEGACY_STORAGE_KEY = "mazen-planner-v1";
   var WEEK_START_KEY = "studio_week_start_day";
   var PHASES_KEY = "studio_kanban_phases";
+  var LEAD_KEY = "studio_reminder_lead";
+
+  var SPACE_KEY = "studio_space";
+  // On another member's shared row these point into their private data.
+  var OWNER_ONLY = ["owner", "shared", "cid", "pid", "after_id"];
+
+  function readSpace() {
+    try { return JSON.parse(localStorage.getItem(SPACE_KEY) || "null"); } catch (e) { return null; }
+  }
+
+  function isOwn(row) { return !row.owner; }
 
   function syncEnqueue(entityType, entityId, action, payload) {
+    var S = global.StudioStore;
+    var row = S && (entityType === "item" ? S.getItem(entityId) : entityType === "project" ? S.getProject(entityId) : null);
+    // The server needs to know whose row a shared edit belongs to.
+    if (row && row.owner) payload = Object.assign({}, payload, { owner: row.owner });
     if (global.StudioSync && global.StudioSync.enqueueChange) {
       try {
         global.StudioSync.enqueueChange(entityType, entityId, action, payload);
@@ -102,6 +117,60 @@
     }
   };
 
+  /* ---------------------------------------------------------------- family */
+  /** { role, members } while this account belongs to a family space, otherwise null. */
+  Store.prototype.getSpace = readSpace;
+
+  /** Own rows are always editable; shared ones only for owners and members. */
+  Store.prototype.canEdit = function (row) {
+    var space = readSpace();
+    return !!row && (isOwn(row) || (!!space && space.role !== "viewer"));
+  };
+
+  Store.prototype.getOwnerName = function (row) {
+    var space = readSpace();
+    if (!row || !row.owner || !space) return "";
+    var member = space.members.filter(function (m) { return m.id === row.owner; })[0];
+    return member ? member.name : "";
+  };
+
+  Store.prototype._allowedUpdates = function (row, updates) {
+    if (isOwn(row)) return updates;
+    var allowed = Object.assign({}, updates);
+    OWNER_ONLY.forEach(function (key) { delete allowed[key]; });
+    return allowed;
+  };
+
+  /** Replaces everything other members share. Rows with unsent edits keep the local copy. */
+  Store.prototype._applyFamily = function (family, pending) {
+    var snapshot = function (state) {
+      return JSON.stringify([readSpace(), state.items, state.projects, state.sharedClients]);
+    };
+    var before = snapshot(this.state);
+    if (family) {
+      localStorage.setItem(SPACE_KEY, JSON.stringify({ role: family.role, members: family.members }));
+    } else {
+      localStorage.removeItem(SPACE_KEY);
+    }
+
+    [["items", "item"], ["projects", "project"]].forEach(function (pair) {
+      var current = this.state[pair[0]] || [];
+      var waiting = function (row) { return pending[pair[1] + ":" + row.id]; };
+      var kept = current.filter(function (row) { return isOwn(row) || (family && waiting(row)); });
+      var ids = {};
+      kept.forEach(function (row) { ids[row.id] = true; });
+      var incoming = ((family && family[pair[0]]) || []).filter(function (row) { return !ids[row.id] && !waiting(row); });
+      this.state[pair[0]] = kept.concat(incoming.map(function (row) {
+        var copy = Object.assign({}, row);
+        delete copy.is_deleted;
+        return copy;
+      }));
+    }, this);
+    this.state.sharedClients = (family && family.clients) || [];
+
+    return before !== snapshot(this.state);
+  };
+
   Store.prototype.subscribe = function (cb) {
     this.subscribers.push(cb);
     var self = this;
@@ -136,6 +205,16 @@
     syncEnqueue("setting", "projectPhases", "update", { value: JSON.stringify(phases) });
     this._notify();
     return true;
+  };
+
+  /** Minutes before a timed item at which the server reminds. */
+  Store.prototype.getReminderLead = function () {
+    return Number(localStorage.getItem(LEAD_KEY)) || 60;
+  };
+
+  Store.prototype.setReminderLead = function (minutes) {
+    localStorage.setItem(LEAD_KEY, String(minutes));
+    syncEnqueue("setting", "reminderLead", "update", { value: String(minutes) });
   };
 
   Store.prototype.getTheme = function () {
@@ -187,7 +266,8 @@
       name: name,
       cid: cid,
       phase: 0,
-      due: due
+      due: due,
+      shared: !!params.shared
     };
 
     this.state.projects.push(newProj);
@@ -199,7 +279,8 @@
 
   Store.prototype.updateProject = function (id, updates) {
     var proj = this.getProject(id);
-    if (!proj) return null;
+    if (!proj || !this.canEdit(proj)) return null;
+    updates = this._allowedUpdates(proj, updates);
     for (var key in updates) {
       if (updates.hasOwnProperty(key)) {
         proj[key] = updates[key];
@@ -212,7 +293,7 @@
 
   Store.prototype.changeProjectPhase = function (id, newPhase) {
     var proj = this.getProject(id);
-    if (proj) {
+    if (proj && this.canEdit(proj)) {
       var phase = Number(newPhase);
       if (!isFinite(phase)) return proj;
       proj.phase = phase;
@@ -223,7 +304,8 @@
         name: proj.name || "",
         cid: proj.cid || "",
         phase: proj.phase,
-        due: proj.due || ""
+        due: proj.due || "",
+        shared: !!proj.shared
       };
       syncEnqueue("project", proj.id, "update", payload);
       this._notify();
@@ -232,18 +314,20 @@
   };
 
   Store.prototype.deleteProject = function (id, deleteAssociatedTasks) {
+    var target = this.getProject(id);
+    if (target && !isOwn(target)) return; // only its creator deletes a shared row
     this.state.projects = (this.state.projects || []).filter(function (p) { return p.id !== id; });
     syncEnqueue("project", id, "delete", {});
 
     if (deleteAssociatedTasks) {
-      var associated = (this.state.items || []).filter(function (i) { return i.pid === id; });
+      var associated = (this.state.items || []).filter(function (i) { return i.pid === id && isOwn(i); });
       for (var a = 0; a < associated.length; a++) {
         syncEnqueue("item", associated[a].id, "delete", {});
       }
-      this.state.items = (this.state.items || []).filter(function (i) { return i.pid !== id; });
+      this.state.items = (this.state.items || []).filter(function (i) { return i.pid !== id || !isOwn(i); });
     } else {
       (this.state.items || []).forEach(function (item) {
-        if (item.pid !== id) return;
+        if (item.pid !== id || !isOwn(item)) return;
         item.pid = "";
         syncEnqueue("item", item.id, "update", { pid: "" });
       });
@@ -270,7 +354,7 @@
   };
 
   Store.prototype.getClient = function (id) {
-    var list = this.state.clients || [];
+    var list = (this.state.clients || []).concat(this.state.sharedClients || []);
     for (var i = 0; i < list.length; i++) {
       if (list[i].id === id) return list[i];
     }
@@ -326,14 +410,14 @@
 
     var items = this.state.items || [];
     for (var i = 0; i < items.length; i++) {
-      if (items[i].cid === id) {
+      if (items[i].cid === id && isOwn(items[i])) {
         items[i].cid = "";
         syncEnqueue("item", items[i].id, "update", { cid: "" });
       }
     }
     var projects = this.state.projects || [];
     for (var p = 0; p < projects.length; p++) {
-      if (projects[p].cid === id) {
+      if (projects[p].cid === id && isOwn(projects[p])) {
         projects[p].cid = "";
         syncEnqueue("project", projects[p].id, "update", { cid: "" });
       }
@@ -407,6 +491,7 @@
       time: params.time || "",
       pid: params.pid || "",
       cid: (params.cid || params.clientId || "").trim(),
+      shared: !!params.shared,
       done: false
     };
 
@@ -418,7 +503,8 @@
 
   Store.prototype.updateItem = function (id, updates) {
     var item = this.getItem(id);
-    if (!item) return null;
+    if (!item || !this.canEdit(item)) return null;
+    updates = this._allowedUpdates(item, updates);
     for (var key in updates) {
       if (updates.hasOwnProperty(key)) {
         item[key] = updates[key];
@@ -431,7 +517,7 @@
 
   Store.prototype.toggleItemDone = function (id) {
     var item = this.getItem(id);
-    if (item) {
+    if (item && this.canEdit(item)) {
       item.done = !item.done;
       item.cancelled = false;
       syncEnqueue("item", id, "update", { done: item.done, cancelled: false });
@@ -440,6 +526,8 @@
   };
 
   Store.prototype.deleteItem = function (id) {
+    var item = this.getItem(id);
+    if (item && !isOwn(item)) return;
     this.state.items = (this.state.items || []).filter(function (i) { return i.id !== id; });
     syncEnqueue("item", id, "delete", {});
     this._notify();
@@ -562,7 +650,7 @@
   Store.prototype.getLinkCandidates = function (itemId) {
     var self = this;
     return this.getItems().filter(function (candidate) {
-      if (candidate.type === "shift" || !self.isOpen(candidate)) return false;
+      if (!isOwn(candidate) || candidate.type === "shift" || !self.isOpen(candidate)) return false;
       var seen = {};
       for (var node = candidate; node && !seen[node.id]; node = node.after_id ? self.getItem(node.after_id) : null) {
         if (node.id === itemId) return false;
@@ -657,7 +745,8 @@
     }
     return {
       id: id,
-      label: id || "عام",
+      // Another member's custom category is unknown here.
+      label: !id || /^cat_/.test(id) ? "عام" : id,
       color: "#1f6355",
       colorClass: "tag-task"
     };
@@ -715,7 +804,7 @@
     reassignTo = reassignTo || "general";
     var list = this.state.items || [];
     for (var i = 0; i < list.length; i++) {
-      if (list[i].kind === id) {
+      if (list[i].kind === id && isOwn(list[i])) {
         list[i].kind = reassignTo;
         syncEnqueue("item", list[i].id, "update", { kind: reassignTo });
       }
@@ -756,7 +845,8 @@
             name: sp.name,
             cid: sp.cid || "",
             phase: parseInt(sp.phase || "0", 10),
-            due: sp.due || ""
+            due: sp.due || "",
+            shared: !!sp.shared
           };
           if (idx !== -1) {
             currentProjects[idx] = cleanProj;
@@ -796,7 +886,8 @@
             end_time: si.end_time || "",
             until_date: si.until_date || "",
             skip: Array.isArray(si.skip) ? si.skip : [],
-            after_id: si.after_id || ""
+            after_id: si.after_id || "",
+            shared: !!si.shared
           };
           if (itIdx !== -1) {
             currentItems[itIdx] = cleanItem;
@@ -875,6 +966,9 @@
         localStorage.setItem(WEEK_START_KEY, serverChanges.settings.weekStartDay);
         hasUpdates = true;
       }
+      if (serverChanges.settings.reminderLead) {
+        localStorage.setItem(LEAD_KEY, serverChanges.settings.reminderLead);
+      }
       if (serverChanges.settings.projectPhases) {
         localStorage.setItem(PHASES_KEY, serverChanges.settings.projectPhases);
         hasUpdates = true;
@@ -885,6 +979,10 @@
       }
     }
 
+    if ("family" in serverChanges && this._applyFamily(serverChanges.family, serverChanges.pending || {})) {
+      hasUpdates = true;
+    }
+
     if (hasUpdates) {
       this._notify();
     }
@@ -893,12 +991,20 @@
   // Removes everything that belongs to the signed-in account from this device.
   Store.prototype.clearLocal = function () {
     localStorage.removeItem(PHASES_KEY);
+    localStorage.removeItem(SPACE_KEY);
+    localStorage.removeItem(LEAD_KEY);
     localStorage.removeItem(LEGACY_STORAGE_KEY);
     this.resetDefaults();
   };
 
   Store.prototype.exportData = function () {
-    return JSON.stringify(Object.assign({}, this.state, { projectPhases: this.getProjectPhases() }), null, 2);
+    var data = Object.assign({}, this.state, {
+      items: this.state.items.filter(isOwn),
+      projects: this.state.projects.filter(isOwn),
+      projectPhases: this.getProjectPhases()
+    });
+    delete data.sharedClients;
+    return JSON.stringify(data, null, 2);
   };
 
   Store.prototype.importData = function (jsonString) {

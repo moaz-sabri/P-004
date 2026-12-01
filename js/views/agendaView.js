@@ -49,6 +49,18 @@
         '  <button class="task-action-btn btn-delete" data-action="delete-item" data-id="' + item.id + '" title="حذف">' + getIconSvg("trash") + '</button>' +
         '</div>';
 
+    // Shared rows: only the creator deletes, viewers change nothing.
+    var source = isProjMilestone ? proj : S.getItem(item.shiftId || item.id);
+    var ownerName = S.getOwnerName(source);
+    if (source && source.owner) {
+      var holder = document.createElement("div");
+      holder.innerHTML = actionsHtml;
+      var locked = holder.querySelectorAll(S.canEdit(source) ? ".btn-delete" : "button");
+      Array.prototype.forEach.call(locked, function (button) { button.remove(); });
+      actionsHtml = holder.innerHTML;
+      if (!S.canEdit(source)) checkHtml = checkHtml.replace("<input ", "<input disabled ");
+    }
+
     var party = item.cid ? global.StudioStore.getClient(item.cid) : null;
 
     var phoneHtml = party && party.phone
@@ -79,6 +91,7 @@
       blocker ? '<span class="meta-item">بانتظار: ' + U.escapeHtml(blocker.title) + '</span>' : "",
       timeHtml,
       projectBadge,
+      ownerName ? '<span class="tag">من ' + U.escapeHtml(ownerName) + '</span>' : (item.shared ? '<span class="tag">مشترك</span>' : ""),
       whoHtml,
       phoneHtml,
       '    </div>',
