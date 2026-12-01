@@ -6,6 +6,50 @@
   var T = global.StudioTemplates;
   var ModalManager = global.StudioModalClass;
 
+  var NEW_CLIENT = "__new__";
+
+  /** Party list with an inline "new party" entry, so its details are typed only once. */
+  function fillClientSelect(select, currentId) {
+    var box = document.getElementById(select.id + "New");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = select.id + "New";
+      box.className = "new-party-fields";
+      box.innerHTML = '<input id="' + select.id + 'Name" class="form-control" placeholder="اسم الشخص أو الشركة" aria-label="اسم الجهة الجديدة">' +
+        '<input id="' + select.id + 'Phone" type="tel" class="form-control" placeholder="الهاتف (اختياري)" aria-label="هاتف الجهة الجديدة" dir="ltr">';
+      select.parentNode.appendChild(box);
+    }
+    select.innerHTML = '<option value="">بدون جهة</option>' +
+      global.StudioStore.getClients().map(function (c) {
+        return '<option value="' + c.id + '">' + U.escapeHtml(c.name) + '</option>';
+      }).join("") +
+      '<option value="' + NEW_CLIENT + '">+ جهة جديدة…</option>';
+    select.value = currentId || "";
+    var nameInput = document.getElementById(select.id + "Name");
+    nameInput.value = "";
+    document.getElementById(select.id + "Phone").value = "";
+    var toggle = function () {
+      var isNew = select.value === NEW_CLIENT;
+      box.hidden = !isNew;
+      nameInput.required = isNew;
+    };
+    select.addEventListener("change", toggle);
+    select.onfocus = toggle;
+    toggle();
+  }
+
+  /** Returns the chosen party id, creating the party first when it is new. */
+  function readClientSelect(selectId) {
+    var select = document.getElementById(selectId);
+    if (!select) return "";
+    if (select.value !== NEW_CLIENT) return select.value;
+    var created = global.StudioStore.addClient({
+      name: document.getElementById(selectId + "Name").value,
+      phone: document.getElementById(selectId + "Phone").value
+    });
+    return created ? created.id : "";
+  }
+
   ModalManager.prototype.showToast = function (message, type, duration) {
     type = type || "info";
     duration = duration || 3200;
@@ -68,20 +112,10 @@
     }
 
     var clientSelect = document.getElementById("taskClient");
-    if (clientSelect && S.getClients) {
-      var currentClient = item ? (item.cid || "") : (prefillClientId || "");
-
-
-      var clients = S.getClients();
-      clientSelect.innerHTML = '<option value="">بدون عميل</option>' +
-        clients.map(function (c) {
-          return '<option value="' + c.id + '"' + (c.id === currentClient ? ' selected' : '') + '>' + U.escapeHtml(c.name) + '</option>';
-        }).join("");
-      if (currentClient) clientSelect.value = currentClient;
-    }
+    if (clientSelect) fillClientSelect(clientSelect, item ? item.cid : prefillClientId);
     if (kindSelect) {
       var categories = S.getCategories ? S.getCategories() : [];
-      var currentKind = item ? item.kind : (prefillKind || "task");
+      var currentKind = item ? item.kind : (prefillKind || "general");
       var html = categories
         .filter(function (c) { return c.id !== "all"; })
         .map(function (c) {
@@ -100,48 +134,67 @@
     var kindInp = document.getElementById("taskKind");
     var dateInp = document.getElementById("taskDate");
     var timeInp = document.getElementById("taskTime");
-    var whoInp = document.getElementById("taskWho");
-    var phoneInp = document.getElementById("taskPhone");
     var projectInp = document.getElementById("taskProject");
 
     if (titleInp) titleInp.value = item ? item.title : "";
-    if (kindInp) kindInp.value = item ? item.kind : (prefillKind || "task");
+    if (kindInp) kindInp.value = item ? item.kind : (prefillKind || "general");
     var typeInp = document.getElementById("taskType");
     var cancelledInp = document.getElementById("taskCancelled");
     if (dateInp) dateInp.value = item ? item.date : U.getTodayIso();
     if (typeInp) {
-      typeInp.value = item && item.type === "appointment" ? "appointment" : "task";
+      typeInp.value = item && item.type ? item.type : "task";
+      var days = String((item && item.days) || "").split(",");
+      document.querySelectorAll("#taskDays input").forEach(function (box) { box.checked = days.indexOf(box.value) !== -1; });
+      document.getElementById("taskEndTime").value = (item && item.end_time) || "";
+      document.getElementById("taskUntil").value = (item && item.until_date) || "";
+      var skipped = (item && item.skip) || [];
+      document.getElementById("taskRestoreSkipped").checked = false;
+      document.getElementById("taskSkippedCount").textContent = skipped.length;
+      document.getElementById("taskAfter").innerHTML = '<option value="">لا شيء</option>' +
+        S.getLinkCandidates(item ? item.id : "").map(function (c) {
+          return '<option value="' + c.id + '">' + U.escapeHtml(c.title) + '</option>';
+        }).join("");
+      var previous = item && item.after_id ? S.getItem(item.after_id) : null;
+      var afterInp = document.getElementById("taskAfter");
+      // Keep an existing link even after the earlier item was completed.
+      if (previous && !afterInp.querySelector('option[value="' + previous.id + '"]')) {
+        afterInp.insertAdjacentHTML("beforeend", '<option value="' + previous.id + '">' + U.escapeHtml(previous.title) + '</option>');
+      }
+      afterInp.value = previous ? previous.id : "";
       // Only appointments may be saved without a date.
       var syncDateRule = function () {
         var optional = typeInp.value === "appointment";
+        var shift = typeInp.value === "shift";
         dateInp.required = !optional;
+        document.getElementById("taskDateLabel").textContent = shift ? "يبدأ من" : "التاريخ";
+        document.getElementById("taskShiftFields").hidden = !shift;
+        document.getElementById("taskAfterGroup").hidden = shift;
+        document.getElementById("taskSkippedGroup").hidden = !shift || !skipped.length;
+        document.getElementById("taskCancelledGroup").hidden = !item || shift;
+        document.getElementById("taskUntil").min = dateInp.value;
         document.getElementById("taskDateHint").hidden = !optional;
+        // A time means nothing without a day.
+        timeInp.disabled = !dateInp.value;
+        if (timeInp.disabled) timeInp.value = "";
       };
       typeInp.onchange = syncDateRule;
+      dateInp.oninput = syncDateRule;
       syncDateRule();
     }
     if (cancelledInp) {
       cancelledInp.checked = !!(item && item.cancelled);
-      document.getElementById("taskCancelledGroup").hidden = !item;
     }
     if (timeInp) timeInp.value = item ? (item.time || "") : "";
-    if (whoInp) whoInp.value = item ? (item.who || "") : "";
-    if (phoneInp) phoneInp.value = item ? (item.phone || "") : "";
     if (projectInp) projectInp.value = item ? (item.pid || "") : (prefillProjectId || "");
-
-    if (!item && prefillClientId && global.StudioStore) {
-      var pc = global.StudioStore.getClient(prefillClientId);
-      if (pc) {
-        if (whoInp && !whoInp.value) whoInp.value = pc.name || "";
-        if (phoneInp && !phoneInp.value) phoneInp.value = pc.phone || "";
-      }
-    }
 
     // Picking a project also picks its client.
     if (projectInp && clientSelect) {
       var fillClient = function () {
         var picked = S.getProject(projectInp.value);
-        if (picked && picked.cid) clientSelect.value = picked.cid;
+        if (picked && picked.cid) {
+          clientSelect.value = picked.cid;
+          clientSelect.dispatchEvent(new Event("change"));
+        }
       };
       projectInp.onchange = fillClient;
       if (!item && !clientSelect.value) fillClient();
@@ -163,17 +216,29 @@
     }
 
     var type = document.getElementById("taskType") ? document.getElementById("taskType").value : "task";
+    var shift = type === "shift";
+    var days = Array.prototype.map.call(document.querySelectorAll("#taskDays input:checked"), function (box) { return box.value; }).join(",");
+    if (shift && !days) {
+      this.showToast("اختر يوماً واحداً على الأقل للدوام", "error");
+      return false;
+    }
+    var current = this.editItemId ? S.getItem(this.editItemId) : null;
+    var restore = document.getElementById("taskRestoreSkipped").checked;
+
     var payload = {
+      days: shift ? days : "",
+      end_time: shift ? document.getElementById("taskEndTime").value : "",
+      until_date: shift ? document.getElementById("taskUntil").value : "",
+      skip: shift && current && !restore ? current.skip || [] : [],
+      after_id: shift ? "" : document.getElementById("taskAfter").value,
       title: title,
       type: type,
       cancelled: !!(this.editItemId && document.getElementById("taskCancelled") && document.getElementById("taskCancelled").checked),
-      kind: document.getElementById("taskKind") ? document.getElementById("taskKind").value : "task",
+      kind: document.getElementById("taskKind") ? document.getElementById("taskKind").value : "general",
       date: document.getElementById("taskDate") && document.getElementById("taskDate").value ? document.getElementById("taskDate").value : (type === "appointment" ? "" : U.getTodayIso()),
       time: document.getElementById("taskTime") ? document.getElementById("taskTime").value : "",
       pid: document.getElementById("taskProject") ? document.getElementById("taskProject").value : "",
-      cid: document.getElementById("taskClient") ? document.getElementById("taskClient").value : "",
-      who: document.getElementById("taskWho") ? document.getElementById("taskWho").value.trim() : "",
-      phone: document.getElementById("taskPhone") ? document.getElementById("taskPhone").value.trim() : ""
+      cid: readClientSelect("taskClient")
     };
 
     if (this.editItemId) {
@@ -202,13 +267,7 @@
     var dueInput = document.getElementById("projectDue");
 
     if (nameInput) nameInput.value = project ? (project.name || "") : "";
-    if (clientSelect && global.StudioStore && global.StudioStore.getClients) {
-      clientSelect.innerHTML = '<option value="">بدون عميل</option>' +
-        global.StudioStore.getClients().map(function (c) {
-          return '<option value="' + c.id + '">' + U.escapeHtml(c.name) + '</option>';
-        }).join("");
-      clientSelect.value = project ? (project.cid || "") : "";
-    }
+    if (clientSelect) fillClientSelect(clientSelect, project ? project.cid : "");
     if (dueInput) dueInput.value = project ? (project.due || "") : "";
 
     var title = dialog.querySelector("h3");
@@ -231,21 +290,15 @@
       return false;
     }
 
-    var clientSelect = document.getElementById("projectClientSelect");
-    var cid = clientSelect ? (clientSelect.value || "") : "";
-    var client = "";
-    if (cid) {
-      var c = S.getClient(cid);
-      if (c) client = c.name;
-    }
+    var cid = readClientSelect("projectClientSelect");
 
     var due = document.getElementById("projectDue") ? document.getElementById("projectDue").value : "";
 
     if (this.editProjectId) {
-      S.updateProject(this.editProjectId, { name: name, client: client, cid: cid, due: due });
+      S.updateProject(this.editProjectId, { name: name, cid: cid, due: due });
       this.showToast('تم تحديث مشروع "' + name + '" بنجاح', "success");
     } else {
-      S.addProject({ name: name, client: client, cid: cid, due: due });
+      S.addProject({ name: name, cid: cid, due: due });
       this.showToast('تم إنشاء مشروع "' + name + '" بنجاح', "success");
     }
     if (global.StudioNotifications) global.StudioNotifications.playChime();
@@ -269,12 +322,10 @@
     var nameInp = document.getElementById("clientName");
     var phoneInp = document.getElementById("clientPhone");
     var emailInp = document.getElementById("clientEmail");
-    var companyInp = document.getElementById("clientCompany");
 
     if (nameInp) nameInp.value = client ? (client.name || "") : "";
     if (phoneInp) phoneInp.value = client ? (client.phone || "") : "";
     if (emailInp) emailInp.value = client ? (client.email || "") : "";
-    if (companyInp) companyInp.value = client ? (client.company || "") : "";
 
     dialog.showModal();
     if (nameInp) nameInp.focus();
@@ -293,8 +344,7 @@
     var payload = {
       name: name,
       phone: document.getElementById("clientPhone") ? document.getElementById("clientPhone").value.trim() : "",
-      email: document.getElementById("clientEmail") ? document.getElementById("clientEmail").value.trim() : "",
-      company: document.getElementById("clientCompany") ? document.getElementById("clientCompany").value.trim() : ""
+      email: document.getElementById("clientEmail") ? document.getElementById("clientEmail").value.trim() : ""
     };
 
     if (this.editingClientId) {
@@ -336,7 +386,6 @@
     html.push('<div style="margin-bottom:14px; color:var(--ink-secondary); font-size:0.9rem;">');
     if (client.phone) html.push('  <div>📞 <span dir="ltr">' + U.escapeHtml(client.phone) + '</span></div>');
     if (client.email) html.push('  <div>✉️ ' + U.escapeHtml(client.email) + '</div>');
-    if (client.company) html.push('  <div>🏢 ' + U.escapeHtml(client.company) + '</div>');
     html.push('  <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">');
     html.push('    <button class="btn btn-sm" onclick="StudioModalView.openClientModal(\'' + client.id + '\')">تعديل البيانات</button>');
     html.push('    <button class="btn btn-secondary btn-sm" onclick="StudioModalView.openTaskModal(null,null,null,\'' + client.id + '\')">+ مهمة جديدة</button>');
@@ -371,7 +420,7 @@
         var it = tasks[t];
         html.push('  <div style="padding:8px 10px; background:var(--bg-app); border-radius:var(--radius-sm); display:flex; justify-content:space-between; align-items:center; font-size:0.86rem;">');
         html.push('    <span style="' + (it.done ? "text-decoration:line-through; color:var(--ink-muted);" : "") + '">' + U.escapeHtml(it.title) + '</span>');
-        html.push('    <span style="color:var(--ink-muted);">' + (it.cancelled ? "ملغى" : it.date || "يجب حجزه") + '</span>');
+        html.push('    <span style="color:var(--ink-muted);">' + (it.cancelled ? "ملغى" : it.type === "shift" ? "دوام أسبوعي" : it.date || "يجب حجزه") + '</span>');
         html.push('  </div>');
       }
       html.push('</div>');
@@ -421,7 +470,7 @@
     var content = document.getElementById("projectDetailContent");
     var html = ['<div class="modal-header"><h3>ملف المشروع: ' + U.escapeHtml(project.name) + '</h3><button class="btn-icon" data-dialog-close aria-label="إغلاق">✕</button></div>'];
     html.push('<div style="margin-bottom:14px;color:var(--ink-secondary);font-size:0.9rem;">');
-    html.push('<div>الجهة: ' + U.escapeHtml(project.client || "بدون جهة محددة") + '</div>');
+    html.push('<div>الجهة: ' + U.escapeHtml(S.getClientName(project.cid) || "بدون جهة محددة") + '</div>');
     if (project.due) html.push('<div>موعد التسليم: ' + U.escapeHtml(project.due) + '</div>');
     html.push('<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm" onclick="StudioModalView.openProjectModal(\'' + project.id + '\')">تعديل المشروع</button><button class="btn btn-secondary btn-sm" onclick="StudioModalView.openTaskModal(null,\'' + project.id + '\')">+ مهمة جديدة</button></div></div>');
     html.push('<h4 style="margin:12px 0 6px;color:var(--ink-primary);">المهام المرتبطة (' + tasks.length + ')</h4>');

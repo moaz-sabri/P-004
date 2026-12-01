@@ -15,7 +15,7 @@
     var S = global.StudioStore;
     var isProjMilestone = item.source === "project-delivery";
     var proj = S.getProject(item.pid);
-    var kindMeta = S.getCategoryMeta ? S.getCategoryMeta(item.kind) : (T.KINDS[item.kind] || { label: "مهمة", colorClass: "tag-task", color: "#1f6355" });
+    var kindMeta = S.getCategoryMeta ? S.getCategoryMeta(item.kind) : { label: "عام", colorClass: "tag-custom", color: "#475569" };
 
     var tagStyle = "";
     if (kindMeta.color) {
@@ -24,11 +24,22 @@
       tagStyle = 'style="background-color: ' + tagBg + '; color: ' + kindMeta.color + '; border-color: ' + tagBorder + ';"';
     }
 
-    var checkHtml = isProjMilestone
+    var isShift = item.source === "shift";
+    var blocker = S.getBlocker(item);
+
+    var checkHtml = isShift
+      ? '<div class="delivery-bullet" title="دوام متكرر">' + getIconSvg("clock") + '</div>'
+      : isProjMilestone
       ? '<div class="delivery-bullet" title="موعد تسليم مشروع">' + getIconSvg("flag") + '</div>'
       : '<label class="task-checkbox-label"><input type="checkbox" class="task-checkbox" data-action="toggle-item" data-id="' + item.id + '" ' + (item.done ? "checked" : "") + ' aria-label="تحديد كمكتمل"></label>';
 
-    var actionsHtml = isProjMilestone
+    var actionsHtml = isShift
+      ? '<div class="task-actions">' +
+        '  <button class="task-action-btn" data-action="skip-occurrence" data-id="' + item.shiftId + '" data-date="' + item.date + '" title="تخطي هذا اليوم">تخطي</button>' +
+        '  <button class="task-action-btn" data-action="edit-item" data-id="' + item.shiftId + '" title="تعديل الدوام">' + getIconSvg("edit") + '</button>' +
+        '  <button class="task-action-btn btn-delete" data-action="delete-item" data-id="' + item.shiftId + '" title="حذف الدوام كله">' + getIconSvg("trash") + '</button>' +
+        '</div>'
+      : isProjMilestone
       ? '<div class="task-actions">' +
         '  <button class="task-action-btn" data-action="edit-project-from-task" data-id="' + item.pid + '" title="تعديل المشروع">' + getIconSvg("edit") + '</button>' +
         '  <button class="task-action-btn btn-delete" data-action="delete-project-deadline" data-id="' + item.pid + '" title="حذف موعد التسليم">' + getIconSvg("trash") + '</button>' +
@@ -38,12 +49,14 @@
         '  <button class="task-action-btn btn-delete" data-action="delete-item" data-id="' + item.id + '" title="حذف">' + getIconSvg("trash") + '</button>' +
         '</div>';
 
-    var phoneHtml = item.phone
-      ? '<span class="meta-item meta-phone"><a href="tel:' + U.escapeHtml(item.phone) + '" title="اتصال">' + getIconSvg("phone") + '<span>' + U.escapeHtml(item.phone) + '</span></a></span>'
+    var party = item.cid ? global.StudioStore.getClient(item.cid) : null;
+
+    var phoneHtml = party && party.phone
+      ? '<span class="meta-item meta-phone"><a href="tel:' + U.escapeHtml(party.phone) + '" title="اتصال">' + getIconSvg("phone") + '<span>' + U.escapeHtml(party.phone) + '</span></a></span>'
       : "";
 
     var timeHtml = item.time
-      ? '<span class="meta-item">' + getIconSvg("clock") + '<span>' + U.escapeHtml(item.time) + '</span></span>'
+      ? '<span class="meta-item">' + getIconSvg("clock") + '<span>' + U.escapeHtml(item.time) + (item.end_time ? " – " + U.escapeHtml(item.end_time) : "") + '</span></span>'
       : "";
 
     var projectBadge = proj
@@ -54,15 +67,16 @@
       ? '<span class="tag">ملغى</span>'
       : global.StudioStore.needsBooking(item) ? '<span class="tag tag-late">يجب حجزه</span>' : "";
 
-    var whoHtml = item.who ? '<span class="meta-item">· ' + U.escapeHtml(item.who) + '</span>' : "";
+    var whoHtml = party ? '<span class="meta-item">· ' + U.escapeHtml(party.name) + '</span>' : "";
 
     return [
       '<div class="task-row ' + (item.done || item.cancelled ? "is-done" : "") + '" data-id="' + item.id + '">',
       checkHtml,
-      '  <div class="task-content" ' + (!isProjMilestone ? 'data-action="edit-item" data-id="' + item.id + '"' : "") + '>',
+      '  <div class="task-content" ' + (!isProjMilestone ? 'data-action="edit-item" data-id="' + (item.shiftId || item.id) + '"' : "") + '>',
       '    <div class="task-title">' + U.escapeHtml(item.title) + '</div>',
       '    <div class="task-meta">',
       stateHtml,
+      blocker ? '<span class="meta-item">بانتظار: ' + U.escapeHtml(blocker.title) + '</span>' : "",
       timeHtml,
       projectBadge,
       whoHtml,
@@ -93,8 +107,9 @@
     var weekInfo = CW ? CW.getWeekInfo() : null;
 
     if (CW && CW.filterByWeek && weekInfo) {
-      allItems = CW.filterItemsForWeek(allItems, weekInfo);
-      baseItems = CW.filterItemsForWeek(baseItems, weekInfo);
+      var range = { from: weekInfo.startDateIso, to: weekInfo.endDateIso };
+      allItems = CW.filterItemsForWeek(S.getUnifiedItems({ kind: activeFilter, query: searchQuery, projectId: projectId, from: range.from, to: range.to }), weekInfo);
+      baseItems = CW.filterItemsForWeek(S.getUnifiedItems({ query: searchQuery, projectId: projectId, from: range.from, to: range.to }), weekInfo);
     }
 
     // Unbooked appointments have no date, so the week filter must not hide them.
@@ -103,7 +118,7 @@
 
     var chipCounts = { all: baseItems.length };
     for (var b = 0; b < baseItems.length; b++) {
-      var itemKind = baseItems[b].kind || "task";
+      var itemKind = baseItems[b].kind || "general";
       chipCounts[itemKind] = (chipCounts[itemKind] || 0) + 1;
     }
 

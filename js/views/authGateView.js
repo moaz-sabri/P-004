@@ -135,7 +135,7 @@
       '    <form id="gateLoginForm" novalidate style="' + (this.activeTab === "login" ? "" : "display:none;") + '">',
       '      <div class="form-group">',
       '        <label for="gateLoginUser">اسم المستخدم <span style="color:var(--color-late)">*</span></label>',
-      '        <input type="text" id="gateLoginUser" class="form-control" autocomplete="username" placeholder="مثال: admin" value="admin">',
+      '        <input type="text" id="gateLoginUser" class="form-control" autocomplete="username" placeholder="اسم المستخدم">',
       '      </div>',
       '      <div class="form-group">',
       '        <label for="gateLoginPass">كلمة المرور <span style="color:var(--color-late)">*</span></label>',
@@ -149,16 +149,12 @@
       // Register Form
       '    <form id="gateRegisterForm" novalidate style="' + (this.activeTab === "register" ? "" : "display:none;") + '">',
       '      <div class="form-group">',
-      '        <label for="gateRegName">الاسم الشخصي أو اسم الاستوديو</label>',
-      '        <input type="text" id="gateRegName" class="form-control" placeholder="مثال: استوديو الإبداع">',
+      '        <label for="gateRegName">اسمك (اختياري)</label>',
+      '        <input type="text" id="gateRegName" class="form-control" placeholder="مثال: صبري">',
       '      </div>',
       '      <div class="form-group">',
       '        <label for="gateRegUser">اسم المستخدم (بالأحرف والارقام) <span style="color:var(--color-late)">*</span></label>',
       '        <input type="text" id="gateRegUser" class="form-control" autocomplete="username" placeholder="مثال: designer1">',
-      '      </div>',
-      '      <div class="form-group">',
-      '        <label for="gateRegEmail">البريد الإلكتروني (اختياري)</label>',
-      '        <input type="email" id="gateRegEmail" class="form-control" placeholder="name@example.com">',
       '      </div>',
       '      <div class="form-group">',
       '        <label for="gateRegPass">كلمة المرور (6 أحرف على الأقل) <span style="color:var(--color-late)">*</span></label>',
@@ -320,7 +316,6 @@
         var submitBtn = document.getElementById("gateRegSubmitBtn");
         var name = (document.getElementById("gateRegName").value || "").trim();
         var u = (document.getElementById("gateRegUser").value || "").trim();
-        var email = (document.getElementById("gateRegEmail").value || "").trim();
         var p = (document.getElementById("gateRegPass").value || "").trim();
 
         // Friendly Input Validation
@@ -334,10 +329,6 @@
         }
         if (/\s/.test(u) || !/^[a-zA-Z0-9_-]+$/.test(u)) {
           markInputError("gateRegUser", "اسم المستخدم يجب أن يكون بأحرف أو أرقام إنجليزية بدون مسافات.");
-          return;
-        }
-        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          markInputError("gateRegEmail", "يرجى التأكد من كتابة البريد الإلكتروني بشكل صحيح (مثال: name@example.com).");
           return;
         }
         if (!p) {
@@ -354,7 +345,7 @@
           submitBtn.innerHTML = '<span>جاري إنشاء الحساب ونقل البيانات...</span>';
         }
 
-        Auth.register(u, p, name, email)
+        Auth.register(u, p, name)
           .then(function (res) {
             if (M) M.showToast("تم إنشاء حسابك وحفظ بياناتك بنجاح!", "success");
             self.checkGate();

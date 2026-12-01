@@ -9,22 +9,20 @@
   var U = global.StudioUtils || {};
 
   var PHASES = [
-    { id: 0, key: "planning", label: "التخطيط" },
-    { id: 1, key: "preparation", label: "التحضير" },
-    { id: 2, key: "execution", label: "التنفيذ" },
-    { id: 3, key: "review", label: "المراجعة" },
-    { id: 4, key: "completion", label: "الإنجاز" }
+    { id: 0, key: "planning", label: "التخطيط", done: false },
+    { id: 1, key: "preparation", label: "التحضير", done: false },
+    { id: 2, key: "execution", label: "التنفيذ", done: false },
+    { id: 3, key: "review", label: "المراجعة", done: true },
+    { id: 4, key: "completion", label: "الإنجاز", done: true }
   ];
 
   var DEFAULT_CATEGORIES = [
-    { id: "task", label: "مهام عامة", color: "#475569", colorClass: "tag-task", isDefault: true },
-    { id: "appt", label: "اجتماعات ومواعيد", color: "#2563eb", colorClass: "tag-appt", isDefault: true },
-    { id: "research", label: "بحث وتخطيط", color: "#0284c7", colorClass: "tag-research", isDefault: true },
-    { id: "development", label: "تطوير وإنشاء", color: "#7c3aed", colorClass: "tag-development", isDefault: true },
-    { id: "finance", label: "مالية ومشتريات", color: "#16a34a", colorClass: "tag-finance", isDefault: true },
-    { id: "approval", label: "مراجعة وموافقات", color: "#d97706", colorClass: "tag-approval", isDefault: true },
-    { id: "contact", label: "تواصل ومتابعة", color: "#0d9488", colorClass: "tag-contact", isDefault: true },
-    { id: "delivery", label: "تسليم وإنجاز", color: "#b45309", colorClass: "tag-delivery", isDefault: true }
+    { id: "general", label: "عام", color: "#475569", colorClass: "tag-custom", isDefault: true },
+    { id: "work", label: "عمل", color: "#2563eb", colorClass: "tag-custom", isDefault: true },
+    { id: "family", label: "عائلة", color: "#e11d48", colorClass: "tag-custom", isDefault: true },
+    { id: "health", label: "صحة", color: "#0d9488", colorClass: "tag-custom", isDefault: true },
+    { id: "study", label: "دراسة", color: "#7c3aed", colorClass: "tag-custom", isDefault: true },
+    { id: "finance", label: "مالية", color: "#16a34a", colorClass: "tag-custom", isDefault: true }
   ];
 
   var CATEGORY_COLORS = [
@@ -38,29 +36,6 @@
     { name: "وردي", hex: "#e11d48" },
     { name: "مرجاني", hex: "#ea580c" },
     { name: "رمادي", hex: "#475569" }
-  ];
-
-  var KINDS = {
-    all: { label: "الكل", colorClass: "", color: "#475569" },
-    task: { label: "مهام عامة", colorClass: "tag-task", color: "#475569" },
-    appt: { label: "اجتماعات ومواعيد", colorClass: "tag-appt", color: "#2563eb" },
-    research: { label: "بحث وتخطيط", colorClass: "tag-research", color: "#0284c7" },
-    development: { label: "تطوير وإنشاء", colorClass: "tag-development", color: "#7c3aed" },
-    finance: { label: "مالية ومشتريات", colorClass: "tag-finance", color: "#16a34a" },
-    approval: { label: "مراجعة وموافقات", colorClass: "tag-approval", color: "#d97706" },
-    contact: { label: "تواصل ومتابعة", colorClass: "tag-contact", color: "#0d9488" },
-    delivery: { label: "تسليم وإنجاز", colorClass: "tag-delivery", color: "#b45309" }
-  };
-
-  var PROJECT_TASK_TEMPLATES = [
-    ["research", "جمع المعلومات وتحديد المتطلبات", 0.08],
-    ["task", "إعداد خطة العمل والجدول الزمني", 0.20],
-    ["appt", "عقد اجتماع لمراجعة خطة المشروع", 0.32],
-    ["development", "البدء بتنفيذ المهام الأساسية", 0.48],
-    ["finance", "مراجعة التكاليف والموارد", 0.62],
-    ["approval", "مراجعة النتائج واعتماد العمل", 0.78],
-    ["contact", "متابعة التقدم والتحديثات", 0.88],
-    ["delivery", "إتمام المشروع وتسليم النتائج", 1.0]
   ];
 
   function getInitialSeedData() {
@@ -92,10 +67,8 @@
 
   global.StudioTemplates = {
     PHASES: PHASES,
-    KINDS: KINDS,
     DEFAULT_CATEGORIES: DEFAULT_CATEGORIES,
     CATEGORY_COLORS: CATEGORY_COLORS,
-    PROJECT_TASK_TEMPLATES: PROJECT_TASK_TEMPLATES,
     getInitialSeedData: getInitialSeedData
   };
 

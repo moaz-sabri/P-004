@@ -102,10 +102,12 @@ switch ($action) {
 
         // Seed default categories for this user
         $defaultCategories = [
-            ['task', 'مهام ومراجعات', '#1f6355', 'tag-task', 'check-square'],
-            ['visit', 'زيارات ومعاينات', '#b46d1b', 'tag-visit', 'map-pin'],
-            ['session', 'جلسات واجتماعات', '#3b5998', 'tag-session', 'users'],
-            ['delivery', 'تسليمات هامة', '#9e2a2b', 'tag-delivery', 'flag']
+            ['general', 'عام', '#475569', 'tag-custom', ''],
+            ['work', 'عمل', '#2563eb', 'tag-custom', ''],
+            ['family', 'عائلة', '#e11d48', 'tag-custom', ''],
+            ['health', 'صحة', '#0d9488', 'tag-custom', ''],
+            ['study', 'دراسة', '#7c3aed', 'tag-custom', ''],
+            ['finance', 'مالية', '#16a34a', 'tag-custom', ''],
         ];
         $stmtCat = $pdo->prepare('INSERT INTO categories (id, user_id, label, color, colorClass, icon) VALUES (?, ?, ?, ?, ?, ?)');
         foreach ($defaultCategories as $cat) {

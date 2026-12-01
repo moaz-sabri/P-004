@@ -148,7 +148,7 @@
 
         switch (action) {
           case "task":
-            M.openTaskModal(null, null, "task");
+            M.openTaskModal();
             break;
           case "project":
             M.openProjectModal();
@@ -271,7 +271,7 @@
           if (title) {
             S.addItem({
               title: title,
-              kind: kindSelect ? kindSelect.value : "task",
+              kind: kindSelect ? kindSelect.value : "general",
               date: U.getTodayIso()
             });
             if (N) N.playChime();
@@ -283,6 +283,13 @@
       });
 
       this.dom.viewContainer.addEventListener("click", function (e) {
+        var skipBtn = e.target.closest('[data-action="skip-occurrence"]');
+        if (skipBtn) {
+          S.skipOccurrence(skipBtn.dataset.id, skipBtn.dataset.date);
+          M.showToast("تم تخطي هذا اليوم. يمكنك استرجاعه من تعديل الدوام.", "info");
+          return;
+        }
+
         // Weekly Calendar Actions
         var prevWeekBtn = e.target.closest('[data-action="prev-week"]');
         if (prevWeekBtn && CW) {

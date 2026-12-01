@@ -52,7 +52,7 @@
       '    <button class="task-action-btn" data-action="edit-project" data-id="' + proj.id + '" title="تعديل المشروع">تعديل</button>',
       '    <button class="task-action-btn btn-delete" data-action="delete-project" data-id="' + proj.id + '" title="حذف المشروع">' + getIconSvg("trash") + '</button>',
       '  </div>',
-      '  <div class="project-card-client">' + (proj.client ? U.escapeHtml(proj.client) : "بدون عميل محدد") + '</div>',
+      '  <div class="project-card-client">' + U.escapeHtml(global.StudioStore.getClientName(proj.cid) || "بدون جهة محددة") + '</div>',
       deadlineHtml,
       '  <div class="card-progress-section" title="' + stats.completed + ' من أصل ' + stats.total + ' مهام مكتملة">',
       '    <div class="card-progress-labels">',
@@ -86,7 +86,7 @@
     if (searchQuery) {
       projects = projects.filter(function (p) {
         var nameMatch = (p.name || "").toLowerCase().indexOf(searchQuery) !== -1;
-        var clientMatch = (p.client || "").toLowerCase().indexOf(searchQuery) !== -1;
+        var clientMatch = S.getClientName(p.cid).toLowerCase().indexOf(searchQuery) !== -1;
         return nameMatch || clientMatch;
       });
     }

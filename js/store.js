@@ -116,11 +116,7 @@
       var saved = JSON.parse(localStorage.getItem(PHASES_KEY) || "null");
       if (Array.isArray(saved) && saved.length) defaults = saved;
     } catch (e) {}
-    // Phases saved before the "done" flag existed treated ids 3 and up as finished.
-    return defaults.map(function (p) {
-      if (p.done === undefined) p.done = Number(p.id) >= 3;
-      return p;
-    });
+    return defaults;
   };
 
   Store.prototype.saveProjectPhases = function (phases) {
@@ -137,6 +133,7 @@
       return { id: id, key: p.key || ("phase_" + id), label: String(p.label || "مرحلة " + (i + 1)).trim(), done: !!p.done };
     });
     localStorage.setItem(PHASES_KEY, JSON.stringify(phases));
+    syncEnqueue("setting", "projectPhases", "update", { value: JSON.stringify(phases) });
     this._notify();
     return true;
   };
@@ -182,16 +179,12 @@
 
   Store.prototype.addProject = function (params) {
     var name = (params.name || "").trim();
-    var client = (params.client || "").trim();
     var cid = (params.cid || params.clientId || "").trim();
     var due = params.due || "";
-    // Suggested tasks are opt-in.
-    var generateTasks = params.generateTasks === true;
 
     var newProj = {
       id: U.generateId(),
       name: name,
-      client: client,
       cid: cid,
       phase: 0,
       due: due
@@ -199,30 +192,6 @@
 
     this.state.projects.push(newProj);
     syncEnqueue("project", newProj.id, "create", newProj);
-
-    if (generateTasks) {
-      var today = U.getTodayIso();
-      var duration = newProj.due ? Math.max(U.daysDifference(newProj.due, today), 7) : 28;
-
-      for (var j = 0; j < T.PROJECT_TASK_TEMPLATES.length; j++) {
-        var tpl = T.PROJECT_TASK_TEMPLATES[j];
-        var offsetDays = Math.round(duration * tpl[2]);
-        var taskItem = {
-          id: U.generateId(),
-          title: tpl[1],
-          kind: tpl[0],
-          date: U.addDaysIso(offsetDays, today),
-          time: "",
-          pid: newProj.id,
-          cid: cid,
-          who: newProj.client || "",
-          phone: "",
-          done: false
-        };
-        this.state.items.push(taskItem);
-        syncEnqueue("item", taskItem.id, "create", taskItem);
-      }
-    }
 
     this._notify();
     return newProj;
@@ -252,7 +221,6 @@
       var payload = {
         id: proj.id,
         name: proj.name || "",
-        client: proj.client || "",
         cid: proj.cid || "",
         phase: proj.phase,
         due: proj.due || ""
@@ -319,7 +287,6 @@
       name: name,
       phone: (params.phone || "").trim(),
       email: (params.email || "").trim(),
-      company: (params.company || "").trim(),
       notes: Array.isArray(params.notes) ? params.notes.slice() : [],
       createdAt: new Date().toISOString()
     };
@@ -339,7 +306,7 @@
     updates = updates || {};
     for (var key in updates) {
       if (updates.hasOwnProperty(key)) {
-        if (key === "name" || key === "phone" || key === "email" || key === "company") {
+        if (key === "name" || key === "phone" || key === "email") {
           client[key] = (updates[key] || "").trim ? (updates[key] || "").trim() : updates[key];
         } else {
           client[key] = updates[key];
@@ -347,12 +314,6 @@
       }
     }
     syncEnqueue("client", id, "update", client);
-    // Projects keep a copy of the party's name.
-    (this.state.projects || []).forEach(function (project) {
-      if (project.cid !== id || project.client === client.name) return;
-      project.client = client.name;
-      syncEnqueue("project", project.id, "update", { client: client.name });
-    });
     this._notify();
     return client;
   };
@@ -407,24 +368,12 @@
 
   Store.prototype.getItemsForClient = function (client) {
     if (!client) return [];
-    var id = client.id;
-    var name = (client.name || "").toLowerCase();
-    return (this.state.items || []).filter(function (i) {
-      if (i.cid && i.cid === id) return true;
-      if ((!i.cid) && name && (i.who || "").toLowerCase() === name) return true;
-      return false;
-    });
+    return (this.state.items || []).filter(function (i) { return i.cid === client.id; });
   };
 
   Store.prototype.getProjectsForClient = function (client) {
     if (!client) return [];
-    var id = client.id;
-    var name = (client.name || "").toLowerCase();
-    return (this.state.projects || []).filter(function (p) {
-      if (p.cid && p.cid === id) return true;
-      if ((!p.cid) && name && (p.client || "").toLowerCase() === name) return true;
-      return false;
-    });
+    return (this.state.projects || []).filter(function (p) { return p.cid === client.id; });
   };
 
   /* ---------------------------------------------------------------- items */
@@ -444,16 +393,20 @@
     var newItem = {
       id: U.generateId(),
       title: (params.title || "").trim(),
-      kind: params.kind || "task",
-      type: params.type === "appointment" ? "appointment" : "task",
+      kind: params.kind || "general",
+      type: params.type === "appointment" || params.type === "shift" ? params.type : "task",
+      // Weekly shift: weekdays as "0,1" (0 = Sunday), and dates to skip.
+      days: params.days || "",
+      end_time: params.end_time || "",
+      until_date: params.until_date || "",
+      skip: params.skip || [],
+      after_id: params.after_id || "",
       // An appointment without a date still needs booking.
       date: params.date || (params.type === "appointment" ? "" : U.getTodayIso()),
       cancelled: false,
       time: params.time || "",
       pid: params.pid || "",
       cid: (params.cid || params.clientId || "").trim(),
-      who: (params.who || "").trim(),
-      phone: (params.phone || "").trim(),
       done: false
     };
 
@@ -510,12 +463,18 @@
     var query = (options.query || "").trim().toLowerCase();
     var projectId = options.projectId || "";
 
-    var list = (this.state.items || []).map(function (item) {
+    // Shifts appear as one entry per day inside the requested window (a week by default).
+    var from = options.from || U.getTodayIso();
+    var to = options.to || U.addDaysIso(6, from);
+
+    var list = (this.state.items || []).filter(function (item) { return item.type !== "shift"; }).map(function (item) {
       var copy = {};
       for (var k in item) { copy[k] = item[k]; }
       copy.source = "item";
       return copy;
     });
+
+    list = list.concat(this.getOccurrences(from, to));
 
     var projects = this.state.projects || [];
     for (var p = 0; p < projects.length; p++) {
@@ -528,8 +487,7 @@
           date: proj.due,
           time: "",
           pid: proj.id,
-          who: proj.client || "",
-          phone: "",
+          cid: proj.cid || "",
           done: false,
           source: "project-delivery"
         });
@@ -548,15 +506,70 @@
       var self = this;
       list = list.filter(function (i) {
         var titleMatch = (i.title || "").toLowerCase().indexOf(query) !== -1;
-        var whoMatch = (i.who || "").toLowerCase().indexOf(query) !== -1;
-        var phoneMatch = (i.phone || "").toLowerCase().indexOf(query) !== -1;
+        var party = self.getClient(i.cid) || {};
+        var partyMatch = (party.name || "").toLowerCase().indexOf(query) !== -1;
+        var phoneMatch = (party.phone || "").toLowerCase().indexOf(query) !== -1;
         var prj = self.getProject(i.pid);
         var projMatch = prj ? (prj.name || "").toLowerCase().indexOf(query) !== -1 : false;
-        return titleMatch || whoMatch || phoneMatch || projMatch;
+        return titleMatch || partyMatch || phoneMatch || projMatch;
       });
     }
 
     return list;
+  };
+
+  Store.prototype.getClientName = function (cid) {
+    var client = cid ? this.getClient(cid) : null;
+    return client ? client.name : "";
+  };
+
+  /** The days on which weekly shifts happen between two dates (inclusive). */
+  Store.prototype.getOccurrences = function (from, to) {
+    var list = [];
+    var shifts = (this.state.items || []).filter(function (i) { return i.type === "shift" && !i.cancelled; });
+    for (var date = from; date <= to; date = U.addDaysIso(1, date)) {
+      var weekday = String(new Date(date + "T00:00:00").getDay());
+      for (var s = 0; s < shifts.length; s++) {
+        var shift = shifts[s];
+        if (date < shift.date || (shift.until_date && date > shift.until_date)) continue;
+        if (String(shift.days).split(",").indexOf(weekday) === -1 || (shift.skip || []).indexOf(date) !== -1) continue;
+        var copy = {};
+        for (var key in shift) { copy[key] = shift[key]; }
+        copy.id = shift.id + "@" + date;
+        copy.shiftId = shift.id;
+        copy.date = date;
+        copy.source = "shift";
+        list.push(copy);
+      }
+    }
+    return list;
+  };
+
+  Store.prototype.skipOccurrence = function (shiftId, date) {
+    var shift = this.getItem(shiftId);
+    if (!shift) return null;
+    var skip = (shift.skip || []).filter(function (d) { return d !== date; }).concat(date);
+    return this.updateItem(shiftId, { skip: skip });
+  };
+
+  /** The item this one waits for, while that one is still open. */
+  Store.prototype.getBlocker = function (item) {
+    var previous = item.after_id ? this.getItem(item.after_id) : null;
+    return previous && this.isOpen(previous) ? previous : null;
+  };
+
+  /** Items this one may follow: open, one-off, and not already waiting on it. */
+  Store.prototype.getLinkCandidates = function (itemId) {
+    var self = this;
+    return this.getItems().filter(function (candidate) {
+      if (candidate.type === "shift" || !self.isOpen(candidate)) return false;
+      var seen = {};
+      for (var node = candidate; node && !seen[node.id]; node = node.after_id ? self.getItem(node.after_id) : null) {
+        if (node.id === itemId) return false;
+        seen[node.id] = true;
+      }
+      return true;
+    });
   };
 
   /** Still waiting to be done: neither completed nor cancelled. */
@@ -572,7 +585,7 @@
   Store.prototype.getUrgentItems = function () {
     var today = U.getTodayIso();
     var self = this;
-    return this.getItems().filter(function (i) { return self.isOpen(i) && i.date && i.date <= today; });
+    return this.getItems().filter(function (i) { return i.type !== "shift" && self.isOpen(i) && i.date && i.date <= today; });
   };
 
   Store.prototype.isPhaseDone = function (phaseId) {
@@ -601,7 +614,7 @@
   };
 
   Store.prototype.getProjectStats = function (projectId) {
-    var allProjTasks = (this.state.items || []).filter(function (i) { return i.pid === projectId && !i.cancelled; });
+    var allProjTasks = (this.state.items || []).filter(function (i) { return i.pid === projectId && !i.cancelled && i.type !== "shift"; });
     var total = allProjTasks.length;
     var completed = allProjTasks.filter(function (i) { return i.done; }).length;
     var percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
@@ -640,19 +653,11 @@
       };
     }
     if (id === "delivery") {
-      return { id: "delivery", label: "تسليم وتشطيب", color: "#b45309", colorClass: "tag-delivery" };
-    }
-    if (T.KINDS && T.KINDS[id]) {
-      return {
-        id: id,
-        label: T.KINDS[id].label,
-        color: T.KINDS[id].color || "#1f6355",
-        colorClass: T.KINDS[id].colorClass || "tag-task"
-      };
+      return { id: "delivery", label: "تسليم", color: "#b45309", colorClass: "tag-delivery" };
     }
     return {
       id: id,
-      label: id || "مهمة",
+      label: id || "عام",
       color: "#1f6355",
       colorClass: "tag-task"
     };
@@ -707,7 +712,7 @@
   };
 
   Store.prototype.deleteCategory = function (id, reassignTo) {
-    reassignTo = reassignTo || "task";
+    reassignTo = reassignTo || "general";
     var list = this.state.items || [];
     for (var i = 0; i < list.length; i++) {
       if (list[i].kind === id) {
@@ -749,7 +754,6 @@
           var cleanProj = {
             id: sp.id,
             name: sp.name,
-            client: sp.client || "",
             cid: sp.cid || "",
             phase: parseInt(sp.phase || "0", 10),
             due: sp.due || ""
@@ -780,16 +784,19 @@
           var cleanItem = {
             id: si.id,
             title: si.title,
-            kind: si.kind || "task",
+            kind: si.kind || "general",
             date: si.date,
             time: si.time || "",
             pid: si.pid || "",
             cid: si.cid || "",
-            who: si.who || "",
-            phone: si.phone || "",
             done: !!si.done,
             type: si.type || "task",
-            cancelled: !!Number(si.cancelled)
+            cancelled: !!Number(si.cancelled),
+            days: si.days || "",
+            end_time: si.end_time || "",
+            until_date: si.until_date || "",
+            skip: Array.isArray(si.skip) ? si.skip : [],
+            after_id: si.after_id || ""
           };
           if (itIdx !== -1) {
             currentItems[itIdx] = cleanItem;
@@ -819,7 +826,6 @@
             name: sc.name,
             phone: sc.phone || "",
             email: sc.email || "",
-            company: sc.company || "",
             notes: Array.isArray(sc.notes) ? sc.notes : []
           };
           if (clIdx !== -1) {
@@ -867,6 +873,10 @@
       if (serverChanges.settings.weekStartDay) {
         this.state.weekStartDay = serverChanges.settings.weekStartDay;
         localStorage.setItem(WEEK_START_KEY, serverChanges.settings.weekStartDay);
+        hasUpdates = true;
+      }
+      if (serverChanges.settings.projectPhases) {
+        localStorage.setItem(PHASES_KEY, serverChanges.settings.projectPhases);
         hasUpdates = true;
       }
       if (serverChanges.settings.theme) {

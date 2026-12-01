@@ -192,7 +192,6 @@
   // Explicit sign-out: upload what is pending, then remove the account's data from this device.
   AuthManager.prototype.logout = function () {
     var self = this;
-<<<<<<< HEAD
     var sync = global.StudioSync;
     var flush = sync && sync.queue.length ? sync.sync() : Promise.resolve();
 
@@ -200,21 +199,14 @@
       if (sync && sync.queue.length && !global.confirm("توجد تغييرات لم تُرفع بعد وستُحذف من هذا الجهاز. هل تريد الخروج؟")) {
         return false;
       }
-      fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(function (err) {
+      // Ignore any session check that was started before this sign-out.
+      self.sessionVersion++;
+      var request = fetch("/api/auth/logout", { method: "POST", credentials: "include", cache: "no-store" }).catch(function (err) {
         console.warn("Logout request failed; local session cleared:", err);
       });
       self._endSession();
       clearDeviceData();
-      return true;
-=======
-    var version = ++this.sessionVersion;
-    var request = fetch("/api/auth/logout", {
-      method: "POST",
-      credentials: "include",
-      cache: "no-store"
-    }).catch(function (err) {
-      console.warn("Logout request failed; local session cleared:", err);
->>>>>>> 806ce51e8cbd342c61931fe7e79f50aec5847526
+      return request.then(function () { return true; });
     });
   };
 
@@ -224,9 +216,6 @@
     this.user = null;
     localStorage.removeItem(USER_KEY);
     this._notify();
-    return request.then(function () {
-      return version;
-    });
   };
 
   AuthManager.prototype.verifySession = function () {

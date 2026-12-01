@@ -73,7 +73,7 @@
             '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:var(--radius-sm); background:var(--bg-app); margin-bottom:6px; font-size:0.86rem;">',
             '  <div>',
             '    <b style="color:var(--ink-primary);">' + U.escapeHtml(item.title) + '</b>',
-            '    <div style="color:var(--ink-muted); font-size:0.78rem;">' + (item.who ? U.escapeHtml(item.who) + " · " : "") + timeStr + '</div>',
+            '    <div style="color:var(--ink-muted); font-size:0.78rem;">' + (item.cid && S.getClientName(item.cid) ? U.escapeHtml(S.getClientName(item.cid)) + " · " : "") + timeStr + '</div>',
             '  </div>',
             '  <span class="tag ' + (isLate ? "tag-late" : "tag-appt") + '">' + (isLate ? "متأخر" : "اليوم") + '</span>',
             '</div>'

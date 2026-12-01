@@ -34,7 +34,7 @@ test("sync, conflicts and isolation", { skip: !BASE && "API_URL is not set" }, a
   const alice = await register();
   const bob = await register();
 
-  await sync(alice, "item", "i1", "create", { title: "T", date: "2026-01-01", who: "x" });
+  await sync(alice, "item", "i1", "create", { title: "T", date: "2026-01-01" });
   let result = await sync(alice, "item", "i1", "update", { done: true });
   assert.equal(find(result, "items", "i1").title, "T", "partial update keeps other fields");
   assert.equal(find(result, "items", "i1").done, true);

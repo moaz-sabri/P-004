@@ -182,3 +182,9 @@ body {
 .view-toggle a[aria-current="page"] { background: var(--accent-primary); color: #fff; }
 [data-theme="dark"] .view-toggle a[aria-current="page"] { color: #04201d; }
 .column-done-option { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+.new-party-fields { display: grid; gap: 8px; margin-top: 8px; }
+.new-party-fields[hidden] { display: none; }
+#taskShiftFields[hidden], #taskSkippedGroup[hidden], #taskAfterGroup[hidden], #taskCancelledGroup[hidden] { display: none; }
+.weekday-picker { display: flex; flex-wrap: wrap; gap: 8px 14px; border: 0; padding: 0; }
+.weekday-picker legend { margin-bottom: 6px; font-weight: 600; }
+.weekday-picker label { display: inline-flex; gap: 4px; align-items: center; }

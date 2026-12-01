@@ -170,7 +170,9 @@
     var currentMinutes = String(now.getMinutes()).padStart(2, "0");
     var currentTimeStr = currentHours + ":" + currentMinutes;
 
-    var items = S.getItems().filter(function (i) { return S.isOpen(i) && i.date === today; });
+    var items = S.getUnifiedItems({ from: today, to: today }).filter(function (i) {
+      return i.source !== "project-delivery" && S.isOpen(i) && i.date === today;
+    });
 
     for (var i = 0; i < items.length; i++) {
       var item = items[i];
@@ -179,7 +181,8 @@
       if (item.time && item.time <= currentTimeStr) {
         var proj = S.getProject(item.pid);
         var projName = proj ? " · مشروع: " + proj.name : "";
-        var who = item.who ? " (مع " + item.who + ")" : "";
+        var partyName = global.StudioStore.getClientName(item.cid);
+        var who = partyName ? " (مع " + partyName + ")" : "";
 
         this.sendNotification("⏰ موعد مجدول: " + item.title, {
           body: "الوقت: " + item.time + who + projName,

@@ -1,7 +1,7 @@
 # المساهمة
 
 - عدّل المصادر فقط (`src/`, `js/`, `css/`)؛ `dist/` ناتج بناء.
-- إضافة حقل أو كيان: `api/repositories/EntityRepository.php` (SCHEMA) و `docker/mysql/init.sql`، ومع قاعدة قائمة أضف الترقية في `auto_migrate_schema`.
+- إضافة حقل أو كيان: `api/repositories/EntityRepository.php` (SCHEMA) و `docker/mysql/init.sql`، المخطط يُنشأ على قاعدة فارغة فقط، ولا توجد ترقيات بعد (أضفها قبل أول إصدار ببيانات حقيقية).
 - منطق الواجهة في `js/app/` والنوافذ في `js/views/modal/`.
 - ملف JS جديد يُضاف إلى `SCRIPTS` في `webpack.config.js` حسب ترتيب الاعتماد.
 - PHP: `declare(strict_types=1)` و PSR-12، والاستعلامات Prepared دائماً.

@@ -38,11 +38,43 @@ test("an appointment without a date needs booking and is never urgent", () => {
   assert.equal(store.getStats().late, 0);
 });
 
-test("phases saved before the done flag keep their meaning", () => {
-  const store = loadStore({
-    studio_kanban_phases: JSON.stringify([{ id: 2, label: "a" }, { id: 3, label: "b" }]),
-  });
+test("only the last two default phases count as finished", () => {
+  const store = loadStore();
 
   assert.equal(store.isPhaseDone(2), false);
   assert.equal(store.isPhaseDone(3), true);
+});
+
+test("a party's details are stored once and items point to it", () => {
+  const store = loadStore();
+  const party = store.addClient({ name: "clinic", phone: "123" });
+  const item = store.addItem({ title: "visit", cid: party.id });
+
+  assert.equal("who" in item || "phone" in item, false);
+  store.updateClient(party.id, { name: "new clinic" });
+  assert.equal(store.getClientName(item.cid), "new clinic");
+  assert.equal(store.getUnifiedItems({ query: "new clinic" }).length, 1);
+});
+
+test("a weekly shift repeats on its days, except skipped ones", () => {
+  const store = loadStore();
+  // 2027-01-04 is a Monday.
+  const shift = store.addItem({ title: "work", type: "shift", date: "2027-01-04", days: "1,3", until_date: "2027-01-13" });
+  const dates = () => Array.from(store.getOccurrences("2027-01-01", "2027-01-31"), (i) => i.date);
+
+  assert.deepEqual(dates(), ["2027-01-04", "2027-01-06", "2027-01-11", "2027-01-13"]);
+  store.skipOccurrence(shift.id, "2027-01-06");
+  assert.deepEqual(dates(), ["2027-01-04", "2027-01-11", "2027-01-13"]);
+  assert.equal(store.getUrgentItems().length, 0);
+});
+
+test("a linked item waits for the earlier one and cannot form a loop", () => {
+  const store = loadStore();
+  const first = store.addItem({ title: "first" });
+  const second = store.addItem({ title: "second", after_id: first.id });
+
+  assert.equal(store.getBlocker(second).id, first.id);
+  assert.equal(store.getLinkCandidates(first.id).length, 0);
+  store.toggleItemDone(first.id);
+  assert.equal(store.getBlocker(second), null);
 });

@@ -10,9 +10,9 @@ final class EntityRepository
 {
     /** entity => [table, [column => default]] */
     private const SCHEMA = [
-        'project' => ['projects', ['name' => '', 'client' => '', 'cid' => '', 'phase' => 0, 'due' => '']],
-        'item' => ['items', ['title' => '', 'kind' => 'task', 'date' => '', 'time' => '', 'pid' => '', 'cid' => '', 'who' => '', 'phone' => '', 'done' => false, 'type' => 'task', 'cancelled' => false]],
-        'client' => ['clients', ['name' => '', 'phone' => '', 'email' => '', 'company' => '', 'notes' => []]],
+        'project' => ['projects', ['name' => '', 'cid' => '', 'phase' => 0, 'due' => '']],
+        'item' => ['items', ['title' => '', 'kind' => 'general', 'date' => '', 'time' => '', 'pid' => '', 'cid' => '', 'done' => false, 'type' => 'task', 'cancelled' => false, 'days' => '', 'end_time' => '', 'until_date' => '', 'skip' => [], 'after_id' => '']],
+        'client' => ['clients', ['name' => '', 'phone' => '', 'email' => '', 'notes' => []]],
         'category' => ['categories', ['label' => '', 'color' => '', 'colorClass' => '', 'icon' => '']],
     ];
 
@@ -91,6 +91,7 @@ final class EntityRepository
         if ($type === 'item') {
             $row['done'] = (bool)$row['done'];
             $row['cancelled'] = (bool)($row['cancelled'] ?? false);
+            $row['skip'] = $row['skip'] ? json_decode($row['skip'], true) : [];
         }
         if ($type === 'client') {
             $row['notes'] = $row['notes'] ? json_decode($row['notes'], true) : [];

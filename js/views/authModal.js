@@ -82,15 +82,11 @@
         '  <form id="authRegisterForm" class="auth-form" style="display:none;">',
         '    <div class="form-group">',
         '      <label for="regName">الاسم الكامل</label>',
-        '      <input type="text" id="regName" class="form-control" placeholder="اسمك أو اسم الاستوديو">',
+        '      <input type="text" id="regName" class="form-control" placeholder="اسمك (اختياري)">',
         '    </div>',
         '    <div class="form-group">',
         '      <label for="regUsername">اسم المستخدم</label>',
         '      <input type="text" id="regUsername" class="form-control" required autocomplete="username" placeholder="أحرف وأرقام إنجليزية">',
-        '    </div>',
-        '    <div class="form-group">',
-        '      <label for="regEmail">البريد الإلكتروني (اختياري)</label>',
-        '      <input type="email" id="regEmail" class="form-control" placeholder="name@example.com">',
         '    </div>',
         '    <div class="form-group">',
         '      <label for="regPassword">كلمة المرور</label>',
@@ -140,14 +136,14 @@
 
       if (logoutBtn) {
         logoutBtn.addEventListener("click", function () {
-<<<<<<< HEAD
-          auth.logout().then(function (done) {
-            if (!done) return;
-=======
           logoutBtn.disabled = true;
           logoutBtn.textContent = "جاري تسجيل الخروج...";
-          auth.logout().then(function () {
->>>>>>> 806ce51e8cbd342c61931fe7e79f50aec5847526
+          auth.logout().then(function (done) {
+            if (!done) {
+              logoutBtn.disabled = false;
+              logoutBtn.textContent = "تسجيل الخروج";
+              return;
+            }
             closeDialog();
             location.reload();
           });
@@ -219,14 +215,13 @@
         e.preventDefault();
         var name = document.getElementById("regName").value.trim();
         var u = document.getElementById("regUsername").value.trim();
-        var email = document.getElementById("regEmail").value.trim();
         var p = document.getElementById("regPassword").value;
         var btn = document.getElementById("regSubmitBtn");
         btn.disabled = true;
         btn.textContent = "جاري إنشاء الحساب وربط البيانات...";
         regError.style.display = "none";
 
-        auth.register(u, p, name, email)
+        auth.register(u, p, name)
           .then(function () {
             btn.textContent = "✓ تم إنشاء الحساب ونسب بياناتك له بنجاح";
             setTimeout(function () {

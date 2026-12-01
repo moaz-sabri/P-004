@@ -283,7 +283,7 @@
     <form id="taskForm">
       <div class="form-group">
         <label for="taskTitle">العنوان *</label>
-        <input id="taskTitle" class="form-control" placeholder="مثال: زيارة موقع، اختيار الأقمشة، إرسال الفاتورة" required>
+        <input id="taskTitle" class="form-control" placeholder="مثال: دكتور الأسنان، تجديد جواز السفر" required>
       </div>
 
       <div class="form-group">
@@ -291,6 +291,7 @@
         <select id="taskType" class="form-control">
           <option value="task">مهمة</option>
           <option value="appointment">موعد</option>
+          <option value="shift">دوام (يتكرر أسبوعياً)</option>
         </select>
       </div>
 
@@ -319,18 +320,7 @@
 
       <div class="form-row">
         <div class="form-group">
-          <label for="taskWho">مع من؟ (عميل، مورد، جهة)</label>
-          <input id="taskWho" class="form-control" placeholder="اسم الشخص أو الشركة">
-        </div>
-        <div class="form-group">
-          <label for="taskPhone">رقم الهاتف (اختياري)</label>
-          <input id="taskPhone" type="tel" class="form-control" placeholder="05XXXXXXXX" dir="ltr">
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label for="taskDate">التاريخ</label>
+          <label for="taskDate" id="taskDateLabel">التاريخ</label>
           <input id="taskDate" type="date" class="form-control" required>
           <small id="taskDateHint" hidden>اتركه فارغاً إذا لم تحجز الموعد بعد.</small>
         </div>
@@ -338,6 +328,38 @@
           <label for="taskTime">الوقت (اختياري)</label>
           <input id="taskTime" type="time" class="form-control">
         </div>
+      </div>
+
+      <div id="taskShiftFields" hidden>
+        <fieldset class="form-group weekday-picker" id="taskDays">
+          <legend>أيام الدوام *</legend>
+          <label><input type="checkbox" value="6"> السبت</label>
+          <label><input type="checkbox" value="0"> الأحد</label>
+          <label><input type="checkbox" value="1"> الاثنين</label>
+          <label><input type="checkbox" value="2"> الثلاثاء</label>
+          <label><input type="checkbox" value="3"> الأربعاء</label>
+          <label><input type="checkbox" value="4"> الخميس</label>
+          <label><input type="checkbox" value="5"> الجمعة</label>
+        </fieldset>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskEndTime">ينتهي الساعة (اختياري)</label>
+            <input id="taskEndTime" type="time" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="taskUntil">آخر يوم (اختياري)</label>
+            <input id="taskUntil" type="date" class="form-control">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" id="taskSkippedGroup" hidden>
+        <label><input type="checkbox" id="taskRestoreSkipped"> استرجاع الأيام المتخطاة (<span id="taskSkippedCount">0</span>)</label>
+      </div>
+
+      <div class="form-group" id="taskAfterGroup">
+        <label for="taskAfter">يأتي بعد (اختياري)</label>
+        <select id="taskAfter" class="form-control"></select>
       </div>
 
       <div class="form-group" id="taskCancelledGroup" hidden>
@@ -360,7 +382,7 @@
     <form id="projectForm">
       <div class="form-group">
         <label for="projectName">اسم المشروع *</label>
-        <input id="projectName" class="form-control" placeholder="مثال: فيلا الياسمين، تصميم هوية مطعم" required>
+        <input id="projectName" class="form-control" placeholder="مثال: تجديد المطبخ، تقرير التخرج" required>
       </div>
 
       <div class="form-group">
@@ -368,10 +390,7 @@
         <select id="projectClientSelect" class="form-control"></select>
       </div>
       <div class="form-group">
-      </div>
-
-      <div class="form-group">
-        <label for="projectDue">موعد التسليم والتشطيب النهائي</label>
+        <label for="projectDue">موعد التسليم (اختياري)</label>
         <input id="projectDue" type="date" class="form-control">
       </div>
 

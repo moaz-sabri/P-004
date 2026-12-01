@@ -59,7 +59,7 @@
       '      <button class="task-action-btn" data-action="edit-project" data-id="' + project.id + '" title="تعديل المشروع">' + getIconSvg("edit") + '</button>',
       '    </div>',
       '  </div>',
-      '  <div class="project-card-client">' + (project.client ? U.escapeHtml(project.client) : 'بدون جهة محددة') + '</div>',
+      '  <div class="project-card-client">' + U.escapeHtml(S.getClientName(project.cid) || 'بدون جهة محددة') + '</div>',
       '  <div class="card-progress-section" title="المهام المرتبطة">',
       '    <div class="card-progress-labels"><span>المهام: ' + tasks.length + '</span><span>مكتمل ' + doneTasks + '</span></div>',
       '    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ' + (tasks.length ? Math.round(doneTasks / tasks.length * 100) : 0) + '%"></div></div>',
@@ -78,7 +78,7 @@
     var projects = S.getProjects();
 
     if (projectOnly) {
-      if (searchQuery) projects = projects.filter(function (project) { return (project.name || "").toLowerCase().indexOf(searchQuery) !== -1 || (project.client || "").toLowerCase().indexOf(searchQuery) !== -1; });
+      if (searchQuery) projects = projects.filter(function (project) { return (project.name || "").toLowerCase().indexOf(searchQuery) !== -1 || S.getClientName(project.cid).toLowerCase().indexOf(searchQuery) !== -1; });
       return T.pageSection("قائمة المشاريع (" + projects.length + ")", "", projects.length ? T.grid(projects, renderProjectCard) : T.empty("لا توجد مشاريع حتى الآن", "أضف أول مشروع لربطه بالمهام والجهات.", '<button class="btn btn-sm" onclick="StudioModalView.openProjectModal()">+ إضافة مشروع</button>'));
     }
 

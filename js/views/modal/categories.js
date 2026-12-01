@@ -83,7 +83,7 @@
       var count = allItems.filter(function (i) { return i.kind === cat.id; }).length;
       var bg = U.hexToRgba(cat.color || "#1f6355", 0.12);
       var border = U.hexToRgba(cat.color || "#1f6355", 0.28);
-      var isTaskDefault = cat.id === "task";
+      var isTaskDefault = cat.id === "general";
 
       return [
         '<div class="cat-item-card" data-cat-id="' + cat.id + '">',
@@ -194,8 +194,8 @@
     var cat = S.getCategory(catId);
     if (!cat) return;
 
-    if (catId === "task") {
-      this.showToast("لا يمكن حذف التصنيف الأساسي (مهمة عامة)", "error");
+    if (catId === "general") {
+      this.showToast("لا يمكن حذف التصنيف الأساسي (عام)", "error");
       return;
     }
 
@@ -203,7 +203,7 @@
     var count = S.getItems().filter(function (i) { return i.kind === catId; }).length;
 
     var message = count > 0
-      ? 'هذا التصنيف يحتوي على (' + count + ') مهمة. سيتم تحويل هذه المهام تلقائياً إلى "مهمة عامة" وحذف التصنيف نهائياً. هل أنت متأكد؟'
+      ? 'هذا التصنيف يحتوي على (' + count + ') مهمة. سيتم تحويل هذه المهام تلقائياً إلى "عام" وحذف التصنيف نهائياً. هل أنت متأكد؟'
       : 'هل أنت متأكد من حذف تصنيف "' + cat.label + '"؟';
 
     this.openConfirmModal({
@@ -211,7 +211,7 @@
       message: message,
       confirmText: "حذف التصنيف",
       onConfirm: function () {
-        S.deleteCategory(catId, "task");
+        S.deleteCategory(catId, "general");
         self.renderCategoryList();
         self.showToast('تم حذف تصنيف "' + cat.label + '"', "info");
         if (global.StudioApp && typeof global.StudioApp.render === "function") {
