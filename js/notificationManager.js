@@ -119,8 +119,8 @@
     var defaultOptions = {
       icon: "icons/icon-192.png",
       badge: "icons/icon-192.png",
-      dir: "rtl",
-      lang: "ar",
+      dir: I18n.dir,
+      lang: I18n.lang,
       tag: "studio-alert",
       renotify: true,
       vibrate: [70, 45, 110],
@@ -180,12 +180,12 @@
 
       if (item.time && item.time <= currentTimeStr) {
         var proj = S.getProject(item.pid);
-        var projName = proj ? " · مشروع: " + proj.name : "";
+        var projName = proj ? " · " + I18n.t("notification.001") + " " + proj.name : "";
         var partyName = global.StudioStore.getClientName(item.cid);
-        var who = partyName ? " (مع " + partyName + ")" : "";
+        var who = partyName ? " (" + I18n.t("notification.002") + " " + partyName + ")" : "";
 
-        this.sendNotification("⏰ موعد مجدول: " + item.title, {
-          body: "الوقت: " + item.time + who + projName,
+        this.sendNotification("⏰ " + I18n.t("notification.003") + " " + item.title, {
+          body: I18n.t("notification.004") + " " + item.time + who + projName,
           tag: "task-" + item.id
         });
 
@@ -195,8 +195,8 @@
   };
 
   NotificationManager.prototype.testNotification = function () {
-    this.sendNotification("🔔 إشعار محلي من دفتر", {
-      body: "نظام التنبيهات ونغمات الاستوديو يعمل محلياً بنجاح 100%!",
+    this.sendNotification("🔔 " + I18n.t("notification.005"), {
+      body: I18n.t("notification.006") + " 100%!",
       tag: "test-alert"
     });
   };

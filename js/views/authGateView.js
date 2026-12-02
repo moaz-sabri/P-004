@@ -79,14 +79,14 @@
       '          <path d="M2 12l10 5 10-5"/>',
       '        </svg>',
       '      </div>',
-      '      <h2 class="auth-gate-title">دفتر</h2>',
-      '      <p class="auth-gate-subtitle">مواعيدك ومهامك ومشاريعك</p>',
+      '      <h2 class="auth-gate-title">' + I18n.t("pwa.003") + '</h2>',
+      '      <p class="auth-gate-subtitle">' + I18n.t("authgate.001") + '</p>',
       '    </div>',
 
       '    <div class="auth-gate-notice">',
       '      <div class="auth-notice-icon">🔒</div>',
       '      <div class="auth-notice-text">',
-      '        <strong>مرحباً بك!</strong> الحساب يحفظ خطتك ويزامنها بين أجهزتك.',
+      '        <strong>' + I18n.t("authgate.002") + '</strong> ' + I18n.t("authgate.003"),
       '      </div>',
       '    </div>',
 
@@ -94,18 +94,18 @@
         '<div class="auth-local-claim-box">',
         '  <span class="claim-icon">✨</span>',
         '  <div class="claim-text">',
-        '    تم العثور على <strong>' + totalLocalRecords + '</strong> من المهام والمشاريع على هذا الجهاز.',
-        '    <strong>سيتم تلقائياً حفظها ونقلها إلى حسابك</strong> فور تسجيل الدخول.',
+        '    ' + I18n.t("authgate.004") + ' <strong>' + totalLocalRecords + '</strong> ' + I18n.t("authgate.005"),
+        '    <strong>' + I18n.t("authgate.006") + '</strong> ' + I18n.t("authgate.007"),
         '  </div>',
         '</div>'
       ].join("") : ""),
 
       '    <div class="auth-tabs">',
       '      <button type="button" class="auth-tab-btn ' + (this.activeTab === "login" ? "active" : "") + '" id="gateTabLogin">',
-      '        تسجيل الدخول',
+      '        ' + I18n.t("account.013"),
       '      </button>',
       '      <button type="button" class="auth-tab-btn ' + (this.activeTab === "register" ? "active" : "") + '" id="gateTabRegister">',
-      '        إنشاء حساب جديد',
+      '        ' + I18n.t("authgate.008"),
       '      </button>',
       '    </div>',
 
@@ -114,39 +114,39 @@
       // Login Form
       '    <form id="gateLoginForm" novalidate style="' + (this.activeTab === "login" ? "" : "display:none;") + '">',
       '      <div class="form-group">',
-      '        <label for="gateLoginUser">اسم المستخدم <span style="color:var(--color-late)">*</span></label>',
-      '        <input type="text" id="gateLoginUser" class="form-control" autocomplete="username" placeholder="اسم المستخدم">',
+      '        <label for="gateLoginUser">' + I18n.t("authgate.009") + ' <span style="color:var(--color-late)">*</span></label>',
+      '        <input type="text" id="gateLoginUser" class="form-control" autocomplete="username" placeholder="' + I18n.t("authgate.009") + '">',
       '      </div>',
       '      <div class="form-group">',
-      '        <label for="gateLoginPass">كلمة المرور <span style="color:var(--color-late)">*</span></label>',
+      '        <label for="gateLoginPass">' + I18n.t("authgate.010") + ' <span style="color:var(--color-late)">*</span></label>',
       '        <input type="password" id="gateLoginPass" class="form-control" autocomplete="current-password" placeholder="••••••••">',
       '      </div>',
       '      <button type="submit" class="btn btn-block" style="padding: 12px; font-size: 1rem; margin-top: 14px;" id="gateLoginSubmitBtn">',
-      '        <span>دخول إلى دفتر ومزامنة البيانات</span>',
+      '        <span>' + I18n.t("authgate.011") + '</span>',
       '      </button>',
       '    </form>',
 
       // Register Form
       '    <form id="gateRegisterForm" novalidate style="' + (this.activeTab === "register" ? "" : "display:none;") + '">',
       '      <div class="form-group">',
-      '        <label for="gateRegName">اسمك (اختياري)</label>',
-      '        <input type="text" id="gateRegName" class="form-control" placeholder="مثال: صبري">',
+      '        <label for="gateRegName">' + I18n.t("authgate.012") + '</label>',
+      '        <input type="text" id="gateRegName" class="form-control" placeholder="' + I18n.t("authgate.013") + '">',
       '      </div>',
       '      <div class="form-group">',
-      '        <label for="gateRegUser">اسم المستخدم (بالأحرف والارقام) <span style="color:var(--color-late)">*</span></label>',
-      '        <input type="text" id="gateRegUser" class="form-control" autocomplete="username" placeholder="مثال: designer1">',
+      '        <label for="gateRegUser">' + I18n.t("authgate.014") + ' <span style="color:var(--color-late)">*</span></label>',
+      '        <input type="text" id="gateRegUser" class="form-control" autocomplete="username" placeholder="' + I18n.t("authgate.015") + ' designer1">',
       '      </div>',
       '      <div class="form-group">',
-      '        <label for="gateRegPass">كلمة المرور (6 أحرف على الأقل) <span style="color:var(--color-late)">*</span></label>',
+      '        <label for="gateRegPass">' + I18n.t("authgate.016") + ' <span style="color:var(--color-late)">*</span></label>',
       '        <input type="password" id="gateRegPass" class="form-control" autocomplete="new-password" placeholder="••••••••">',
       '      </div>',
       '      <button type="submit" class="btn btn-block" style="padding: 12px; font-size: 1rem; margin-top: 14px;" id="gateRegSubmitBtn">',
-      '        <span>إنشاء حساب جديد وحفظ البيانات</span>',
+      '        <span>' + I18n.t("authgate.017") + '</span>',
       '      </button>',
       '    </form>',
 
-      '    <button type="button" class="btn btn-secondary btn-block" id="gateGuestBtn" style="margin-top: 10px;">المتابعة بدون حساب</button>',
-      '    <p class="gate-guest-note">تبقى بياناتك على هذا الجهاز فقط، دون مزامنة. وتنتقل إلى حسابك إن سجّلت لاحقاً.</p>',
+      '    <button type="button" class="btn btn-secondary btn-block" id="gateGuestBtn" style="margin-top: 10px;">' + I18n.t("authgate.018") + '</button>',
+      '    <p class="gate-guest-note">' + I18n.t("authgate.019") + '</p>',
       '  </div>',
       '</div>'
     ].join("");
@@ -205,7 +205,7 @@
         localStorage.setItem(GUEST_KEY, "1");
         self.checkGate();
         if (global.StudioAppInstance) global.StudioAppInstance.render();
-        if (M) M.showToast("بياناتك محفوظة على هذا الجهاز فقط. يمكنك إنشاء حساب لاحقاً.", "info", 5000);
+        if (M) M.showToast(I18n.t("authgate.020"), "info", 5000);
       });
     }
 
@@ -239,32 +239,32 @@
 
         // Friendly Input Validation
         if (!u) {
-          markInputError("gateLoginUser", "يرجى كتابة اسم المستخدم أولاً.");
+          markInputError("gateLoginUser", I18n.t("authgate.021"));
           return;
         }
         if (!p) {
-          markInputError("gateLoginPass", "يرجى إدخال كلمة المرور.");
+          markInputError("gateLoginPass", I18n.t("authgate.022"));
           return;
         }
 
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.innerHTML = '<span>جاري التحقق والدخول...</span>';
+          submitBtn.innerHTML = '<span>' + I18n.t("authgate.023") + '</span>';
         }
 
         Auth.login(u, p)
           .then(function (res) {
-            if (M) M.showToast("تم تسجيل الدخول بنجاح! جاري عرض المفكرة...", "success");
+            if (M) M.showToast(I18n.t("authgate.024"), "success");
             self.checkGate();
             if (global.StudioAppInstance) {
               global.StudioAppInstance.render();
             }
           })
           .catch(function (err) {
-            showError(err.message || "اسم المستخدم أو كلمة المرور غير صحيحة. يرجى المحاولة مجدداً.");
+            showError(err.message || I18n.t("authgate.025"));
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.innerHTML = '<span>دخول إلى دفتر ومزامنة البيانات</span>';
+              submitBtn.innerHTML = '<span>' + I18n.t("authgate.011") + '</span>';
             }
           });
       });
@@ -281,44 +281,44 @@
 
         // Friendly Input Validation
         if (!u) {
-          markInputError("gateRegUser", "يرجى اختيار اسم مستخدم لحسابك.");
+          markInputError("gateRegUser", I18n.t("authgate.026"));
           return;
         }
         if (u.length < 3) {
-          markInputError("gateRegUser", "اسم المستخدم قصير؛ يجب أن يكون 3 أحرف أو أرقام على الأقل.");
+          markInputError("gateRegUser", I18n.t("authgate.027"));
           return;
         }
         if (/\s/.test(u) || !/^[a-zA-Z0-9_-]+$/.test(u)) {
-          markInputError("gateRegUser", "اسم المستخدم يجب أن يكون بأحرف أو أرقام إنجليزية بدون مسافات.");
+          markInputError("gateRegUser", I18n.t("authgate.028"));
           return;
         }
         if (!p) {
-          markInputError("gateRegPass", "يرجى كتابة كلمة مرور لحماية حسابك.");
+          markInputError("gateRegPass", I18n.t("authgate.029"));
           return;
         }
         if (p.length < 6) {
-          markInputError("gateRegPass", "كلمة المرور يجب ألا تقل عن 6 خانات أو أحرف.");
+          markInputError("gateRegPass", I18n.t("authgate.030"));
           return;
         }
 
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.innerHTML = '<span>جاري إنشاء الحساب ونقل البيانات...</span>';
+          submitBtn.innerHTML = '<span>' + I18n.t("authgate.031") + '</span>';
         }
 
         Auth.register(u, p, name)
           .then(function (res) {
-            if (M) M.showToast("تم إنشاء حسابك وحفظ بياناتك بنجاح!", "success");
+            if (M) M.showToast(I18n.t("authgate.032"), "success");
             self.checkGate();
             if (global.StudioAppInstance) {
               global.StudioAppInstance.render();
             }
           })
           .catch(function (err) {
-            showError(err.message || "تعذر إنشاء الحساب؛ قد يكون اسم المستخدم مسجلاً مسبقاً.");
+            showError(err.message || I18n.t("authgate.033"));
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.innerHTML = '<span>إنشاء حساب جديد وحفظ البيانات</span>';
+              submitBtn.innerHTML = '<span>' + I18n.t("authgate.017") + '</span>';
             }
           });
       });

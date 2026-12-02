@@ -6,6 +6,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/lang.php';
+
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware.php';
 require_once __DIR__ . '/authorization.php';
@@ -25,7 +27,7 @@ $conflictId = (int)($input['conflict_id'] ?? 0);
 $resolution = $input['resolution'] ?? '';
 
 if (!$conflictId || !in_array($resolution, ['keep_local', 'keep_server', 'keep_both'], true)) {
-    json_response(['success' => false, 'error' => 'بيانات حسم التعارض غير صالحة.'], 400);
+    json_response(['success' => false, 'error' => __('resolve.invalid')], 400);
 }
 
 $nowMs = (int)(microtime(true) * 1000);
@@ -36,7 +38,7 @@ $stmt->execute([$conflictId, $userId]);
 $record = $stmt->fetch();
 
 if (!$record) {
-    json_response(['success' => false, 'error' => 'سجل التعارض غير موجود أو تم حسمه مسبقاً.'], 404);
+    json_response(['success' => false, 'error' => __('resolve.not_found')], 404);
 }
 
 // What to apply comes from the stored record, never from the request.
@@ -54,7 +56,7 @@ if (EntityRepository::supports($type) && $resolution === 'keep_local') {
 } elseif (EntityRepository::supports($type) && $resolution === 'keep_both' && $record['action'] !== 'delete') {
     $copy = array_merge($repository->find($type, $id) ?? [], $payload);
     $titleField = match ($type) { 'item' => 'title', 'category' => 'label', default => 'name' };
-    $copy[$titleField] = ($copy[$titleField] ?? '') . ' (نسخة مستعادة)';
+    $copy[$titleField] = ($copy[$titleField] ?? '') . __('resolve.copy_suffix');
     $repository->save($type, bin2hex(random_bytes(4)), $copy, $nowMs);
 }
 
@@ -70,7 +72,7 @@ $pdo->commit();
 
 json_response([
     'success' => true,
-    'message' => 'تم حسم التعارض بنجاح.',
+    'message' => __('resolve.ok'),
     'resolution' => $resolution,
     'conflict_id' => $conflictId
 ]);

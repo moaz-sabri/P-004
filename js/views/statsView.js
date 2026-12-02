@@ -16,21 +16,21 @@
     var stats = global.StudioStore.getStats();
 
     containerElement.innerHTML = [
-      '<div class="stat-card stat-today" title="المهام والمواعيد المجدولة لليوم">',
+      '<div class="stat-card stat-today" title="' + I18n.t("stats.001") + '">',
       '  <b>' + stats.today + '</b>',
-      '  <span>اليوم</span>',
+      '  <span>' + I18n.t("utils.001") + '</span>',
       '</div>',
-      '<div class="stat-card" title="المهام والمواعيد خلال الأيام السبعة القادمة">',
+      '<div class="stat-card" title="' + I18n.t("stats.002") + '">',
       '  <b>' + stats.week + '</b>',
-      '  <span>هذا الأسبوع</span>',
+      '  <span>' + I18n.t("calendarweek.026") + '</span>',
       '</div>',
-      '<div class="stat-card ' + (stats.late > 0 ? "stat-late" : "") + '" title="مهام تجاوز موعدها ولم تكتمل بعد">',
+      '<div class="stat-card ' + (stats.late > 0 ? "stat-late" : "") + '" title="' + I18n.t("stats.003") + '">',
       '  <b>' + stats.late + '</b>',
-      '  <span>متأخر</span>',
+      '  <span>' + I18n.t("agenda.036") + '</span>',
       '</div>',
-      '<div class="stat-card" title="المشاريع التي ما تزال قيد التنفيذ">',
+      '<div class="stat-card" title="' + I18n.t("stats.004") + '">',
       '  <b>' + stats.activeProjects + '</b>',
-      '  <span>مشاريع جارية</span>',
+      '  <span>' + I18n.t("stats.005") + '</span>',
       '</div>'
     ].join("");
   }

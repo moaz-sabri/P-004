@@ -187,6 +187,7 @@ CREATE TABLE IF NOT EXISTS `push_subscriptions` (
   `endpoint` TEXT NOT NULL,
   `endpoint_hash` CHAR(64) NOT NULL,
   `timezone` VARCHAR(64) NOT NULL,
+  `lang` VARCHAR(5) NOT NULL DEFAULT 'en',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY `uq_push_endpoint` (`endpoint_hash`),
   CONSTRAINT `fk_push_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE

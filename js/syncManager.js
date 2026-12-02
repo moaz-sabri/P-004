@@ -239,7 +239,7 @@
       .then(function (data) {
         self.isOnline = true;
         if (!data || !data.success) {
-          throw new Error((data && data.error) ? data.error : "تعذر استكمال المزامنة");
+          throw new Error((data && data.error) ? data.error : I18n.t("sync.001"));
         }
 
         var sentIds = sendingChanges.map(function (c) { return c.id; });
@@ -259,7 +259,7 @@
         }
 
         if (data.rejected && data.rejected.length && global.StudioModalView) {
-          global.StudioModalView.showToast("لم يُقبل تعديل على عنصر مشترك (تغيّرت صلاحيته أو سبقك عضو آخر)", "error");
+          global.StudioModalView.showToast(I18n.t("sync.002"), "error");
         }
 
         return data;
@@ -308,7 +308,7 @@
   SyncManager.prototype.resolveConflict = function (conflictId, resolution, entityType, entityId, payload) {
     var auth = global.StudioAuth;
     if (!auth || !auth.isLoggedIn()) {
-      return Promise.reject(new Error("يجب تسجيل الدخول لحسم التعارض"));
+      return Promise.reject(new Error(I18n.t("sync.003")));
     }
 
     var self = this;
@@ -337,7 +337,7 @@
     return fetcher
       .then(function (data) {
         if (!data || !data.success) {
-          throw new Error((data && data.error) ? data.error : "فشل حسم التعارض");
+          throw new Error((data && data.error) ? data.error : I18n.t("sync.004"));
         }
         self.conflicts = self.conflicts.filter(function (c) { return c.conflict_id !== conflictId; });
         self._saveConflicts();

@@ -3,7 +3,7 @@
   "use strict";
 
   var U = global.StudioUtils;
-  var ROLES = { owner: "مالك", member: "عضو (يعدّل)", viewer: "مشاهد (يقرأ فقط)" };
+  var ROLES = { owner: I18n.t("family.001"), member: I18n.t("family.002"), viewer: I18n.t("family.003") };
 
   function request(body) {
     var Auth = global.StudioAuth;
@@ -18,7 +18,7 @@
       options.body = JSON.stringify(body);
     }
     return U.safeFetchJson("/api/space", options).then(function (data) {
-      if (!data || !data.success) throw new Error((data && data.error) || "تعذر تنفيذ الطلب");
+      if (!data || !data.success) throw new Error((data && data.error) || I18n.t("family.004"));
       return data.space;
     });
   }
@@ -30,29 +30,29 @@
   function memberRow(member, isOwner) {
     var manage = isOwner && member.role !== "owner";
     var role = manage
-      ? '<select class="form-control family-role" data-id="' + member.id + '" aria-label="الدور">' +
+      ? '<select class="form-control family-role" data-id="' + member.id + '" aria-label="' + I18n.t("family.005") + '">' +
         ["member", "viewer"].map(function (key) {
           return '<option value="' + key + '"' + (member.role === key ? " selected" : "") + '>' + ROLES[key] + '</option>';
-        }).join("") + '</select>' + button("remove", "إزالة", ' data-id="' + member.id + '"')
+        }).join("") + '</select>' + button("remove", I18n.t("family.006"), ' data-id="' + member.id + '"')
       : '<span class="tag">' + ROLES[member.role] + '</span>';
     return '<div class="family-member"><strong>' + U.escapeHtml(member.name) + '</strong><span>' + role + '</span></div>';
   }
 
   function markup(space) {
     if (!space) {
-      return '<div class="family-form"><input class="form-control" id="familyName" maxlength="100" placeholder="اسم المساحة، مثال: عائلتي">' +
-        button("create", "إنشاء مساحة") + '</div>' +
-        '<div class="family-form"><input class="form-control" id="familyCode" maxlength="16" placeholder="رمز الدعوة" dir="ltr">' +
-        button("join", "انضمام") + '</div>';
+      return '<div class="family-form"><input class="form-control" id="familyName" maxlength="100" placeholder="' + I18n.t("family.007") + '">' +
+        button("create", I18n.t("family.008")) + '</div>' +
+        '<div class="family-form"><input class="form-control" id="familyCode" maxlength="16" placeholder="' + I18n.t("family.009") + '" dir="ltr">' +
+        button("join", I18n.t("family.010")) + '</div>';
     }
     var isOwner = space.role === "owner";
-    return '<div class="setting-status-box"><div>المساحة: <strong>' + U.escapeHtml(space.name) + '</strong></div>' +
-      (isOwner ? '<div>رمز الدعوة: <strong dir="ltr" id="familyInvite">' + U.escapeHtml(space.invite_code) + '</strong></div>' : "") +
+    return '<div class="setting-status-box"><div>' + I18n.t("family.011") + ' <strong>' + U.escapeHtml(space.name) + '</strong></div>' +
+      (isOwner ? '<div>' + I18n.t("family.012") + ' <strong dir="ltr" id="familyInvite">' + U.escapeHtml(space.invite_code) + '</strong></div>' : "") +
       '</div>' +
       space.members.map(function (m) { return memberRow(m, isOwner); }).join("") +
       '<div class="setting-action-row">' +
-      (isOwner ? button("copy", "نسخ الرمز") + button("new_code", "رمز جديد") : "") +
-      button("leave", isOwner ? "إغلاق المساحة" : "مغادرة المساحة") + '</div>';
+      (isOwner ? button("copy", I18n.t("family.013")) + button("new_code", I18n.t("family.014")) : "") +
+      button("leave", isOwner ? I18n.t("family.015") : I18n.t("family.016")) + '</div>';
   }
 
   function toast(message, type) {
@@ -75,22 +75,22 @@
     var action = target.dataset.family;
     if (action === "create" || action === "join") {
       var value = document.getElementById(action === "create" ? "familyName" : "familyCode").value.trim();
-      if (!value) return toast(action === "create" ? "اكتب اسم المساحة" : "اكتب رمز الدعوة", "error");
+      if (!value) return toast(action === "create" ? I18n.t("family.017") : I18n.t("family.018"), "error");
       return send(card, action === "create" ? { action: action, name: value } : { action: action, code: value });
     }
     if (action === "copy") {
       var code = document.getElementById("familyInvite").textContent;
-      var manual = function () { toast("انسخ الرمز يدوياً", "info"); };
+      var manual = function () { toast(I18n.t("family.019"), "info"); };
       // The clipboard API exists only on HTTPS and localhost.
       if (!navigator.clipboard) return manual();
-      return navigator.clipboard.writeText(code).then(function () { toast("نُسخ الرمز", "success"); }, manual);
+      return navigator.clipboard.writeText(code).then(function () { toast(I18n.t("family.020"), "success"); }, manual);
     }
     if (action === "new_code") return send(card, { action: action });
     global.StudioModalView.openConfirmModal({
       title: target.textContent,
       message: action === "remove"
-        ? "لن يرى هذا العضو ما تشاركونه، ولن تروا ما شاركه."
-        : "يتوقف عرض العناصر المشتركة. عناصرك تبقى لك.",
+        ? I18n.t("family.021")
+        : I18n.t("family.022"),
       onConfirm: function () {
         send(card, action === "remove" ? { action: action, user_id: Number(target.dataset.id) } : { action: action });
       }
@@ -101,8 +101,8 @@
     var card = document.createElement("section");
     card.id = "familyCard";
     card.className = "setting-card";
-    card.innerHTML = '<h3 class="setting-card-title">العائلة</h3>' +
-      '<p class="setting-card-desc">كل شيء خاص بك حتى تختار "مشاركة مع العائلة" على مهمة أو مشروع.</p><div class="family-body"></div>';
+    card.innerHTML = '<h3 class="setting-card-title">' + I18n.t("family.023") + '</h3>' +
+      '<p class="setting-card-desc">' + I18n.t("family.024") + ' "' + I18n.t("family.025") + '" ' + I18n.t("family.026") + '</p><div class="family-body"></div>';
     grid.insertBefore(card, grid.children[2] || null);
     card.addEventListener("click", function (e) {
       var target = e.target.closest("[data-family]");
@@ -122,11 +122,11 @@
     var card = document.getElementById("familyCard") || createCard(grid);
     var body = card.querySelector(".family-body");
     if (!user) {
-      body.innerHTML = '<div class="setting-status-box">المشاركة تحتاج إلى حساب.</div>';
+      body.innerHTML = '<div class="setting-status-box">' + I18n.t("family.027") + '</div>';
       return;
     }
     request().then(function (space) { show(card, space); }).catch(function () {
-      body.innerHTML = '<div class="setting-status-box">تعذر الوصول إلى الخادم. حاول عند توفر الاتصال.</div>';
+      body.innerHTML = '<div class="setting-status-box">' + I18n.t("family.028") + '</div>';
     });
   }
 

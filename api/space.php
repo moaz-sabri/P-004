@@ -3,6 +3,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/lang.php';
+
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware.php';
 require_once __DIR__ . '/authorization.php';
@@ -28,7 +30,7 @@ $membership = $spaces->membership($userId);
 $fail = fn (string $message, int $status = 400) => json_response(['success' => false, 'error' => $message], $status);
 $requireOwner = function () use ($membership, $fail): int {
     if ($membership === null || $membership['role'] !== 'owner') {
-        $fail('هذا الإجراء لمالك المساحة فقط.', 403);
+        $fail(__('space.owner_only'), 403);
     }
 
     return $membership['space_id'];
@@ -39,14 +41,14 @@ switch ($action) {
     case 'create':
     case 'join':
         if ($membership !== null) {
-            $fail('أنت عضو في مساحة بالفعل. غادرها أولاً.', 409);
+            $fail(__('space.already_member'), 409);
         }
         if ($action === 'create') {
             $spaces->create($userId, require_non_empty_string($input['name'] ?? null, 'name', 100));
         } else {
             enforce_rate_limit('space-join', 10, 300);
             if (!$spaces->join($userId, require_non_empty_string($input['code'] ?? null, 'code', 16))) {
-                $fail('رمز الدعوة غير صحيح.', 404);
+                $fail(__('space.invite_invalid'), 404);
             }
         }
         break;
@@ -65,19 +67,19 @@ switch ($action) {
         $targetId = (int)($input['user_id'] ?? 0);
         $target = $spaces->membership($targetId);
         if ($targetId === $userId || $target === null || $target['space_id'] !== $spaceId) {
-            $fail('العضو غير موجود.', 404);
+            $fail(__('space.member_not_found'), 404);
         }
         if ($action === 'remove') {
             $spaces->leave($targetId);
         } elseif (in_array($input['role'] ?? '', SpaceService::ROLES, true)) {
             $spaces->setRole($spaceId, $targetId, $input['role']);
         } else {
-            $fail('دور غير معروف.');
+            $fail(__('space.role_unknown'));
         }
         break;
 
     default:
-        $fail('إجراء غير معروف.');
+        $fail(__('common.unknown_action'));
 }
 $pdo->commit();
 

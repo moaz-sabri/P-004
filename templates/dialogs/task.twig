@@ -1,97 +1,97 @@
 <dialog id="taskDialog">
   <div class="modal-header">
-    <h3 id="taskModalTitle">مهمة أو موعد جديد</h3>
-    <button class="btn-icon" data-dialog-close aria-label="إغلاق">✕</button>
+    <h3 id="taskModalTitle" data-i18n="entities.009">{{ t('entities.009') }}</h3>
+    <button class="btn-icon" data-dialog-close aria-label="{{ t('events.030') }}" data-i18n-aria-label="events.030">✕</button>
   </div>
   <form id="taskForm">
     <div class="form-group">
-      <label for="taskTitle">العنوان *</label>
-      <input id="taskTitle" class="form-control" placeholder="مثال: دكتور الأسنان، تجديد جواز السفر" required>
+      <label for="taskTitle"><span data-i18n="dialog_task.012">{{ t('dialog_task.012') }}</span> *</label>
+      <input id="taskTitle" class="form-control" placeholder="{{ t('dialog_task.001') }}" data-i18n-placeholder="dialog_task.001" required>
     </div>
 
     <div class="form-group">
-      <label for="taskType">نوع العنصر</label>
+      <label for="taskType" data-i18n="dialog_task.002">{{ t('dialog_task.002') }}</label>
       <select id="taskType" class="form-control">
-        <option value="task">مهمة</option>
-        <option value="appointment">موعد</option>
-        <option value="shift">دوام (يتكرر أسبوعياً)</option>
+        <option value="task" data-i18n="changelog.020">{{ t('changelog.020') }}</option>
+        <option value="appointment" data-i18n="dialog_task.003">{{ t('dialog_task.003') }}</option>
+        <option value="shift" data-i18n="dialog_task.004">{{ t('dialog_task.004') }}</option>
       </select>
     </div>
 
     <div class="form-row">
       <div class="form-group">
-        <label for="taskKind">التصنيف</label>
+        <label for="taskKind" data-i18n="dialog_task.005">{{ t('dialog_task.005') }}</label>
         <div style="display:flex; gap:6px; align-items:center;">
           <select id="taskKind" class="form-control" style="flex:1;"></select>
-          <button type="button" class="btn-icon btn-sm" id="taskModalAddCategoryBtn" title="إدارة وإضافة الأقسام والتصنيفات" aria-label="إدارة التصنيفات">
+          <button type="button" class="btn-icon btn-sm" id="taskModalAddCategoryBtn" title="{{ t('agenda.019') }}" data-i18n-title="agenda.019" aria-label="{{ t('agenda.020') }}" data-i18n-aria-label="agenda.020">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
         </div>
       </div>
       <div class="form-group">
-        <label for="taskProject">المشروع التابع له</label>
+        <label for="taskProject" data-i18n="dialog_task.006">{{ t('dialog_task.006') }}</label>
         <select id="taskProject" class="form-control"></select>
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group">
-        <label for="taskClient">الجهة المرتبطة (اختياري)</label>
+        <label for="taskClient" data-i18n="dialog_project.003">{{ t('dialog_project.003') }}</label>
         <select id="taskClient" class="form-control"></select>
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group">
-        <label for="taskDate" id="taskDateLabel">التاريخ</label>
+        <label for="taskDate" id="taskDateLabel" data-i18n="entities.012">{{ t('entities.012') }}</label>
         <input id="taskDate" type="date" class="form-control" required>
-        <small id="taskDateHint" hidden>اتركه فارغاً إذا لم تحجز الموعد بعد.</small>
+        <small id="taskDateHint" hidden data-i18n="dialog_task.007">{{ t('dialog_task.007') }}</small>
       </div>
       <div class="form-group">
-        <label for="taskTime">الوقت (اختياري)</label>
+        <label for="taskTime" data-i18n="dialog_task.008">{{ t('dialog_task.008') }}</label>
         <input id="taskTime" type="time" class="form-control">
       </div>
     </div>
 
     <div id="taskShiftFields" hidden>
       <fieldset class="form-group weekday-picker" id="taskDays">
-        <legend>أيام الدوام *</legend>
-        <label><input type="checkbox" value="6"> السبت</label>
-        <label><input type="checkbox" value="0"> الأحد</label>
-        <label><input type="checkbox" value="1"> الاثنين</label>
-        <label><input type="checkbox" value="2"> الثلاثاء</label>
-        <label><input type="checkbox" value="3"> الأربعاء</label>
-        <label><input type="checkbox" value="4"> الخميس</label>
-        <label><input type="checkbox" value="5"> الجمعة</label>
+        <legend><span data-i18n="dialog_task.013">{{ t('dialog_task.013') }}</span> *</legend>
+        <label><input type="checkbox" value="6"> <span data-i18n="calendarweek.007">{{ t('calendarweek.007') }}</span></label>
+        <label><input type="checkbox" value="0"> <span data-i18n="calendarweek.001">{{ t('calendarweek.001') }}</span></label>
+        <label><input type="checkbox" value="1"> <span data-i18n="calendarweek.002">{{ t('calendarweek.002') }}</span></label>
+        <label><input type="checkbox" value="2"> <span data-i18n="calendarweek.003">{{ t('calendarweek.003') }}</span></label>
+        <label><input type="checkbox" value="3"> <span data-i18n="calendarweek.004">{{ t('calendarweek.004') }}</span></label>
+        <label><input type="checkbox" value="4"> <span data-i18n="calendarweek.005">{{ t('calendarweek.005') }}</span></label>
+        <label><input type="checkbox" value="5"> <span data-i18n="calendarweek.006">{{ t('calendarweek.006') }}</span></label>
       </fieldset>
       <div class="form-row">
         <div class="form-group">
-          <label for="taskEndTime">ينتهي الساعة (اختياري)</label>
+          <label for="taskEndTime" data-i18n="dialog_task.009">{{ t('dialog_task.009') }}</label>
           <input id="taskEndTime" type="time" class="form-control">
         </div>
         <div class="form-group">
-          <label for="taskUntil">آخر يوم (اختياري)</label>
+          <label for="taskUntil" data-i18n="dialog_task.010">{{ t('dialog_task.010') }}</label>
           <input id="taskUntil" type="date" class="form-control">
         </div>
       </div>
     </div>
 
     <div class="form-group" id="taskSkippedGroup" hidden>
-      <label><input type="checkbox" id="taskRestoreSkipped"> استرجاع الأيام المتخطاة (<span id="taskSkippedCount">0</span>)</label>
+      <label><input type="checkbox" id="taskRestoreSkipped"> <span data-i18n="dialog_task.014">{{ t('dialog_task.014') }}</span> (<span id="taskSkippedCount">0</span>)</label>
     </div>
 
     <div class="form-group" id="taskAfterGroup">
-      <label for="taskAfter">يأتي بعد (اختياري)</label>
+      <label for="taskAfter" data-i18n="dialog_task.011">{{ t('dialog_task.011') }}</label>
       <select id="taskAfter" class="form-control"></select>
     </div>
 
     <div class="form-group" id="taskCancelledGroup" hidden>
-      <label><input type="checkbox" id="taskCancelled"> ملغى</label>
+      <label><input type="checkbox" id="taskCancelled"> <span data-i18n="agenda.013">{{ t('agenda.013') }}</span></label>
     </div>
 
     <div class="modal-actions">
-      <button type="button" class="btn btn-secondary" data-dialog-close>إلغاء</button>
-      <button type="submit" class="btn">حفظ</button>
+      <button type="button" class="btn btn-secondary" data-dialog-close data-i18n="events.034">{{ t('events.034') }}</button>
+      <button type="submit" class="btn" data-i18n="events.035">{{ t('events.035') }}</button>
     </div>
   </form>
 </dialog>

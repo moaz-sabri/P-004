@@ -19,7 +19,7 @@
     saturday: 6
   };
 
-  var DAY_NAMES_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  var DAY_NAMES = [I18n.t("calendarweek.001"), I18n.t("calendarweek.002"), I18n.t("calendarweek.003"), I18n.t("calendarweek.004"), I18n.t("calendarweek.005"), I18n.t("calendarweek.006"), I18n.t("calendarweek.007")];
 
   function CalendarWeek() {
     this.currentWeekOffset = parseInt(localStorage.getItem("studio_week_offset") || "0", 10) || 0;
@@ -100,7 +100,7 @@
       days.push({
         iso: iso,
         dateObj: d,
-        dayNameAr: DAY_NAMES_AR[d.getDay()],
+        dayNameAr: DAY_NAMES[d.getDay()],
         dayNumber: d.getDate(),
         monthNumber: d.getMonth() + 1
       });
@@ -127,7 +127,7 @@
   };
 
   CalendarWeek.prototype._getMonthNameAr = function (monthNum) {
-    var months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+    var months = [I18n.t("calendarweek.008"), I18n.t("calendarweek.009"), I18n.t("calendarweek.010"), I18n.t("calendarweek.011"), I18n.t("calendarweek.012"), I18n.t("calendarweek.013"), I18n.t("calendarweek.014"), I18n.t("calendarweek.015"), I18n.t("calendarweek.016"), I18n.t("calendarweek.017"), I18n.t("calendarweek.018"), I18n.t("calendarweek.019")];
     return months[monthNum - 1] || "";
   };
 
@@ -152,39 +152,39 @@
     var isFiltered = this.filterByWeek;
 
     var startDayLabels = {
-      saturday: "السبت",
-      sunday: "الأحد",
-      monday: "الاثنين"
+      saturday: I18n.t("calendarweek.007"),
+      sunday: I18n.t("calendarweek.001"),
+      monday: I18n.t("calendarweek.002")
     };
 
     return [
       '<div class="weekly-calendar-bar" id="weeklyCalendarBar">',
       '  <div class="week-nav-group">',
-      '    <button class="week-nav-btn" data-action="prev-week" title="الأسبوع السابق" aria-label="الأسبوع السابق">',
-      '      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>',
-      '      <span>السابق</span>',
+      '    <button class="week-nav-btn" data-action="prev-week" title="' + I18n.t("calendarweek.020") + '" aria-label="' + I18n.t("calendarweek.020") + '">',
+      '      <svg class="dir-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>',
+      '      <span>' + I18n.t("calendarweek.021") + '</span>',
       '    </button>',
       '    <div class="week-info-badge ' + (info.isCurrentWeek ? "is-current-week" : "") + '">',
-      '      <span class="week-number-pill">الأسبوع ' + info.weekNumber + '</span>',
+      '      <span class="week-number-pill">' + I18n.t("calendarweek.022") + ' ' + info.weekNumber + '</span>',
       '      <span class="week-range-text">' + info.label + '</span>',
       '    </div>',
-      '    <button class="week-nav-btn" data-action="next-week" title="الأسبوع القادم" aria-label="الأسبوع القادم">',
-      '      <span>القادم</span>',
-      '      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>',
+      '    <button class="week-nav-btn" data-action="next-week" title="' + I18n.t("calendarweek.023") + '" aria-label="' + I18n.t("calendarweek.023") + '">',
+      '      <span>' + I18n.t("calendarweek.024") + '</span>',
+      '      <svg class="dir-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>',
       '    </button>',
-      (!info.isCurrentWeek ? '    <button class="week-today-btn" data-action="current-week" title="الرجوع للأسبوع الحالي">هذا الأسبوع</button>' : ''),
+      (!info.isCurrentWeek ? '    <button class="week-today-btn" data-action="current-week" title="' + I18n.t("calendarweek.025") + '">' + I18n.t("calendarweek.026") + '</button>' : ''),
       '  </div>',
       '  <div class="week-actions-group">',
-      '    <button class="week-filter-toggle ' + (isFiltered ? "active" : "") + '" data-action="toggle-week-filter" title="حصر العرض في مهام هذا الأسبوع فقط">',
+      '    <button class="week-filter-toggle ' + (isFiltered ? "active" : "") + '" data-action="toggle-week-filter" title="' + I18n.t("calendarweek.027") + '">',
       '      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
-      '      <span>' + (isFiltered ? "عرض الأسبوع المحدد" : "عرض جميع الأسابيع") + '</span>',
+      '      <span>' + (isFiltered ? I18n.t("calendarweek.028") : I18n.t("calendarweek.029")) + '</span>',
       '    </button>',
-      '    <div class="week-start-selector-wrapper" title="تحديد يوم بداية الأسبوع">',
-      '      <span class="selector-label">يبدأ:</span>',
-      '      <select id="weekStartDaySelect" class="week-start-select" data-action="change-week-start" aria-label="بداية الأسبوع">',
-      '        <option value="saturday" ' + (weekStart === "saturday" ? "selected" : "") + '>السبت</option>',
-      '        <option value="sunday" ' + (weekStart === "sunday" ? "selected" : "") + '>الأحد</option>',
-      '        <option value="monday" ' + (weekStart === "monday" ? "selected" : "") + '>الاثنين</option>',
+      '    <div class="week-start-selector-wrapper" title="' + I18n.t("calendarweek.030") + '">',
+      '      <span class="selector-label">' + I18n.t("calendarweek.031") + '</span>',
+      '      <select id="weekStartDaySelect" class="week-start-select" data-action="change-week-start" aria-label="' + I18n.t("calendarweek.032") + '">',
+      '        <option value="saturday" ' + (weekStart === "saturday" ? "selected" : "") + '>' + I18n.t("calendarweek.007") + '</option>',
+      '        <option value="sunday" ' + (weekStart === "sunday" ? "selected" : "") + '>' + I18n.t("calendarweek.001") + '</option>',
+      '        <option value="monday" ' + (weekStart === "monday" ? "selected" : "") + '>' + I18n.t("calendarweek.002") + '</option>',
       '      </select>',
       '    </div>',
       '  </div>',

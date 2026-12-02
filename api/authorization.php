@@ -3,6 +3,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/lang.php';
+
 const STUDIO_ROLE_PERMISSIONS = [
     'admin' => ['*'],
     'manager' => [
@@ -36,12 +38,12 @@ function has_permission(array $user, string $permission): bool {
 
 function require_permission(array $user, string $permission): void {
     if (!has_permission($user, $permission)) {
-        json_response(['success' => false, 'error' => 'ليس لديك صلاحية لتنفيذ هذا الإجراء.'], 403);
+        json_response(['success' => false, 'error' => __('authz.forbidden')], 403);
     }
 }
 
 function require_role(array $user, array $roles): void {
     if (!in_array((string)($user['role'] ?? ''), $roles, true)) {
-        json_response(['success' => false, 'error' => 'دور المستخدم لا يسمح بهذا الإجراء.'], 403);
+        json_response(['success' => false, 'error' => __('authz.role_forbidden')], 403);
     }
 }

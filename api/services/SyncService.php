@@ -3,6 +3,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../lang.php';
+
 final class SyncService
 {
     private const ENTITY_TABLES = [
@@ -34,12 +36,12 @@ final class SyncService
     public static function validateBatch(array $changes, int $maxChanges = 500): void
     {
         if (count($changes) > $maxChanges) {
-            json_response(['success' => false, 'error' => 'عدد عمليات المزامنة أكبر من المسموح.'], 413);
+            json_response(['success' => false, 'error' => __('sync.too_many')], 413);
         }
 
         foreach ($changes as $index => $change) {
             if (!is_array($change)) {
-                json_response(['success' => false, 'error' => "عملية المزامنة رقم {$index} غير صالحة."], 400);
+                json_response(['success' => false, 'error' => __('sync.op_invalid', ['index' => $index])], 400);
             }
 
             $entityType = (string)($change['entity_type'] ?? '');
@@ -49,14 +51,14 @@ final class SyncService
 
             if (self::tableForEntity($entityType) === null || $entityType === 'setting') {
                 if ($entityType !== 'setting') {
-                    json_response(['success' => false, 'error' => "نوع الكيان في العملية رقم {$index} غير صالح."], 400);
+                    json_response(['success' => false, 'error' => __('sync.entity_invalid', ['index' => $index])], 400);
                 }
             }
             if (!self::isValidId($entityId) || !self::isValidAction($action)) {
-                json_response(['success' => false, 'error' => "بيانات العملية رقم {$index} غير صالحة."], 400);
+                json_response(['success' => false, 'error' => __('sync.payload_invalid', ['index' => $index])], 400);
             }
             if ($operationId !== '' && !preg_match('/^[A-Za-z0-9_-]{8,64}$/', $operationId)) {
-                json_response(['success' => false, 'error' => "معرّف العملية رقم {$index} غير صالح."], 400);
+                json_response(['success' => false, 'error' => __('sync.id_invalid', ['index' => $index])], 400);
             }
         }
     }

@@ -19,8 +19,9 @@ function loadStore(saved) {
     console,
   };
   context.window = context;
+  context.DAFTAR_LOCALES = { en: require("../locales/en.json") };
   vm.createContext(context);
-  for (const file of ["utils", "icons", "templates", "store"]) {
+  for (const file of ["i18n", "utils", "icons", "templates", "store"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", file + ".js"), "utf8"), context);
   }
   return context.StudioStore;

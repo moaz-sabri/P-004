@@ -48,7 +48,7 @@
     if (!dateStr) return "";
     try {
       var d = new Date(dateStr + "T00:00:00");
-      return d.toLocaleDateString("ar-EG", {
+      return d.toLocaleDateString(I18n.locale, {
         weekday: "long",
         day: "numeric",
         month: "long"
@@ -60,9 +60,9 @@
 
   function getRelativeDateHeading(dateStr, today) {
     var diff = daysDifference(dateStr, today || getTodayIso());
-    if (diff === 0) return "اليوم";
-    if (diff === 1) return "غداً";
-    if (diff === -1) return "أمس";
+    if (diff === 0) return I18n.t("utils.001");
+    if (diff === 1) return I18n.t("utils.002");
+    if (diff === -1) return I18n.t("utils.003");
     return formatDateArabic(dateStr);
   }
 
@@ -121,7 +121,7 @@
             }
           }
           if (!res.ok) {
-            var msg = (data && data.error) ? data.error : ("تعذر إتمام الطلب من الخادم (رمز " + res.status + ")");
+            var msg = (data && data.error) ? data.error : (I18n.t("utils.004") + " " + res.status + ")");
             var err = new Error(msg);
             err.status = res.status;
             err.data = data;
@@ -135,7 +135,7 @@
       })
       .catch(function (err) {
         if (err && err.name === "TypeError" && (err.message || "").indexOf("fetch") !== -1) {
-          throw new Error("تعذر الاتصال بالخادم، يرجى التأكد من توفر الاتصال والمحاولة مرة أخرى.");
+          throw new Error(I18n.t("utils.005"));
         }
         throw err;
       });

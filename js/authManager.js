@@ -116,7 +116,7 @@
     return fetcher.catch(function (err) {
       // Do not complete login/registration while local data is known not to
       // have been associated with the account. The caller can retry safely.
-      throw new Error("تم تسجيل الدخول، لكن تعذر ربط البيانات المحلية. أعد المحاولة عند توفر الاتصال.");
+      throw new Error(I18n.t("auth.001"));
     });
   };
 
@@ -137,7 +137,7 @@
     return fetcher
       .then(function (data) {
         if (!data || !data.success) {
-          throw new Error((data && data.error) ? data.error : "اسم المستخدم أو كلمة المرور غير صحيحة.");
+          throw new Error((data && data.error) ? data.error : I18n.t("auth.002"));
         }
         self.token = data.token;
         self.user = data.user;
@@ -178,7 +178,7 @@
     return fetcher
       .then(function (data) {
         if (!data || !data.success) {
-          throw new Error((data && data.error) ? data.error : "تعذر إنشاء الحساب، يرجى المحاولة لاحقاً.");
+          throw new Error((data && data.error) ? data.error : I18n.t("auth.003"));
         }
         self.token = data.token;
         self.user = data.user;
@@ -201,7 +201,7 @@
     var flush = sync && sync.queue.length ? sync.sync() : Promise.resolve();
 
     return flush.catch(function () {}).then(function () {
-      if (sync && sync.queue.length && !global.confirm("توجد تغييرات لم تُرفع بعد وستُحذف من هذا الجهاز. هل تريد الخروج؟")) {
+      if (sync && sync.queue.length && !global.confirm(I18n.t("auth.004"))) {
         return false;
       }
       // Ignore any session check that was started before this sign-out.

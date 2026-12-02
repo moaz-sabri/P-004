@@ -1,14 +1,14 @@
 {% set tabs = [
-  { route: 'agenda', href: './', label: 'الأجندة' },
-  { route: 'projects', href: '/projects', label: 'المشاريع' },
-  { route: 'entities', href: '/entities', label: 'الجهات' },
-  { route: 'settings', href: '/settings', label: 'الإعدادات' },
+  { route: 'agenda', href: './', label: 'guide.008' },
+  { route: 'projects', href: '/projects', label: 'entities.031' },
+  { route: 'entities', href: '/entities', label: 'entities.048' },
+  { route: 'settings', href: '/settings', label: 'guide.009' },
 ] %}
-<nav class="main-nav" aria-label="أقسام التطبيق الرئيسية">
+<nav class="main-nav" aria-label="{{ t('partial_nav.001') }}" data-i18n-aria-label="partial_nav.001">
   {% for tab in tabs %}
     <a href="{{ tab.href }}" class="nav-tab" data-route="{{ tab.route }}" aria-current="{{ tab.route == activeTab ? 'page' : 'false' }}">
       {% include 'icons/' ~ tab.route ~ '.twig' %}
-      <span>{{ tab.label }}</span>
+      <span data-i18n="{{ tab.label }}">{{ t(tab.label) }}</span>
     </a>
   {% endfor %}
 </nav>

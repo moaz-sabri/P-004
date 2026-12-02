@@ -6,6 +6,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/lang.php';
+
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware.php';
 require_once __DIR__ . '/services/SyncService.php';
@@ -30,7 +32,7 @@ switch ($action) {
         $password = (string)($input['password'] ?? '');
 
         if (!validate_username($username) || !$password) {
-            json_response(['success' => false, 'error' => 'اسم المستخدم وكلمة المرور مطلوبان.'], 400);
+            json_response(['success' => false, 'error' => __('auth.credentials_required')], 400);
         }
 
         $stmt = $pdo->prepare('SELECT id, username, name, email, password_hash, role FROM users WHERE username = ? LIMIT 1');
@@ -38,7 +40,7 @@ switch ($action) {
         $user = $stmt->fetch();
 
         if (!$user || !password_verify($password, $user['password_hash'])) {
-            json_response(['success' => false, 'error' => 'اسم المستخدم أو كلمة المرور غير صحيحة.'], 401);
+            json_response(['success' => false, 'error' => __('auth.invalid_credentials')], 401);
         }
 
         $token = generate_token($user);
@@ -55,7 +57,7 @@ switch ($action) {
 
         json_response([
             'success' => true,
-            'message' => 'تم تسجيل الدخول بنجاح.',
+            'message' => __('auth.login_ok'),
             'token'   => $token,
             'user'    => [
                 'id'       => (int)$user['id'],
@@ -79,20 +81,20 @@ switch ($action) {
         $email    = trim($input['email'] ?? '');
 
         if (!validate_username($username)) {
-            json_response(['success' => false, 'error' => 'اسم المستخدم يجب أن يتكون من 3 إلى 50 حرفاً أو رقماً.'], 400);
+            json_response(['success' => false, 'error' => __('auth.username_invalid')], 400);
         }
         if (!$password || strlen($password) < 10 || strlen($password) > 200) {
-            json_response(['success' => false, 'error' => 'كلمة المرور يجب أن تكون بين 10 و200 حرف.'], 400);
+            json_response(['success' => false, 'error' => __('auth.password_length')], 400);
         }
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            json_response(['success' => false, 'error' => 'صيغة البريد الإلكتروني غير صحيحة.'], 400);
+            json_response(['success' => false, 'error' => __('auth.email_invalid')], 400);
         }
 
         // Check if username exists
         $stmt = $pdo->prepare('SELECT id FROM users WHERE username = ? LIMIT 1');
         $stmt->execute([$username]);
         if ($stmt->fetch()) {
-            json_response(['success' => false, 'error' => 'اسم المستخدم مسجل مسبقاً.'], 409);
+            json_response(['success' => false, 'error' => __('auth.username_taken')], 409);
         }
 
         $hash = password_hash($password, PASSWORD_BCRYPT);
@@ -102,12 +104,12 @@ switch ($action) {
 
         // Seed default categories for this user
         $defaultCategories = [
-            ['general', 'عام', '#475569', 'tag-custom', ''],
-            ['work', 'عمل', '#2563eb', 'tag-custom', ''],
-            ['family', 'عائلة', '#e11d48', 'tag-custom', ''],
-            ['health', 'صحة', '#0d9488', 'tag-custom', ''],
-            ['study', 'دراسة', '#7c3aed', 'tag-custom', ''],
-            ['finance', 'مالية', '#16a34a', 'tag-custom', ''],
+            ['general', __('category.general'), '#475569', 'tag-custom', ''],
+            ['work', __('category.work'), '#2563eb', 'tag-custom', ''],
+            ['family', __('category.family'), '#e11d48', 'tag-custom', ''],
+            ['health', __('category.health'), '#0d9488', 'tag-custom', ''],
+            ['study', __('category.study'), '#7c3aed', 'tag-custom', ''],
+            ['finance', __('category.finance'), '#16a34a', 'tag-custom', ''],
         ];
         $stmtCat = $pdo->prepare('INSERT INTO categories (id, user_id, label, color, colorClass, icon) VALUES (?, ?, ?, ?, ?, ?)');
         foreach ($defaultCategories as $cat) {
@@ -129,7 +131,7 @@ switch ($action) {
 
         json_response([
             'success' => true,
-            'message' => 'تم إنشاء الحساب بنجاح.',
+            'message' => __('auth.register_ok'),
             'token'   => $token,
             'user'    => $user,
             'settings' => ['weekStartDay' => 'saturday', 'theme' => 'auto']
@@ -165,7 +167,7 @@ switch ($action) {
 
         json_response([
             'success'       => true,
-            'message'       => 'تم ربط ونسب البيانات المحلية بحسابك المسجل بنجاح.',
+            'message'       => __('auth.claim_ok'),
             'claimed_count' => $claimedCount
         ]);
         break;
@@ -199,17 +201,17 @@ switch ($action) {
         $allowedRoles = ['admin', 'manager', 'editor', 'viewer', 'user'];
 
         if ($targetUserId <= 0 || !in_array($newRole, $allowedRoles, true)) {
-            json_response(['success' => false, 'error' => 'بيانات الدور غير صالحة.'], 400);
+            json_response(['success' => false, 'error' => __('auth.role_invalid')], 400);
         }
         if ($targetUserId === (int)$admin['id'] && $newRole !== 'admin') {
-            json_response(['success' => false, 'error' => 'لا يمكن للمدير خفض دوره من حسابه الحالي.'], 400);
+            json_response(['success' => false, 'error' => __('auth.admin_self_demote')], 400);
         }
 
         $stmtTarget = $pdo->prepare('SELECT id, username, name, email, role FROM users WHERE id = ? LIMIT 1');
         $stmtTarget->execute([$targetUserId]);
         $target = $stmtTarget->fetch();
         if (!$target) {
-            json_response(['success' => false, 'error' => 'المستخدم غير موجود.'], 404);
+            json_response(['success' => false, 'error' => __('auth.user_not_found')], 404);
         }
 
         $stmtUpdate = $pdo->prepare('UPDATE users SET role = ? WHERE id = ?');
@@ -230,11 +232,11 @@ switch ($action) {
         clear_auth_cookie();
         json_response([
             'success' => true,
-            'message' => 'تم تسجيل الخروج بنجاح.'
+            'message' => __('auth.logout_ok')
         ]);
         break;
 
     default:
-        json_response(['success' => false, 'error' => 'إجراء غير معروف.'], 404);
+        json_response(['success' => false, 'error' => __('common.unknown_action')], 404);
         break;
 }

@@ -7,9 +7,10 @@
     type="search" 
     id="searchInput" 
     class="search-input" 
-    placeholder="{{ placeholder }}"
+    placeholder="{{ t(placeholder) }}"
+    data-i18n-placeholder="{{ placeholder }}"
     autocomplete="off"
   >
-  <button id="searchClear" class="search-clear" title="مسح البحث">×</button>
+  <button id="searchClear" class="search-clear" title="{{ t('partial_search.001') }}" data-i18n-title="partial_search.001">×</button>
   <span class="search-kbd"><kbd class="kbd-hint">/</kbd></span>
 </div>

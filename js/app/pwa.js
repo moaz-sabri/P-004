@@ -84,10 +84,10 @@
     overlay.className = "welcome-screen";
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
-    overlay.innerHTML = '<div class="welcome-card"><div class="welcome-mark" aria-hidden="true"><span>د</span></div><p class="welcome-kicker">مرحبًا بك في</p><h2>دفتر</h2><p class="welcome-copy">مساحتك الهادئة لتنظيم المشاريع والمواعيد والمهام — حتى بدون إنترنت.</p><div class="welcome-actions"><button class="btn welcome-primary" type="button" data-welcome-start>ابدأ الآن <span>←</span></button><button class="welcome-secondary" type="button" data-welcome-notifications>تفعيل الإشعارات</button></div><small>يمكن تغيير الإعدادات لاحقًا من مركز الإشعارات</small></div>';
+    overlay.innerHTML = '<div class="welcome-card"><div class="welcome-mark" aria-hidden="true"><span>' + I18n.t("pwa.001") + '</span></div><p class="welcome-kicker">' + I18n.t("pwa.002") + '</p><h2>' + I18n.t("pwa.003") + '</h2><p class="welcome-copy">' + I18n.t("pwa.004") + '</p><div class="welcome-actions"><button class="btn welcome-primary" type="button" data-welcome-start>' + I18n.t("pwa.005") + ' <span class="dir-arrow">←</span></button><button class="welcome-secondary" type="button" data-welcome-notifications>' + I18n.t("pwa.006") + '</button></div><small>' + I18n.t("pwa.007") + '</small></div>';
     document.body.appendChild(overlay);
     var close = function (requestNotifications) {
-      if (requestNotifications && N && N.getPermission() === "default") N.requestPermission(function (ok) { if (ok) M.showToast("تم تفعيل الإشعارات مع الاهتزاز", "success"); });
+      if (requestNotifications && N && N.getPermission() === "default") N.requestPermission(function (ok) { if (ok) M.showToast(I18n.t("events.001"), "success"); });
       sessionStorage.setItem("daftar_welcome_seen", "1");
       overlay.classList.add("is-closing");
       setTimeout(function () { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 240);
@@ -125,7 +125,7 @@
       if (self.dom.installAppBtn) {
         self.dom.installAppBtn.classList.remove("is-visible");
       }
-      M.showToast("تم تثبيت التطبيق بنجاح كبرنامج محلي!", "success");
+      M.showToast(I18n.t("pwa.008"), "success");
     });
   };
 

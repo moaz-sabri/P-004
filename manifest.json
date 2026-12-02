@@ -1,16 +1,19 @@
 {
-  "name": "دفتر | Daftar",
-  "short_name": "دفتر",
-  "description": "دفتر ذكي لإدارة المشاريع والعملاء والمهام والمواعيد بدون إنترنت",
+  "name": "Daftar | دفتر",
+  "short_name": "Daftar",
+  "description": "Offline-first planner for projects, tasks, appointments and contacts — Arabic, English, German.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#11171a",
   "theme_color": "#0f766e",
-  "dir": "rtl",
-  "lang": "ar",
-  "categories": ["productivity", "business"],
+  "dir": "auto",
+  "lang": "en",
+  "categories": [
+    "productivity",
+    "business"
+  ],
   "icons": [
     {
       "src": "icons/icon.svg",
@@ -36,19 +39,34 @@
       "name": "الأجندة والمواعيد",
       "short_name": "الأجندة",
       "url": "/",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "لوحة المشاريع",
       "short_name": "المشاريع",
       "url": "/projects",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "إعدادات النظام",
       "short_name": "الإعدادات",
       "url": "/settings",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

@@ -2,20 +2,20 @@
 
 {% set page = 'entities' %}
 {% set activeTab = 'entities' %}
-{% set title = 'الجهات' %}
-{% set heading = 'الجهات ومتابعتها' %}
-{% set description = 'لوحة المشاريع والكانبان - متابعة مراحل التصميم، التنفيذ، والتسليم' %}
+{% set title = 'entities.048' %}
+{% set heading = 'entities.049' %}
+{% set description = 'entities.050' %}
 
 {% block content %}
 <div class="toolbar-section">
-  {% include 'partials/help-link.twig' with { anchor: 'quick-start', title: 'شرح إضافة الجهة وربطها بالمشروع', label: 'شرح الجهات', text: 'كيف أبدأ بجهة جديدة؟' } %}
+  {% include 'partials/help-link.twig' with { anchor: 'quick-start', title: 'entities.051', label: 'entities.052', text: 'entities.053' } %}
   <div class="toolbar-row">
-    {% include 'partials/search.twig' with { placeholder: 'ابحث عن جهة، هاتف، أو بريد...' } %}
+    {% include 'partials/search.twig' with { placeholder: 'entities.054' } %}
     <button class="btn" id="newClientTopBtn" onclick="StudioModalView.openClientModal()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
       </svg>
-      <span>جهة جديدة</span>
+      <span data-i18n="clients.024">{{ t('clients.024') }}</span>
     </button>
   </div>
 </div>

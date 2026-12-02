@@ -1,90 +1,90 @@
 {% extends 'layouts/base.twig' %}
 
 {% set page = 'guide' %}
-{% set title = 'مركز المساعدة' %}
-{% set description = 'مركز المساعدة وشرح استخدام دفتر' %}
+{% set title = 'guide.001' %}
+{% set description = 'guide.002' %}
 
 {% block body %}
 <main class="app-container help-container">
   <header class="app-header help-header">
     <div class="brand-section">
-      <div class="help-eyebrow"><span class="help-eyebrow-dot"></span> مركز المساعدة</div>
-      <h1 class="brand-title">كيف تستخدم دفتر؟</h1>
-      <p class="brand-date">دليل مختصر لتنظيم يومك ومشاريعك.</p>
+      <div class="help-eyebrow"><span class="help-eyebrow-dot"></span> <span data-i18n="guide.001">{{ t('guide.001') }}</span></div>
+      <h1 class="brand-title" data-i18n="guide.005">{{ t('guide.005') }}</h1>
+      <p class="brand-date" data-i18n="guide.006">{{ t('guide.006') }}</p>
     </div>
-    <div class="help-header-badge"><span>دفتر</span><small>منظمك اليومي</small></div>
+    <div class="help-header-badge"><span data-i18n="pwa.003">{{ t('pwa.003') }}</span><small data-i18n="guide.007">{{ t('guide.007') }}</small></div>
   </header>
-  <nav class="main-nav" aria-label="التنقل الرئيسي">
-    <a href="/" class="nav-tab">الأجندة</a><a href="/projects" class="nav-tab">المشاريع</a><a href="/entities" class="nav-tab">الجهات</a><a href="/settings" class="nav-tab">الإعدادات</a><a href="/guide" class="nav-tab" aria-current="true">المرشد</a>
+  <nav class="main-nav" aria-label="{{ t('guide.003') }}" data-i18n-aria-label="guide.003">
+    <a href="/" class="nav-tab" data-i18n="guide.008">{{ t('guide.008') }}</a><a href="/projects" class="nav-tab" data-i18n="entities.031">{{ t('entities.031') }}</a><a href="/entities" class="nav-tab" data-i18n="entities.048">{{ t('entities.048') }}</a><a href="/settings" class="nav-tab" data-i18n="guide.009">{{ t('guide.009') }}</a><a href="/guide" class="nav-tab" aria-current="true" data-i18n="guide.010">{{ t('guide.010') }}</a>
   </nav>
   <section class="help-hero" aria-labelledby="helpHeroTitle">
-    <div class="help-hero-copy"><span class="help-kicker">ابدأ من هنا</span><h2 id="helpHeroTitle">خطتك في مكان واحد</h2><p>مواعيد ومهام ودوام ومشاريع، منفصلة أو مرتبطة. كل معلومة تكتبها مرة واحدة.</p><a class="help-primary-link" href="/">ابدأ من الأجندة <span>←</span></a></div>
-    <div class="help-hero-visual" aria-hidden="true"><div class="help-hero-note"><b>يجب حجزه</b><span>طبيب الأسنان</span><i>!</i></div><div class="help-hero-note muted"><b>اليوم</b><span>الدوام ٨ – ٤</span><i>✓</i></div></div>
+    <div class="help-hero-copy"><span class="help-kicker" data-i18n="guide.011">{{ t('guide.011') }}</span><h2 id="helpHeroTitle" data-i18n="guide.012">{{ t('guide.012') }}</h2><p data-i18n="guide.013">{{ t('guide.013') }}</p><a class="help-primary-link" href="/"><span data-i18n="guide.095">{{ t('guide.095') }}</span> <span class="dir-arrow">←</span></a></div>
+    <div class="help-hero-visual" aria-hidden="true"><div class="help-hero-note"><b data-i18n="agenda.014">{{ t('agenda.014') }}</b><span data-i18n="guide.014">{{ t('guide.014') }}</span><i>!</i></div><div class="help-hero-note muted"><b data-i18n="utils.001">{{ t('utils.001') }}</b><span data-i18n="guide.015">{{ t('guide.015') }}</span><i>✓</i></div></div>
   </section>
   <div class="help-layout">
-    <aside class="help-toc" aria-label="محتويات الدليل"><div class="help-toc-title">في هذا الدليل</div><a href="#quick-start">البداية السريعة</a><a href="#daily-work">مهمة وموعد ودوام</a><a href="#projects-workflow">المشاريع</a><a href="#parties">الجهات</a><a href="#example">مثال عملي</a><a href="#sync">المزامنة</a><a href="#family">العائلة</a><a href="#tips">نصائح وحدود</a></aside>
+    <aside class="help-toc" aria-label="{{ t('guide.004') }}" data-i18n-aria-label="guide.004"><div class="help-toc-title" data-i18n="guide.016">{{ t('guide.016') }}</div><a href="#quick-start" data-i18n="guide.017">{{ t('guide.017') }}</a><a href="#daily-work" data-i18n="guide.018">{{ t('guide.018') }}</a><a href="#projects-workflow" data-i18n="entities.031">{{ t('entities.031') }}</a><a href="#parties" data-i18n="entities.048">{{ t('entities.048') }}</a><a href="#example" data-i18n="guide.019">{{ t('guide.019') }}</a><a href="#sync" data-i18n="guide.020">{{ t('guide.020') }}</a><a href="#family" data-i18n="family.023">{{ t('family.023') }}</a><a href="#tips" data-i18n="guide.021">{{ t('guide.021') }}</a></aside>
     <div class="help-content">
       <section class="help-section" id="quick-start">
-        <div class="help-section-heading"><span class="help-number">١</span><div><span class="help-section-kicker">البداية السريعة</span><h2>أربع خطوات للبدء</h2></div></div>
+        <div class="help-section-heading"><span class="help-number" data-i18n="guide.022">{{ t('guide.022') }}</span><div><span class="help-section-kicker" data-i18n="guide.017">{{ t('guide.017') }}</span><h2 data-i18n="guide.023">{{ t('guide.023') }}</h2></div></div>
         <div class="help-steps">
-          <article class="help-step"><span>01</span><div><h3>اختر طريقة العمل</h3><p>اسم مستخدم وكلمة مرور. لكل فرد حسابه، وبياناته خاصة به. أو اختر «المتابعة بدون حساب» فتبقى البيانات على جهازك فقط، وتنتقل إلى حسابك إن سجّلت لاحقاً من أيقونة الشخص.</p></div></article>
-          <article class="help-step"><span>02</span><div><h3>أضف أول عنصر</h3><p>زر ＋ ثم اكتب العنوان واختر النوع. للمهام السريعة استخدم شريط «إضافة سريعة» أعلى الأجندة، فتُسجَّل لليوم.</p></div></article>
-          <article class="help-step"><span>03</span><div><h3>اربطه بما يلزم</h3><p>المشروع والجهة والتصنيف كلها اختيارية. «+ جهة جديدة» تضيف الجهة باسمها وهاتفها دون مغادرة النافذة.</p></div></article>
-          <article class="help-step"><span>04</span><div><h3>تابع من الأجندة</h3><p>أنجز العنصر بالمربع بجانبه، واضغط على سطره لتعديله.</p></div></article>
+          <article class="help-step"><span>01</span><div><h3 data-i18n="guide.024">{{ t('guide.024') }}</h3><p data-i18n="guide.025">{{ t('guide.025') }}</p></div></article>
+          <article class="help-step"><span>02</span><div><h3 data-i18n="guide.026">{{ t('guide.026') }}</h3><p data-i18n="guide.027">{{ t('guide.027') }}</p></div></article>
+          <article class="help-step"><span>03</span><div><h3 data-i18n="guide.028">{{ t('guide.028') }}</h3><p data-i18n="guide.029">{{ t('guide.029') }}</p></div></article>
+          <article class="help-step"><span>04</span><div><h3 data-i18n="guide.030">{{ t('guide.030') }}</h3><p data-i18n="guide.031">{{ t('guide.031') }}</p></div></article>
         </div>
       </section>
       <section class="help-section" id="daily-work">
-        <div class="help-section-heading"><span class="help-number">٢</span><div><span class="help-section-kicker">العمل اليومي</span><h2>مهمة أو موعد أو دوام؟</h2></div></div>
+        <div class="help-section-heading"><span class="help-number" data-i18n="guide.032">{{ t('guide.032') }}</span><div><span class="help-section-kicker" data-i18n="guide.033">{{ t('guide.033') }}</span><h2 data-i18n="guide.034">{{ t('guide.034') }}</h2></div></div>
         <div class="help-action-grid">
-          <article class="help-action-card"><h3>مهمة</h3><p>شيء تنفّذه. لها تاريخ، وإن مرّ دون إنجاز تظهر في «متأخر».</p><div class="help-mini-example">مثال: تجديد جواز السفر</div></article>
-          <article class="help-action-card"><h3>موعد</h3><p>إن لم تحجزه بعد فاترك التاريخ فارغاً: يظهر في «يجب حجزه». أضف التاريخ بعد الحجز.</p><div class="help-mini-example">مثال: طبيب الأسنان</div></article>
-          <article class="help-action-card"><h3>دوام</h3><p>يتكرر أسبوعياً: اختر الأيام، وساعة البداية والنهاية، وآخر يوم إن وجد. زر «تخطي» يلغي يوماً واحداً، ويمكن استرجاعه من تعديل الدوام. زر الحذف يحذف الدوام كله.</p><div class="help-mini-example">مثال: العمل من الاثنين إلى الجمعة</div></article>
+          <article class="help-action-card"><h3 data-i18n="changelog.020">{{ t('changelog.020') }}</h3><p><span data-i18n="guide.096">{{ t('guide.096') }}</span></p><div class="help-mini-example" data-i18n="guide.035">{{ t('guide.035') }}</div></article>
+          <article class="help-action-card"><h3 data-i18n="dialog_task.003">{{ t('dialog_task.003') }}</h3><p data-i18n="guide.036">{{ t('guide.036') }}</p><div class="help-mini-example" data-i18n="guide.037">{{ t('guide.037') }}</div></article>
+          <article class="help-action-card"><h3 data-i18n="guide.038">{{ t('guide.038') }}</h3><p data-i18n="guide.039">{{ t('guide.039') }}</p><div class="help-mini-example" data-i18n="guide.040">{{ t('guide.040') }}</div></article>
         </div>
-        <p class="help-note"><strong>يأتي بعد:</strong> اربط عنصراً بآخر فيظهر «بانتظار…» حتى يُنجز السابق. وإذا أُلغي الأمر فعلّم العنصر «ملغى» من نافذة التعديل بدل حذفه، ليبقى في «منجز وملغى».</p>
-        <p class="help-note"><strong>الأسبوع:</strong> تعرض الأجندة عناصر الأسبوع المحدد، ومعها «يجب حجزه» دائماً. تنقّل بالسهمين، أو أوقف عرض الأسبوع من الزر أسفلهما لرؤية الكل. في عرض الكل يظهر الدوام لسبعة أيام قادمة.</p>
+        <p class="help-note"><strong data-i18n="guide.041">{{ t('guide.041') }}</strong> <span data-i18n="guide.097">{{ t('guide.097') }}</span></p>
+        <p class="help-note"><strong data-i18n="guide.042">{{ t('guide.042') }}</strong> <span data-i18n="guide.098">{{ t('guide.098') }}</span></p>
       </section>
       <section class="help-section" id="projects-workflow">
-        <div class="help-section-heading"><span class="help-number">٣</span><div><span class="help-section-kicker">المشاريع</span><h2>من الفكرة إلى التسليم</h2></div></div>
+        <div class="help-section-heading"><span class="help-number" data-i18n="guide.043">{{ t('guide.043') }}</span><div><span class="help-section-kicker" data-i18n="entities.031">{{ t('entities.031') }}</span><h2 data-i18n="guide.044">{{ t('guide.044') }}</h2></div></div>
         <div class="help-steps">
-          <article class="help-step"><span>01</span><div><h3>أنشئ المشروع</h3><p>الاسم، ثم الجهة وموعد التسليم اختيارياً. يظهر موعد التسليم في الأجندة تلقائياً.</p></div></article>
-          <article class="help-step"><span>02</span><div><h3>أضف عناصره</h3><p>من بطاقة المشروع. اختيار المشروع يملأ جهته في العنصر.</p></div></article>
-          <article class="help-step"><span>03</span><div><h3>حرّكه بين المراحل</h3><p>بدّل بين «قائمة» و«لوحة». في اللوحة اسحب البطاقة أو اختر المرحلة من داخلها.</p></div></article>
-          <article class="help-step"><span>04</span><div><h3>خصّص المراحل</h3><p>أعد تسمية الأعمدة أو أضف غيرها. المرحلة المعلّمة «منتهية» لا تُعد مشاريعها نشطة ولا يظهر تسليمها. المراحل مشتركة بين كل مشاريعك.</p></div></article>
+          <article class="help-step"><span>01</span><div><h3 data-i18n="guide.045">{{ t('guide.045') }}</h3><p data-i18n="guide.046">{{ t('guide.046') }}</p></div></article>
+          <article class="help-step"><span>02</span><div><h3 data-i18n="guide.047">{{ t('guide.047') }}</h3><p data-i18n="guide.048">{{ t('guide.048') }}</p></div></article>
+          <article class="help-step"><span>03</span><div><h3 data-i18n="guide.049">{{ t('guide.049') }}</h3><p data-i18n="guide.050">{{ t('guide.050') }}</p></div></article>
+          <article class="help-step"><span>04</span><div><h3 data-i18n="guide.051">{{ t('guide.051') }}</h3><p data-i18n="guide.052">{{ t('guide.052') }}</p></div></article>
         </div>
       </section>
       <section class="help-section" id="parties">
-        <div class="help-section-heading"><span class="help-number">٤</span><div><span class="help-section-kicker">الجهات</span><h2>كل من ترتبط به</h2></div></div>
-        <p class="help-note">شخص أو شركة أو مؤسسة. اكتب اسمها وهاتفها مرة واحدة، ثم اخترها في المواعيد والمشاريع. ملف الجهة يجمع كل ما يرتبط بها مع ملاحظاتك.</p>
+        <div class="help-section-heading"><span class="help-number" data-i18n="guide.053">{{ t('guide.053') }}</span><div><span class="help-section-kicker" data-i18n="entities.048">{{ t('entities.048') }}</span><h2 data-i18n="guide.054">{{ t('guide.054') }}</h2></div></div>
+        <p class="help-note" data-i18n="guide.055">{{ t('guide.055') }}</p>
       </section>
       <section class="help-section help-example-section" id="example">
-        <div class="help-section-heading"><span class="help-number">٥</span><div><span class="help-section-kicker">مثال عملي</span><h2>تنظيم سفر العائلة</h2></div></div>
-        <div class="help-example"><div class="help-example-side"><span class="help-example-label">السيناريو</span><h3>رحلة الصيف</h3><p>خطوات يعتمد بعضها على بعض.</p></div><div class="help-example-timeline"><div><b>١. مشروع</b><span>«رحلة الصيف» وموعد تسليمه يوم السفر</span></div><div><b>٢. موعد</b><span>«تجديد الجواز» بلا تاريخ: يجب حجزه</span></div><div><b>٣. مهمة</b><span>«حجز الطيران» تأتي بعد تجديد الجواز</span></div><div><b>٤. متابعة</b><span>أنجز الأول فيزول «بانتظار» عن الثاني</span></div></div></div>
+        <div class="help-section-heading"><span class="help-number" data-i18n="guide.056">{{ t('guide.056') }}</span><div><span class="help-section-kicker" data-i18n="guide.019">{{ t('guide.019') }}</span><h2 data-i18n="guide.057">{{ t('guide.057') }}</h2></div></div>
+        <div class="help-example"><div class="help-example-side"><span class="help-example-label" data-i18n="guide.058">{{ t('guide.058') }}</span><h3 data-i18n="guide.059">{{ t('guide.059') }}</h3><p data-i18n="guide.060">{{ t('guide.060') }}</p></div><div class="help-example-timeline"><div><b data-i18n="guide.061">{{ t('guide.061') }}</b><span><span data-i18n="guide.099">{{ t('guide.099') }}</span></span></div><div><b data-i18n="guide.062">{{ t('guide.062') }}</b><span><span data-i18n="guide.100">{{ t('guide.100') }}</span></span></div><div><b data-i18n="guide.063">{{ t('guide.063') }}</b><span><span data-i18n="guide.101">{{ t('guide.101') }}</span></span></div><div><b data-i18n="guide.064">{{ t('guide.064') }}</b><span data-i18n="guide.065">{{ t('guide.065') }}</span></div></div></div>
       </section>
       <section class="help-section" id="sync">
-        <div class="help-section-heading"><span class="help-number">٦</span><div><span class="help-section-kicker">المزامنة</span><h2>أجهزتك ودون إنترنت</h2></div></div>
+        <div class="help-section-heading"><span class="help-number" data-i18n="guide.066">{{ t('guide.066') }}</span><div><span class="help-section-kicker" data-i18n="guide.020">{{ t('guide.020') }}</span><h2 data-i18n="guide.067">{{ t('guide.067') }}</h2></div></div>
         <div class="help-tips">
-          <div><b>دون إنترنت</b><span>تُحفظ تعديلاتك على الجهاز وتُرفع عند عودة الاتصال.</span></div>
-          <div><b>متى تُزامن</b><span>تلقائياً أثناء فتح التطبيق، أو من «مزامنة فورية» في الإعدادات.</span></div>
-          <div><b>تعارض</b><span>إذا عُدّل العنصر نفسه على جهازين يظهر تنبيه: اعتمد المحلي، أو الخادم، أو احتفظ بالاثنين.</span></div>
-          <div><b>تسجيل الخروج</b><span>يرفع المتبقي ثم يمسح بياناتك من هذا الجهاز.</span></div>
+          <div><b data-i18n="guide.068">{{ t('guide.068') }}</b><span data-i18n="guide.069">{{ t('guide.069') }}</span></div>
+          <div><b data-i18n="guide.070">{{ t('guide.070') }}</b><span data-i18n="guide.071">{{ t('guide.071') }}</span></div>
+          <div><b data-i18n="changelog.009">{{ t('changelog.009') }}</b><span data-i18n="guide.072">{{ t('guide.072') }}</span></div>
+          <div><b data-i18n="auth.014">{{ t('auth.014') }}</b><span data-i18n="guide.073">{{ t('guide.073') }}</span></div>
         </div>
       </section>
       <section class="help-section" id="family">
-        <div class="help-section-heading"><span class="help-number">٧</span><div><span class="help-section-kicker">العائلة</span><h2>شارك ما تختاره فقط</h2></div></div>
+        <div class="help-section-heading"><span class="help-number" data-i18n="guide.074">{{ t('guide.074') }}</span><div><span class="help-section-kicker" data-i18n="family.023">{{ t('family.023') }}</span><h2 data-i18n="guide.075">{{ t('guide.075') }}</h2></div></div>
         <div class="help-tips">
-          <div><b>البداية</b><span>من الإعدادات أنشئ مساحة عائلة وأرسل رمز الدعوة، أو انضم برمز وصلك. تحتاج حساباً.</span></div>
-          <div><b>المشاركة</b><span>كل شيء خاص حتى تختار «مشاركة مع العائلة» على المهمة أو المشروع. يظهر للآخرين اسم الجهة وهاتفها، دون بريدها وملاحظاتها.</span></div>
-          <div><b>الأدوار</b><span>العضو يعدّل المشترك، والمشاهد يقرأ فقط. الحذف وإلغاء المشاركة لصاحب العنصر وحده.</span></div>
-          <div><b>المغادرة</b><span>يتوقف ظهور المشترك. وإذا غادر المالك تُغلق المساحة، وتبقى لكل فرد عناصره.</span></div>
+          <div><b data-i18n="guide.076">{{ t('guide.076') }}</b><span data-i18n="guide.077">{{ t('guide.077') }}</span></div>
+          <div><b data-i18n="guide.078">{{ t('guide.078') }}</b><span data-i18n="guide.079">{{ t('guide.079') }}</span></div>
+          <div><b data-i18n="guide.080">{{ t('guide.080') }}</b><span data-i18n="guide.081">{{ t('guide.081') }}</span></div>
+          <div><b data-i18n="guide.082">{{ t('guide.082') }}</b><span data-i18n="guide.083">{{ t('guide.083') }}</span></div>
         </div>
       </section>
       <section class="help-section" id="tips">
-        <div class="help-section-heading"><span class="help-number">٨</span><div><span class="help-section-kicker">نصائح</span><h2>حدود يجب معرفتها</h2></div></div>
+        <div class="help-section-heading"><span class="help-number" data-i18n="guide.084">{{ t('guide.084') }}</span><div><span class="help-section-kicker" data-i18n="guide.085">{{ t('guide.085') }}</span><h2 data-i18n="guide.086">{{ t('guide.086') }}</h2></div></div>
         <div class="help-tips">
-          <div><b>التذكيرات</b><span>فعّلها من الإعدادات على كل جهاز (بحساب). ما له وقت تُذكَّر قبله بالمدة التي تختارها، وما له تاريخ فقط صباحاً. الدوام وما شاركه غيرك دون تذكير. على iPhone أضف التطبيق إلى الشاشة الرئيسية أولاً.</span></div>
-          <div><b>النسخ الاحتياطي</b><span>صدّر ملف JSON من الإعدادات. مهم خصوصاً إن كنت تعمل بدون حساب.</span></div>
-          <div><b>البحث</b><span>بالعنوان أو اسم الجهة أو هاتفها أو المشروع. اضغط / للوصول إليه.</span></div>
-          <div><b>الأسبوع المشترك</b><span>ما تشاركه يظهر لأفراد العائلة بعد أن يتصلوا ويزامنوا.</span></div>
+          <div><b data-i18n="guide.087">{{ t('guide.087') }}</b><span data-i18n="guide.088">{{ t('guide.088') }}</span></div>
+          <div><b data-i18n="guide.089">{{ t('guide.089') }}</b><span data-i18n="guide.090">{{ t('guide.090') }}</span></div>
+          <div><b data-i18n="guide.091">{{ t('guide.091') }}</b><span data-i18n="guide.092">{{ t('guide.092') }}</span></div>
+          <div><b data-i18n="guide.093">{{ t('guide.093') }}</b><span data-i18n="guide.094">{{ t('guide.094') }}</span></div>
         </div>
       </section>
     </div>

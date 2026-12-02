@@ -1,26 +1,26 @@
 <dialog id="clientDialog">
   <div class="modal-header">
-    <h3 id="clientModalTitle">إضافة جهة جديدة</h3>
-    <button class="btn-icon" data-dialog-close aria-label="إغلاق">✕</button>
+    <h3 id="clientModalTitle" data-i18n="clients.021">{{ t('clients.021') }}</h3>
+    <button class="btn-icon" data-dialog-close aria-label="{{ t('events.030') }}" data-i18n-aria-label="events.030">✕</button>
   </div>
   <form id="clientForm">
     <div class="form-group">
-      <label for="clientName">اسم الجهة *</label>
-      <input id="clientName" class="form-control" placeholder="مثال: أ. عبد الله، شركة الأفق" required>
+      <label for="clientName"><span data-i18n="dialog_client.005">{{ t('dialog_client.005') }}</span> *</label>
+      <input id="clientName" class="form-control" placeholder="{{ t('dialog_client.001') }}" data-i18n-placeholder="dialog_client.001" required>
     </div>
     <div class="form-row">
       <div class="form-group">
-        <label for="clientPhone">رقم الهاتف (اختياري)</label>
+        <label for="clientPhone" data-i18n="dialog_client.002">{{ t('dialog_client.002') }}</label>
         <input id="clientPhone" type="tel" class="form-control" placeholder="05XXXXXXXX" dir="ltr">
       </div>
       <div class="form-group">
-        <label for="clientEmail">البريد (اختياري)</label>
+        <label for="clientEmail" data-i18n="dialog_client.003">{{ t('dialog_client.003') }}</label>
         <input id="clientEmail" type="email" class="form-control" placeholder="email@example.com" dir="ltr">
       </div>
     </div>
     <div class="modal-actions">
-      <button type="button" class="btn btn-secondary" data-dialog-close>إلغاء</button>
-      <button type="button" class="btn" onclick="StudioModalView.saveClient()">حفظ الجهة</button>
+      <button type="button" class="btn btn-secondary" data-dialog-close data-i18n="events.034">{{ t('events.034') }}</button>
+      <button type="button" class="btn" onclick="StudioModalView.saveClient()" data-i18n="dialog_client.004">{{ t('dialog_client.004') }}</button>
     </div>
   </form>
 </dialog>

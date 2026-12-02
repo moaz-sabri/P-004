@@ -6,6 +6,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/lang.php';
+
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware.php';
 require_once __DIR__ . '/services/SyncService.php';
@@ -95,11 +97,11 @@ foreach ($changes as $change) {
 
     $conflict = match (true) {
         $action === 'update' && ($existing === null || $isDeleted)
-            => ['update_on_deleted', 'تم تعديل هذا العنصر بينما تم حذفه من الخادم.', ['is_deleted' => 1]],
+            => ['update_on_deleted', __('sync.update_on_deleted'), ['is_deleted' => 1]],
         $action === 'update' && $isNewerOnServer
-            => ['stale_update', 'توجد على الخادم نسخة أحدث من هذا التعديل.', $existing],
+            => ['stale_update', __('sync.stale_update'), $existing],
         $action === 'delete' && !$isDeleted && $isNewerOnServer
-            => ['delete_on_modified', 'تم حذف هذا العنصر ولكن أُجري عليه تعديل أحدث على الخادم.', $existing],
+            => ['delete_on_modified', __('sync.delete_on_modified'), $existing],
         default => null,
     };
 

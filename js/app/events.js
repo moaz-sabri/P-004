@@ -48,8 +48,8 @@
         M.openNotificationModal();
       });
     }
-    if (this.dom.requestPermBtn) this.dom.requestPermBtn.addEventListener("click", function () { if (N) N.requestPermission(function (ok) { M.showToast(ok ? "تم تفعيل الإشعارات مع الاهتزاز" : "راجع إعدادات المتصفح لتفعيل الإشعارات", ok ? "success" : "error"); M.openNotificationModal(); }); });
-    if (this.dom.testChimeBtn) this.dom.testChimeBtn.addEventListener("click", function () { if (N) { N.playChime(); M.showToast("تم اختبار النغمة والاهتزاز", "success"); } });
+    if (this.dom.requestPermBtn) this.dom.requestPermBtn.addEventListener("click", function () { if (N) N.requestPermission(function (ok) { M.showToast(ok ? I18n.t("events.001") : I18n.t("events.002"), ok ? "success" : "error"); M.openNotificationModal(); }); });
+    if (this.dom.testChimeBtn) this.dom.testChimeBtn.addEventListener("click", function () { if (N) { N.playChime(); M.showToast(I18n.t("events.003"), "success"); } });
     if (this.dom.testNotifBtn) this.dom.testNotifBtn.addEventListener("click", function () { if (N) N.testNotification(); });
 
     // Auth Profile & Modal trigger
@@ -66,23 +66,23 @@
       this.dom.syncStatusBtn.addEventListener("click", function () {
         if (!Auth || !Auth.isLoggedIn()) {
           if (Sync && Sync.isOnline) {
-            M.showToast("البيانات محفوظة محليًا. سجّل الدخول لتفعيل المزامنة السحابية.", "info");
+            M.showToast(I18n.t("events.004"), "info");
             if (global.StudioAuthModal) {
               global.StudioAuthModal.openAuthModal(true);
             }
           } else {
-            M.showToast("أنت تعمل حالياً في وضع العمل المحلي بدون إنترنت 100%.", "info");
+            M.showToast(I18n.t("events.005") + " 100%.", "info");
           }
           return;
         }
 
         if (Sync) {
-          M.showToast("جاري التحقق من المزامنة مع قاعدة البيانات...", "info");
+          M.showToast(I18n.t("events.006"), "info");
           Sync.sync().then(function (res) {
             if (res && res.auth_required) {
               if (global.StudioAuthModal) global.StudioAuthModal.openAuthModal(true);
             } else {
-              M.showToast("تم تحديث المزامنة بنجاح", "success");
+              M.showToast(I18n.t("events.007"), "success");
             }
           });
         }
@@ -111,7 +111,7 @@
     if (this.dom.installAppBtn) {
       this.dom.installAppBtn.addEventListener("click", function () {
         if (!self.deferredInstallPrompt) {
-          M.showToast("تطبيق الاستوديو مثبت ويعمل محلياً بالفعل على هذا الجهاز.", "info");
+          M.showToast(I18n.t("events.008"), "info");
           return;
         }
         self.deferredInstallPrompt.prompt();
@@ -275,7 +275,7 @@
               date: U.getTodayIso()
             });
             if (N) N.playChime();
-            M.showToast('تمت إضافة: "' + title + '" إلى قائمة اليوم ⚡', "success");
+            M.showToast(I18n.t("events.009") + ' "' + title + '" ' + I18n.t("events.010") + ' ⚡', "success");
             input.value = "";
             input.focus();
           }
@@ -286,7 +286,7 @@
         var skipBtn = e.target.closest('[data-action="skip-occurrence"]');
         if (skipBtn) {
           S.skipOccurrence(skipBtn.dataset.id, skipBtn.dataset.date);
-          M.showToast("تم تخطي هذا اليوم. يمكنك استرجاعه من تعديل الدوام.", "info");
+          M.showToast(I18n.t("events.011"), "info");
           return;
         }
 
@@ -402,13 +402,13 @@
           var id = deleteItemBtn.dataset.id;
           var item = S.getItem(id);
           M.openConfirmModal({
-            title: "حذف المهمة",
-            message: 'هل أنت متأكد من حذف المهمة: "' + (item ? item.title : "") + '"؟',
+            title: I18n.t("events.012"),
+            message: I18n.t("events.013") + ' "' + (item ? item.title : "") + '"' + I18n.t("events.014"),
             onConfirm: function () {
               var deletedItem = {};
               for (var itemKey in item) if (item.hasOwnProperty(itemKey)) deletedItem[itemKey] = item[itemKey];
               S.deleteItem(id);
-              self.offerUndo("تم حذف المهمة", function () { S.restoreItem(deletedItem); });
+              self.offerUndo(I18n.t("events.015"), function () { S.restoreItem(deletedItem); });
             }
           });
           return;
@@ -424,11 +424,11 @@
         if (deleteProjectDeadline) {
           var deadlineProject = S.getProject(deleteProjectDeadline.dataset.id);
           M.openConfirmModal({
-            title: "حذف موعد التسليم",
-            message: 'سيتم حذف موعد التسليم من المشروع "' + (deadlineProject ? deadlineProject.name : "") + '" دون حذف المشروع أو مهامه. هل تريد المتابعة؟',
+            title: I18n.t("events.016"),
+            message: I18n.t("events.017") + ' "' + (deadlineProject ? deadlineProject.name : "") + '" ' + I18n.t("events.018"),
             onConfirm: function () {
               S.updateProject(deleteProjectDeadline.dataset.id, { due: "" });
-              M.showToast("تم حذف موعد التسليم", "success");
+              M.showToast(I18n.t("events.019"), "success");
             }
           });
           return;
@@ -439,8 +439,8 @@
           var pId = deleteProjBtn.dataset.id;
           var proj = S.getProject(pId);
           M.openConfirmModal({
-            title: "حذف المشروع",
-            message: 'هل أنت متأكد من حذف المشروع "' + (proj ? proj.name : "") + '" وجميع مهامه؟',
+            title: I18n.t("events.020"),
+            message: I18n.t("events.021") + ' "' + (proj ? proj.name : "") + '" ' + I18n.t("events.022"),
             onConfirm: function () {
               var deletedProject = {};
               for (var projectKey in proj) if (proj.hasOwnProperty(projectKey)) deletedProject[projectKey] = proj[projectKey];
@@ -450,7 +450,7 @@
                 return copy;
               });
               S.deleteProject(pId, true);
-              self.offerUndo("تم حذف المشروع والمهام المرتبطة به", function () { S.restoreProject(deletedProject, deletedTasks); });
+              self.offerUndo(I18n.t("events.023"), function () { S.restoreProject(deletedProject, deletedTasks); });
             }
           });
           return;
@@ -479,11 +479,11 @@
           var cId = deleteClientBtn.dataset.id;
           var cl = S.getClient(cId);
           M.openConfirmModal({
-            title: "حذف العميل",
-            message: 'هل أنت متأكد من حذف العميل "' + (cl ? cl.name : "") + '"؟ سيُلغى الربط مع المهام (لن تُحذف المهام).',
+            title: I18n.t("events.024"),
+            message: I18n.t("events.025") + ' "' + (cl ? cl.name : "") + '"' + I18n.t("events.026"),
             onConfirm: function () {
               S.deleteClient(cId);
-              M.showToast("تم حذف العميل", "info");
+              M.showToast(I18n.t("events.027"), "info");
             }
           });
           return;
@@ -504,7 +504,7 @@
           var newPhase = parseInt(phaseSelect.value, 10);
           S.changeProjectPhase(pId, newPhase);
           if (N) N.playChime();
-          M.showToast("تم تحديث مرحلة المشروع", "success");
+          M.showToast(I18n.t("events.028"), "success");
           return;
         }
 
@@ -512,7 +512,7 @@
         if (weekStartChange) {
           S.setWeekStartDay(weekStartChange.value);
           self.render();
-          M.showToast("تم تحديث بداية الأسبوع", "info");
+          M.showToast(I18n.t("events.029"), "info");
           return;
         }
       });
@@ -521,10 +521,10 @@
     this.openKanbanColumnDialog = function (phaseId) {
       var S = global.StudioStore, phases = S.getProjectPhases(), phase = phaseId ? phases.filter(function (p) { return String(p.id) === String(phaseId); })[0] : null;
       var dialog = document.getElementById("kanbanColumnDialog");
-      if (!dialog) { dialog = document.createElement("dialog"); dialog.id = "kanbanColumnDialog"; dialog.innerHTML = '<form method="dialog" class="column-dialog-form"><div class="modal-header"><h3 id="kanbanColumnDialogTitle"></h3><button class="btn-icon" value="cancel" aria-label="إغلاق">✕</button></div><label for="kanbanColumnName">اسم العمود</label><input id="kanbanColumnName" class="form-control" required maxlength="40" placeholder="مثال: قيد المراجعة"><label class="column-done-option"><input type="checkbox" id="kanbanColumnDone"> مرحلة منتهية (لا تُعد مشاريعها نشطة)</label><div class="modal-actions"><button class="btn btn-secondary" value="cancel">إلغاء</button><button class="btn" id="saveKanbanColumnBtn" value="default">حفظ</button></div></form>'; document.body.appendChild(dialog); }
-      dialog.querySelector("#kanbanColumnDialogTitle").textContent = phase ? "تعديل العمود" : "إضافة عمود جديد";
+      if (!dialog) { dialog = document.createElement("dialog"); dialog.id = "kanbanColumnDialog"; dialog.innerHTML = '<form method="dialog" class="column-dialog-form"><div class="modal-header"><h3 id="kanbanColumnDialogTitle"></h3><button class="btn-icon" value="cancel" aria-label="' + I18n.t("events.030") + '">✕</button></div><label for="kanbanColumnName">' + I18n.t("events.031") + '</label><input id="kanbanColumnName" class="form-control" required maxlength="40" placeholder="' + I18n.t("events.032") + '"><label class="column-done-option"><input type="checkbox" id="kanbanColumnDone"> ' + I18n.t("events.033") + '</label><div class="modal-actions"><button class="btn btn-secondary" value="cancel">' + I18n.t("events.034") + '</button><button class="btn" id="saveKanbanColumnBtn" value="default">' + I18n.t("events.035") + '</button></div></form>'; document.body.appendChild(dialog); }
+      dialog.querySelector("#kanbanColumnDialogTitle").textContent = phase ? I18n.t("events.036") : I18n.t("events.037");
       dialog.querySelector("#kanbanColumnName").value = phase ? phase.label : ""; dialog.querySelector("#kanbanColumnDone").checked = !!(phase && phase.done);
-      dialog.querySelector("#saveKanbanColumnBtn").onclick = function (ev) { ev.preventDefault(); var name = dialog.querySelector("#kanbanColumnName").value.trim(); if (!name) return; var done = dialog.querySelector("#kanbanColumnDone").checked; var current = S.getProjectPhases(); if (phase) { current.forEach(function (p) { if (String(p.id) === String(phaseId)) { p.label = name; p.done = done; } }); } else { current.push({ label: name, key: "custom", done: done }); } S.saveProjectPhases(current); dialog.close(); self.render(); M.showToast(phase ? "تم تعديل العمود" : "تمت إضافة العمود", "success"); };
+      dialog.querySelector("#saveKanbanColumnBtn").onclick = function (ev) { ev.preventDefault(); var name = dialog.querySelector("#kanbanColumnName").value.trim(); if (!name) return; var done = dialog.querySelector("#kanbanColumnDone").checked; var current = S.getProjectPhases(); if (phase) { current.forEach(function (p) { if (String(p.id) === String(phaseId)) { p.label = name; p.done = done; } }); } else { current.push({ label: name, key: "custom", done: done }); } S.saveProjectPhases(current); dialog.close(); self.render(); M.showToast(phase ? I18n.t("events.038") : I18n.t("events.039"), "success"); };
       dialog.showModal();
       dialog.querySelector("#kanbanColumnName").focus();
     };
@@ -532,20 +532,20 @@
     this.deleteKanbanColumn = function (phaseId) {
       var S = global.StudioStore, phases = S.getProjectPhases(), phase = phases.filter(function (p) { return String(p.id) === String(phaseId); })[0];
       if (!phase) return;
-      if (phases.length <= 1) { M.showToast("يجب إبقاء عمود واحد على الأقل", "error"); return; }
-      if (S.getProjects().some(function (p) { return !p.owner && p.phase === phase.id; })) { M.showToast("لا يمكن حذف عمود يحتوي على مشاريع", "error"); return; }
-      M.openConfirmModal({ title: "حذف العمود", message: 'هل تريد حذف العمود "' + phase.label + '" نهائيًا؟', onConfirm: function () { S.saveProjectPhases(phases.filter(function (p) { return String(p.id) !== String(phaseId); })); self.render(); M.showToast("تم حذف العمود", "success"); } });
+      if (phases.length <= 1) { M.showToast(I18n.t("events.040"), "error"); return; }
+      if (S.getProjects().some(function (p) { return !p.owner && p.phase === phase.id; })) { M.showToast(I18n.t("events.041"), "error"); return; }
+      M.openConfirmModal({ title: I18n.t("events.042"), message: I18n.t("events.043") + ' "' + phase.label + '" ' + I18n.t("events.044"), onConfirm: function () { S.saveProjectPhases(phases.filter(function (p) { return String(p.id) !== String(phaseId); })); self.render(); M.showToast(I18n.t("events.045"), "success"); } });
     };
 
     this.manageKanbanColumns = function () {
       var S = global.StudioStore;
       var phases = S.getProjectPhases();
       var menu = phases.map(function (p, i) { return (i + 1) + ". " + p.label; }).join("\n");
-      var choice = window.prompt("إدارة أعمدة لوحة المشاريع:\n" + menu + "\n\nرقم = إعادة تسمية، + = إضافة، -رقم = حذف، <رقم أو >رقم = نقل العمود:", "");
+      var choice = window.prompt(I18n.t("events.046") + "\n" + menu + "\n\n" + I18n.t("events.047") + " <" + I18n.t("events.048") + " >" + I18n.t("events.049"), "");
       if (choice === null) return;
       if (choice === "+") {
-        var label = window.prompt("اسم العمود الجديد:", "مرحلة جديدة");
-        if (label && label.trim()) { phases.push({ label: label.trim(), key: "custom" }); S.saveProjectPhases(phases); this.render(); M.showToast("تمت إضافة العمود", "success"); }
+        var label = window.prompt(I18n.t("events.050"), I18n.t("events.051"));
+        if (label && label.trim()) { phases.push({ label: label.trim(), key: "custom" }); S.saveProjectPhases(phases); this.render(); M.showToast(I18n.t("events.039"), "success"); }
         return;
       }
       if (choice.charAt(0) === "-") {
@@ -553,23 +553,23 @@
         if (deleteIndex < 0 || deleteIndex >= phases.length) return;
         var target = phases[deleteIndex];
         var count = S.getProjects().filter(function (p) { return p.phase === target.id; }).length;
-        if (count) { M.showToast("لا يمكن حذف عمود يحتوي على مشاريع", "error"); return; }
-        if (phases.length <= 1) { M.showToast("يجب إبقاء عمود واحد على الأقل", "error"); return; }
-        phases.splice(deleteIndex, 1); S.saveProjectPhases(phases); this.render(); M.showToast("تم حذف العمود", "success"); return;
+        if (count) { M.showToast(I18n.t("events.041"), "error"); return; }
+        if (phases.length <= 1) { M.showToast(I18n.t("events.040"), "error"); return; }
+        phases.splice(deleteIndex, 1); S.saveProjectPhases(phases); this.render(); M.showToast(I18n.t("events.045"), "success"); return;
       }
       if (choice.charAt(0) === "<" || choice.charAt(0) === ">") {
         var moveIndex = parseInt(choice.slice(1), 10) - 1;
         var destination = choice.charAt(0) === "<" ? moveIndex - 1 : moveIndex + 1;
         if (moveIndex >= 0 && moveIndex < phases.length && destination >= 0 && destination < phases.length) {
           var moved = phases.splice(moveIndex, 1)[0]; phases.splice(destination, 0, moved);
-          S.saveProjectPhases(phases); this.render(); M.showToast("تم ترتيب الأعمدة", "success");
+          S.saveProjectPhases(phases); this.render(); M.showToast(I18n.t("events.052"), "success");
         }
         return;
       }
       var index = parseInt(choice, 10) - 1;
       if (index < 0 || index >= phases.length) return;
-      var next = window.prompt("الاسم الجديد للعمود:", phases[index].label);
-      if (next && next.trim()) { phases[index].label = next.trim(); S.saveProjectPhases(phases); this.render(); M.showToast("تم تعديل العمود", "success"); }
+      var next = window.prompt(I18n.t("events.053"), phases[index].label);
+      if (next && next.trim()) { phases[index].label = next.trim(); S.saveProjectPhases(phases); this.render(); M.showToast(I18n.t("events.038"), "success"); }
     };
 
     // Settings page specific bindings
@@ -582,21 +582,21 @@
       setThemeLight.addEventListener("click", function () {
         S.setTheme("light");
         self.applyTheme("light");
-        M.showToast("تم تفعيل الوضع النهاري", "info");
+        M.showToast(I18n.t("events.054"), "info");
       });
     }
     if (setThemeDark) {
       setThemeDark.addEventListener("click", function () {
         S.setTheme("dark");
         self.applyTheme("dark");
-        M.showToast("تم تفعيل الوضع الليلي", "info");
+        M.showToast(I18n.t("events.055"), "info");
       });
     }
     if (setThemeAuto) {
       setThemeAuto.addEventListener("click", function () {
         S.setTheme("auto");
         self.applyTheme("auto");
-        M.showToast("تم تفعيل المظهر التلقائي وفق النظام", "info");
+        M.showToast(I18n.t("events.056"), "info");
       });
     }
 
@@ -604,7 +604,7 @@
       this.dom.settingsWeekStartSelect.value = S.getWeekStartDay();
       this.dom.settingsWeekStartSelect.addEventListener("change", function (e) {
         S.setWeekStartDay(e.target.value);
-        M.showToast("تم حفظ بداية الأسبوع بنجاح", "success");
+        M.showToast(I18n.t("events.057"), "success");
       });
     }
 
@@ -620,15 +620,15 @@
       this.dom.settingsSyncNowBtn.addEventListener("click", function () {
         if (Sync) {
           self.dom.settingsSyncNowBtn.disabled = true;
-          self.dom.settingsSyncNowBtn.textContent = "جاري المزامنة...";
+          self.dom.settingsSyncNowBtn.textContent = I18n.t("events.058");
           Sync.sync().then(function () {
             self.dom.settingsSyncNowBtn.disabled = false;
-            self.dom.settingsSyncNowBtn.textContent = "🔄 مزامنة فورية الآن";
-            M.showToast("تمت المزامنة مع قاعدة البيانات بنجاح", "success");
+            self.dom.settingsSyncNowBtn.textContent = "🔄 " + I18n.t("events.059");
+            M.showToast(I18n.t("events.060"), "success");
           }).catch(function (err) {
             self.dom.settingsSyncNowBtn.disabled = false;
-            self.dom.settingsSyncNowBtn.textContent = "🔄 مزامنة فورية الآن";
-            M.showToast("تعذرت المزامنة: " + err.message, "error");
+            self.dom.settingsSyncNowBtn.textContent = "🔄 " + I18n.t("events.059");
+            M.showToast(I18n.t("events.061") + " " + err.message, "error");
           });
         }
       });
@@ -645,9 +645,9 @@
     if (resetDataBtn) {
       resetDataBtn.addEventListener("click", function () {
         M.openConfirmModal({
-          title: "مسح بيانات هذا الجهاز",
-          message: "ستُمسح البيانات المحفوظة هنا، ومنها أي تعديلات لم تُرفع بعد. ما رُفع إلى حسابك يعود بالمزامنة.",
-          confirmText: "نعم، امسح",
+          title: I18n.t("events.062"),
+          message: I18n.t("events.063"),
+          confirmText: I18n.t("events.064"),
           onConfirm: function () {
             S.clearLocal();
             // Forget the sync position so the account's data is downloaded again.
@@ -655,7 +655,7 @@
               global.StudioSync.reset();
               global.StudioSync.sync();
             }
-            M.showToast("تم مسح بيانات هذا الجهاز", "success");
+            M.showToast(I18n.t("events.065"), "success");
           }
         });
       });
@@ -742,7 +742,7 @@
         if (proj && Number(proj.phase) !== targetPhase) {
           S.changeProjectPhase(projectId, targetPhase);
           if (N) N.playChime();
-          M.showToast('تم نقل "' + proj.name + '" إلى المرحلة الجديدة', "success");
+          M.showToast(I18n.t("events.066") + ' "' + proj.name + '" ' + I18n.t("events.067"), "success");
         }
       }
     });

@@ -5,15 +5,15 @@
       <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
       <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
     </svg>
-    <span>حفظ البيانات والمزامنة التلقائية</span>
+    <span data-i18n="setting_sync.001">{{ t('setting_sync.001') }}</span>
   </h3>
-  <p class="setting-card-desc">يمكنك العمل بشكل طبيعي دون إنترنت. وعند عودة الاتصال تُحفظ التعديلات وتُزامن تلقائياً، مع الحفاظ على أحدث نسخة من بياناتك.</p>
+  <p class="setting-card-desc" data-i18n="setting_sync.002">{{ t('setting_sync.002') }}</p>
   <div class="setting-status-box">
-    <div id="settingSyncStatus">جاري الفحص...</div>
-    <div class="setting-pending-box">العمليات المحلية المعلقة: <strong id="settingPendingCount">0</strong></div>
+    <div id="settingSyncStatus" data-i18n="setting_sync.003">{{ t('setting_sync.003') }}</div>
+    <div class="setting-pending-box"><span data-i18n="setting_sync.004">{{ t('setting_sync.004') }}</span> <strong id="settingPendingCount">0</strong></div>
   </div>
   <div class="setting-action-row">
-    <button class="btn btn-sm" id="settingsSyncNowBtn">🔄 مزامنة فورية الآن</button>
-    <button class="btn btn-secondary btn-sm" id="openChangeLogBtn">📜 سجل التغييرات الشامل (Audit Log)</button>
+    <button class="btn btn-sm" id="settingsSyncNowBtn">🔄 <span data-i18n="events.059">{{ t('events.059') }}</span></button>
+    <button class="btn btn-secondary btn-sm" id="openChangeLogBtn">📜 <span data-i18n="changelog.002">{{ t('changelog.002') }}</span> (Audit Log)</button>
   </div>
 </section>

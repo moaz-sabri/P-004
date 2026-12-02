@@ -41,7 +41,7 @@
 
     S.setTheme(nextTheme);
     this.applyTheme(nextTheme);
-    M.showToast(nextTheme === "dark" ? "تم تفعيل الوضع الليلي" : "تم تفعيل الوضع النهاري", "info");
+    M.showToast(nextTheme === "dark" ? I18n.t("events.055") : I18n.t("events.054"), "info");
   };
 
   /* ------------------------------------------------------------------------
@@ -118,7 +118,7 @@
     var toast = document.createElement("div");
     toast.id = "undo-toast";
     toast.className = "toast toast-info undo-toast";
-    toast.innerHTML = '<span>' + U.escapeHtml(message) + '</span><button type="button" class="btn btn-secondary btn-sm" id="undoActionBtn">تراجع</button>';
+    toast.innerHTML = '<span>' + U.escapeHtml(message) + '</span><button type="button" class="btn btn-secondary btn-sm" id="undoActionBtn">' + I18n.t("render.001") + '</button>';
     var container = document.getElementById("toast-container");
     if (!container) {
       container = document.createElement("div");
@@ -135,7 +135,7 @@
     toast.querySelector("#undoActionBtn").addEventListener("click", function () {
       undoCallback();
       close();
-      M.showToast("تم التراجع عن الحذف", "success");
+      M.showToast(I18n.t("render.002"), "success");
     });
     setTimeout(close, 6500);
   };

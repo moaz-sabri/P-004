@@ -23,24 +23,24 @@
       '  <div class="card-top">',
       '    <div class="project-card-name">' + U.escapeHtml(client.name) + '</div>',
       '    <div style="display:flex; gap:6px;">',
-      '      <button class="task-action-btn" data-action="open-client" data-id="' + client.id + '" title="فتح الجهة">' + getIconSvg("open") + '</button>',
-      '      <button class="task-action-btn" data-action="edit-client" data-id="' + client.id + '" title="تعديل">' + getIconSvg("edit") + '</button>',
-      '      <button class="task-action-btn btn-delete" data-action="delete-client" data-id="' + client.id + '" title="حذف">' + getIconSvg("trash") + '</button>',
+      '      <button class="task-action-btn" data-action="open-client" data-id="' + client.id + '" title="' + I18n.t("clients.001") + '">' + getIconSvg("open") + '</button>',
+      '      <button class="task-action-btn" data-action="edit-client" data-id="' + client.id + '" title="' + I18n.t("agenda.009") + '">' + getIconSvg("edit") + '</button>',
+      '      <button class="task-action-btn btn-delete" data-action="delete-client" data-id="' + client.id + '" title="' + I18n.t("agenda.010") + '">' + getIconSvg("trash") + '</button>',
       '    </div>',
       '  </div>',
-      client.phone ? '  <div class="project-card-client">' + getIconSvg("phone") + ' <span dir="ltr">' + U.escapeHtml(client.phone) + '</span></div>' : (client.email ? '  <div class="project-card-client">' + U.escapeHtml(client.email) + '</div>' : '  <div class="project-card-client" style="color:var(--ink-muted)">بدون معلومات تواصل</div>'),
-      '  <div class="card-progress-section" title="المهام"> ',
+      client.phone ? '  <div class="project-card-client">' + getIconSvg("phone") + ' <span dir="ltr">' + U.escapeHtml(client.phone) + '</span></div>' : (client.email ? '  <div class="project-card-client">' + U.escapeHtml(client.email) + '</div>' : '  <div class="project-card-client" style="color:var(--ink-muted)">' + I18n.t("clients.002") + '</div>'),
+      '  <div class="card-progress-section" title="' + I18n.t("clients.003") + '"> ',
       '    <div class="card-progress-labels">',
-      '      <span>المشاريع: ' + projects.length + '</span>',
-      '      <span>المهام: ' + tasks.length + ' (مكتمل ' + doneTasks + ')</span>',
+      '      <span>' + I18n.t("clients.004") + ' ' + projects.length + '</span>',
+      '      <span>' + I18n.t("clients.005") + ' ' + tasks.length + ' (' + I18n.t("clients.006") + ' ' + doneTasks + ')</span>',
       '    </div>',
       '    <div class="progress-bar-bg">',
       '      <div class="progress-bar-fill" style="width: ' + (tasks.length > 0 ? Math.round((doneTasks / tasks.length) * 100) : 0) + '%"></div>',
       '    </div>',
       '  </div>',
       '  <div class="card-footer">',
-      '    <span class="meta-item" style="color:var(--ink-muted); font-size:0.8rem;">' + (openTasks > 0 ? (openTasks + ' مهام مفتوحة') : 'لا توجد مهام مفتوحة') + '</span>',
-      '    <button class="btn-icon btn-sm" data-action="open-client" data-id="' + client.id + '" title="فتح">فتح</button>',
+      '    <span class="meta-item" style="color:var(--ink-muted); font-size:0.8rem;">' + (openTasks > 0 ? (openTasks + ' ' + I18n.t("clients.007")) : I18n.t("clients.008")) + '</span>',
+      '    <button class="btn-icon btn-sm" data-action="open-client" data-id="' + client.id + '" title="' + I18n.t("clients.009") + '">' + I18n.t("clients.009") + '</button>',
       '  </div>',
       '</div>'
     ].join("");
@@ -55,16 +55,16 @@
       '  <div class="card-top">',
       '    <div class="project-card-name">' + U.escapeHtml(project.name) + '</div>',
       '    <div style="display:flex; gap:6px;">',
-      '      <button class="task-action-btn" data-action="open-project-detail" data-id="' + project.id + '" title="فتح المشروع">' + getIconSvg("open") + '</button>',
-      '      <button class="task-action-btn" data-action="edit-project" data-id="' + project.id + '" title="تعديل المشروع">' + getIconSvg("edit") + '</button>',
+      '      <button class="task-action-btn" data-action="open-project-detail" data-id="' + project.id + '" title="' + I18n.t("clients.010") + '">' + getIconSvg("open") + '</button>',
+      '      <button class="task-action-btn" data-action="edit-project" data-id="' + project.id + '" title="' + I18n.t("agenda.008") + '">' + getIconSvg("edit") + '</button>',
       '    </div>',
       '  </div>',
-      '  <div class="project-card-client">' + U.escapeHtml(S.getClientName(project.cid) || 'بدون جهة محددة') + '</div>',
-      '  <div class="card-progress-section" title="المهام المرتبطة">',
-      '    <div class="card-progress-labels"><span>المهام: ' + tasks.length + '</span><span>مكتمل ' + doneTasks + '</span></div>',
+      '  <div class="project-card-client">' + U.escapeHtml(S.getClientName(project.cid) || I18n.t("clients.011")) + '</div>',
+      '  <div class="card-progress-section" title="' + I18n.t("clients.012") + '">',
+      '    <div class="card-progress-labels"><span>' + I18n.t("clients.005") + ' ' + tasks.length + '</span><span>' + I18n.t("clients.006") + ' ' + doneTasks + '</span></div>',
       '    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ' + (tasks.length ? Math.round(doneTasks / tasks.length * 100) : 0) + '%"></div></div>',
       '  </div>',
-      '  <div class="card-footer"><span class="meta-item" style="color:var(--ink-muted); font-size:0.8rem;">' + (tasks.length ? tasks.length + ' مهام مرتبطة' : 'لا توجد مهام بعد') + '</span><button class="btn-icon btn-sm" data-action="open-project-detail" data-id="' + project.id + '">فتح</button></div>',
+      '  <div class="card-footer"><span class="meta-item" style="color:var(--ink-muted); font-size:0.8rem;">' + (tasks.length ? tasks.length + ' ' + I18n.t("clients.013") : I18n.t("clients.014")) + '</span><button class="btn-icon btn-sm" data-action="open-project-detail" data-id="' + project.id + '">' + I18n.t("clients.009") + '</button></div>',
       '</div>'
     ].join("");
   }
@@ -79,7 +79,7 @@
 
     if (projectOnly) {
       if (searchQuery) projects = projects.filter(function (project) { return (project.name || "").toLowerCase().indexOf(searchQuery) !== -1 || S.getClientName(project.cid).toLowerCase().indexOf(searchQuery) !== -1; });
-      return T.pageSection("قائمة المشاريع (" + projects.length + ")", "", projects.length ? T.grid(projects, renderProjectCard) : T.empty("لا توجد مشاريع حتى الآن", "أضف أول مشروع لربطه بالمهام والجهات.", '<button class="btn btn-sm" onclick="StudioModalView.openProjectModal()">+ إضافة مشروع</button>'));
+      return T.pageSection(I18n.t("clients.015") + " (" + projects.length + ")", "", projects.length ? T.grid(projects, renderProjectCard) : T.empty(I18n.t("clients.016"), I18n.t("clients.017"), '<button class="btn btn-sm" onclick="StudioModalView.openProjectModal()">+ ' + I18n.t("clients.018") + '</button>'));
     }
 
     if (searchQuery) {
@@ -92,12 +92,12 @@
     }
 
     if (S.getClients().length === 0) {
-      return T.empty("لا توجد جهات حتى الآن", "أضف جهتك الأولى لربطها بالمهام والمشاريع ومتابعتها من مكان واحد.", '<button class="btn btn-sm" onclick="StudioModalView.openClientModal()">+ إضافة جهة جديدة</button>');
+      return T.empty(I18n.t("clients.019"), I18n.t("clients.020"), '<button class="btn btn-sm" onclick="StudioModalView.openClientModal()">+ ' + I18n.t("clients.021") + '</button>');
     }
 
-    if (entities.length === 0) return T.empty("لا توجد نتائج مطابقة", "جرّب تغيير عبارة البحث.", '<button class="btn btn-sm" onclick="StudioModalView.openClientModal()">+ إضافة جهة جديدة</button>');
+    if (entities.length === 0) return T.empty(I18n.t("agenda.033"), I18n.t("clients.022"), '<button class="btn btn-sm" onclick="StudioModalView.openClientModal()">+ ' + I18n.t("clients.021") + '</button>');
 
-    return T.pageSection("قائمة الجهات (" + entities.length + ")", '<button class="btn btn-sm" onclick="StudioModalView.openClientModal()">+ جهة جديدة</button>', T.grid(entities, renderClientCard));
+    return T.pageSection(I18n.t("clients.023") + " (" + entities.length + ")", '<button class="btn btn-sm" onclick="StudioModalView.openClientModal()">+ ' + I18n.t("clients.024") + '</button>', T.grid(entities, renderClientCard));
   }
 
   global.StudioEntitiesView = {

@@ -1,27 +1,27 @@
 <dialog id="projectDialog">
   <div class="modal-header">
-    <h3>إضافة مشروع جديد</h3>
-    <button class="btn-icon" data-dialog-close aria-label="إغلاق">✕</button>
+    <h3 data-i18n="dialog_project.002">{{ t('dialog_project.002') }}</h3>
+    <button class="btn-icon" data-dialog-close aria-label="{{ t('events.030') }}" data-i18n-aria-label="events.030">✕</button>
   </div>
   <form id="projectForm">
     <div class="form-group">
-      <label for="projectName">اسم المشروع *</label>
-      <input id="projectName" class="form-control" placeholder="مثال: تجديد المطبخ، تقرير التخرج" required>
+      <label for="projectName"><span data-i18n="dialog_project.005">{{ t('dialog_project.005') }}</span> *</label>
+      <input id="projectName" class="form-control" placeholder="{{ t('dialog_project.001') }}" data-i18n-placeholder="dialog_project.001" required>
     </div>
 
     <div class="form-group">
-        <label for="projectClientSelect">الجهة المرتبطة (اختياري)</label>
+        <label for="projectClientSelect" data-i18n="dialog_project.003">{{ t('dialog_project.003') }}</label>
       <select id="projectClientSelect" class="form-control"></select>
     </div>
     <div class="form-group">
-      <label for="projectDue">موعد التسليم (اختياري)</label>
+      <label for="projectDue" data-i18n="dialog_project.004">{{ t('dialog_project.004') }}</label>
       <input id="projectDue" type="date" class="form-control">
     </div>
 
 
     <div class="modal-actions">
-      <button type="button" class="btn btn-secondary" data-dialog-close>إلغاء</button>
-      <button type="submit" class="btn">إنشاء المشروع</button>
+      <button type="button" class="btn btn-secondary" data-dialog-close data-i18n="events.034">{{ t('events.034') }}</button>
+      <button type="submit" class="btn" data-i18n="entities.020">{{ t('entities.020') }}</button>
     </div>
   </form>
 </dialog>

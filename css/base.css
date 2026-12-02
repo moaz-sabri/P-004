@@ -1,3 +1,9 @@
+/* Direction helper: 1 in RTL (Arabic), -1 in LTR (English, German). */
+:root { --dir-sign: 1; }
+[dir="ltr"] { --dir-sign: -1; }
+[dir="ltr"] .dir-arrow { display: inline-block; transform: scaleX(-1); }
+[dir="ltr"] svg.dir-arrow { display: inline; }
+
 /* ==========================================================================
    Base Styles & Reset
    Daftar / دفتر
@@ -21,8 +27,7 @@ body {
   color: var(--ink-primary);
   font-family: var(--font-family);
   line-height: var(--line-height-normal);
-  direction: rtl;
-  text-align: right;
+  text-align: start;
   min-height: 100vh;
   min-height: -webkit-fill-available;
   display: flex;

@@ -15,15 +15,15 @@
       box = document.createElement("div");
       box.id = select.id + "New";
       box.className = "new-party-fields";
-      box.innerHTML = '<input id="' + select.id + 'Name" class="form-control" placeholder="اسم الشخص أو الشركة" aria-label="اسم الجهة الجديدة">' +
-        '<input id="' + select.id + 'Phone" type="tel" class="form-control" placeholder="الهاتف (اختياري)" aria-label="هاتف الجهة الجديدة" dir="ltr">';
+      box.innerHTML = '<input id="' + select.id + 'Name" class="form-control" placeholder="' + I18n.t("entities.001") + '" aria-label="' + I18n.t("entities.002") + '">' +
+        '<input id="' + select.id + 'Phone" type="tel" class="form-control" placeholder="' + I18n.t("entities.003") + '" aria-label="' + I18n.t("entities.004") + '" dir="ltr">';
       select.parentNode.appendChild(box);
     }
-    select.innerHTML = '<option value="">بدون جهة</option>' +
+    select.innerHTML = '<option value="">' + I18n.t("entities.005") + '</option>' +
       global.StudioStore.getClients().map(function (c) {
         return '<option value="' + c.id + '">' + U.escapeHtml(c.name) + '</option>';
       }).join("") +
-      '<option value="' + NEW_CLIENT + '">+ جهة جديدة…</option>';
+      '<option value="' + NEW_CLIENT + '">+ ' + I18n.t("entities.006") + '</option>';
     select.value = currentId || "";
     var nameInput = document.getElementById(select.id + "Name");
     nameInput.value = "";
@@ -44,7 +44,7 @@
     if (!box) {
       var group = document.createElement("div");
       group.className = "form-group";
-      group.innerHTML = '<label><input type="checkbox" id="' + id + '"> مشاركة مع العائلة</label>';
+      group.innerHTML = '<label><input type="checkbox" id="' + id + '"> ' + I18n.t("family.025") + '</label>';
       form.insertBefore(group, form.querySelector(".modal-actions"));
       box = group.querySelector("input");
     }
@@ -117,7 +117,7 @@
     this.editItemId = itemId || null;
     var item = itemId ? S.getItem(itemId) : null;
     if (item && !S.canEdit(item)) {
-      this.showToast("هذا العنصر مشارك معك للقراءة فقط", "info");
+      this.showToast(I18n.t("entities.007"), "info");
       return;
     }
     var projects = S.getProjects();
@@ -130,11 +130,11 @@
     var kindSelect = document.getElementById("taskKind");
 
     if (titleEl) {
-      titleEl.textContent = item ? "تعديل المهمة أو الموعد" : "مهمة أو موعد جديد";
+      titleEl.textContent = item ? I18n.t("entities.008") : I18n.t("entities.009");
     }
 
     if (projSelect) {
-      projSelect.innerHTML = '<option value="">بدون مشروع</option>' +
+      projSelect.innerHTML = '<option value="">' + I18n.t("agenda.012") + '</option>' +
         projects.map(function (p) {
           return '<option value="' + p.id + '">' + U.escapeHtml(p.name) + '</option>';
         }).join("");
@@ -179,7 +179,7 @@
       var skipped = (item && item.skip) || [];
       document.getElementById("taskRestoreSkipped").checked = false;
       document.getElementById("taskSkippedCount").textContent = skipped.length;
-      document.getElementById("taskAfter").innerHTML = '<option value="">لا شيء</option>' +
+      document.getElementById("taskAfter").innerHTML = '<option value="">' + I18n.t("entities.010") + '</option>' +
         S.getLinkCandidates(item ? item.id : "").map(function (c) {
           return '<option value="' + c.id + '">' + U.escapeHtml(c.title) + '</option>';
         }).join("");
@@ -195,7 +195,7 @@
         var optional = typeInp.value === "appointment";
         var shift = typeInp.value === "shift";
         dateInp.required = !optional;
-        document.getElementById("taskDateLabel").textContent = shift ? "يبدأ من" : "التاريخ";
+        document.getElementById("taskDateLabel").textContent = shift ? I18n.t("entities.011") : I18n.t("entities.012");
         document.getElementById("taskShiftFields").hidden = !shift;
         document.getElementById("taskAfterGroup").hidden = shift;
         document.getElementById("taskSkippedGroup").hidden = !shift || !skipped.length;
@@ -255,7 +255,7 @@
     var title = titleInput ? titleInput.value.trim() : "";
 
     if (!title) {
-      this.showToast("يرجى كتابة عنوان للمهمة أو الموعد", "error");
+      this.showToast(I18n.t("entities.013"), "error");
       if (titleInput) titleInput.focus();
       return false;
     }
@@ -264,7 +264,7 @@
     var shift = type === "shift";
     var days = Array.prototype.map.call(document.querySelectorAll("#taskDays input:checked"), function (box) { return box.value; }).join(",");
     if (shift && !days) {
-      this.showToast("اختر يوماً واحداً على الأقل للدوام", "error");
+      this.showToast(I18n.t("entities.014"), "error");
       return false;
     }
     var current = this.editItemId ? S.getItem(this.editItemId) : null;
@@ -289,11 +289,11 @@
 
     if (this.editItemId) {
       S.updateItem(this.editItemId, payload);
-      this.showToast("تم تحديث المهمة بنجاح", "success");
+      this.showToast(I18n.t("entities.015"), "success");
     } else {
       S.addItem(payload);
       if (global.StudioNotifications) global.StudioNotifications.playChime();
-      this.showToast("تمت إضافة المهمة بنجاح", "success");
+      this.showToast(I18n.t("entities.016"), "success");
     }
 
     var dialog = document.getElementById("taskDialog");
@@ -308,7 +308,7 @@
     this.editProjectId = projectId || null;
     var project = projectId ? S.getProject(projectId) : null;
     if (project && !S.canEdit(project)) {
-      this.showToast("هذا المشروع مشارك معك للقراءة فقط", "info");
+      this.showToast(I18n.t("entities.017"), "info");
       return;
     }
 
@@ -321,9 +321,9 @@
     if (dueInput) dueInput.value = project ? (project.due || "") : "";
 
     var title = dialog.querySelector("h3");
-    if (title) title.textContent = project ? "تعديل المشروع" : "مشروع جديد";
+    if (title) title.textContent = project ? I18n.t("agenda.008") : I18n.t("entities.018");
     var submit = dialog.querySelector('button[type="submit"]');
-    if (submit) submit.textContent = project ? "حفظ التعديلات" : "إنشاء المشروع";
+    if (submit) submit.textContent = project ? I18n.t("entities.019") : I18n.t("entities.020");
 
     shareBox(dialog.querySelector("form"), "projectShared", project);
     lockOwnerFields(["projectClientSelect"], project);
@@ -338,7 +338,7 @@
     var name = nameInput ? nameInput.value.trim() : "";
 
     if (!name) {
-      this.showToast("يرجى إدخال اسم المشروع", "error");
+      this.showToast(I18n.t("entities.021"), "error");
       if (nameInput) nameInput.focus();
       return false;
     }
@@ -351,10 +351,10 @@
 
     if (this.editProjectId) {
       S.updateProject(this.editProjectId, { name: name, cid: cid, due: due, shared: shared });
-      this.showToast('تم تحديث مشروع "' + name + '" بنجاح', "success");
+      this.showToast(I18n.t("entities.022") + ' "' + name + '" ' + I18n.t("categories.022"), "success");
     } else {
       S.addProject({ name: name, cid: cid, due: due, shared: shared });
-      this.showToast('تم إنشاء مشروع "' + name + '" بنجاح', "success");
+      this.showToast(I18n.t("entities.023") + ' "' + name + '" ' + I18n.t("categories.022"), "success");
     }
     if (global.StudioNotifications) global.StudioNotifications.playChime();
     this.editProjectId = null;
@@ -372,7 +372,7 @@
     var client = clientId ? S.getClient(clientId) : null;
 
     var titleEl = document.getElementById("clientModalTitle");
-    if (titleEl) titleEl.textContent = client ? "تعديل بيانات الجهة" : "إضافة جهة جديدة";
+    if (titleEl) titleEl.textContent = client ? I18n.t("entities.024") : I18n.t("clients.021");
 
     var nameInp = document.getElementById("clientName");
     var phoneInp = document.getElementById("clientPhone");
@@ -391,7 +391,7 @@
     var nameInp = document.getElementById("clientName");
     var name = nameInp ? nameInp.value.trim() : "";
     if (!name) {
-      this.showToast("يرجى إدخال اسم الجهة", "error");
+      this.showToast(I18n.t("entities.025"), "error");
       if (nameInp) nameInp.focus();
       return false;
     }
@@ -404,11 +404,11 @@
 
     if (this.editingClientId) {
       S.updateClient(this.editingClientId, payload);
-      this.showToast('تم تحديث بيانات "' + name + '" بنجاح', "success");
+      this.showToast(I18n.t("entities.026") + ' "' + name + '" ' + I18n.t("categories.022"), "success");
     } else {
       S.addClient(payload);
       if (global.StudioNotifications) global.StudioNotifications.playChime();
-      this.showToast('تم إضافة الجهة "' + name + '" بنجاح', "success");
+      this.showToast(I18n.t("entities.027") + ' "' + name + '" ' + I18n.t("categories.022"), "success");
     }
 
     var dialog = document.getElementById("clientDialog");
@@ -434,23 +434,23 @@
 
     var html = [];
     html.push('<div class="modal-header">');
-    html.push('  <h3>ملف الجهة: ' + U.escapeHtml(client.name) + '</h3>');
-    html.push('  <button class="btn-icon" data-dialog-close aria-label="إغلاق">✕</button>');
+    html.push('  <h3>' + I18n.t("entities.028") + ' ' + U.escapeHtml(client.name) + '</h3>');
+    html.push('  <button class="btn-icon" data-dialog-close aria-label="' + I18n.t("events.030") + '">✕</button>');
     html.push('</div>');
 
     html.push('<div style="margin-bottom:14px; color:var(--ink-secondary); font-size:0.9rem;">');
     if (client.phone) html.push('  <div>📞 <span dir="ltr">' + U.escapeHtml(client.phone) + '</span></div>');
     if (client.email) html.push('  <div>✉️ ' + U.escapeHtml(client.email) + '</div>');
     html.push('  <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">');
-    html.push('    <button class="btn btn-sm" onclick="StudioModalView.openClientModal(\'' + client.id + '\')">تعديل البيانات</button>');
-    html.push('    <button class="btn btn-secondary btn-sm" onclick="StudioModalView.openTaskModal(null,null,null,\'' + client.id + '\')">+ مهمة جديدة</button>');
+    html.push('    <button class="btn btn-sm" onclick="StudioModalView.openClientModal(\'' + client.id + '\')">' + I18n.t("entities.029") + '</button>');
+    html.push('    <button class="btn btn-secondary btn-sm" onclick="StudioModalView.openTaskModal(null,null,null,\'' + client.id + '\')">+ ' + I18n.t("entities.030") + '</button>');
     html.push('  </div>');
     html.push('</div>');
 
     // Projects
-    html.push('<h4 style="margin:12px 0 6px; color:var(--ink-primary);">المشاريع (' + projects.length + ')</h4>');
+    html.push('<h4 style="margin:12px 0 6px; color:var(--ink-primary);">' + I18n.t("entities.031") + ' (' + projects.length + ')</h4>');
     if (projects.length === 0) {
-      html.push('<p style="color:var(--ink-muted); font-size:0.86rem;">لا توجد مشاريع مرتبطة بهذه الجهة.</p>');
+      html.push('<p style="color:var(--ink-muted); font-size:0.86rem;">' + I18n.t("entities.032") + '</p>');
     } else {
       html.push('<div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;">');
       for (var p = 0; p < projects.length; p++) {
@@ -466,38 +466,38 @@
     }
 
     // Tasks
-    html.push('<h4 style="margin:12px 0 6px; color:var(--ink-primary);">المهام والمواعيد (' + tasks.length + ')</h4>');
+    html.push('<h4 style="margin:12px 0 6px; color:var(--ink-primary);">' + I18n.t("entities.033") + ' (' + tasks.length + ')</h4>');
     if (tasks.length === 0) {
-      html.push('<p style="color:var(--ink-muted); font-size:0.86rem;">لا توجد مهام مرتبطة بهذه الجهة.</p>');
+      html.push('<p style="color:var(--ink-muted); font-size:0.86rem;">' + I18n.t("entities.034") + '</p>');
     } else {
       html.push('<div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px; max-height:200px; overflow-y:auto;">');
       for (var t = 0; t < tasks.length; t++) {
         var it = tasks[t];
         html.push('  <div style="padding:8px 10px; background:var(--bg-app); border-radius:var(--radius-sm); display:flex; justify-content:space-between; align-items:center; font-size:0.86rem;">');
         html.push('    <span style="' + (it.done ? "text-decoration:line-through; color:var(--ink-muted);" : "") + '">' + U.escapeHtml(it.title) + '</span>');
-        html.push('    <span style="color:var(--ink-muted);">' + (it.cancelled ? "ملغى" : it.type === "shift" ? "دوام أسبوعي" : it.date || "يجب حجزه") + '</span>');
+        html.push('    <span style="color:var(--ink-muted);">' + (it.cancelled ? I18n.t("agenda.013") : it.type === "shift" ? I18n.t("entities.035") : it.date || I18n.t("agenda.014")) + '</span>');
         html.push('  </div>');
       }
       html.push('</div>');
     }
 
     // Notes
-    html.push('<h4 style="margin:12px 0 6px; color:var(--ink-primary);">ملاحظات خاصة (' + notes.length + ')</h4>');
+    html.push('<h4 style="margin:12px 0 6px; color:var(--ink-primary);">' + I18n.t("entities.036") + ' (' + notes.length + ')</h4>');
     html.push('<div style="display:flex; gap:8px; margin-bottom:10px;">');
-    html.push('  <textarea id="clientNoteInput" class="form-control" placeholder="أضف ملاحظة جديدة..." style="min-height:60px;"></textarea>');
-    html.push('  <button class="btn btn-sm" style="align-self:flex-end;" onclick="StudioModalView.saveClientNote(\'' + client.id + '\')">إضافة</button>');
+    html.push('  <textarea id="clientNoteInput" class="form-control" placeholder="' + I18n.t("entities.037") + '" style="min-height:60px;"></textarea>');
+    html.push('  <button class="btn btn-sm" style="align-self:flex-end;" onclick="StudioModalView.saveClientNote(\'' + client.id + '\')">' + I18n.t("agenda.027") + '</button>');
     html.push('</div>');
     if (notes.length === 0) {
-      html.push('<p style="color:var(--ink-muted); font-size:0.86rem;">لا توجد ملاحظات بعد.</p>');
+      html.push('<p style="color:var(--ink-muted); font-size:0.86rem;">' + I18n.t("entities.038") + '</p>');
     } else {
       html.push('<div style="display:flex; flex-direction:column; gap:6px; max-height:180px; overflow-y:auto;">');
       for (var n = 0; n < notes.length; n++) {
         var note = notes[n];
-        var dateStr = note.date ? new Date(note.date).toLocaleDateString("ar-EG") : "";
+        var dateStr = note.date ? new Date(note.date).toLocaleDateString(I18n.locale) : "";
         html.push('  <div style="padding:10px; background:var(--bg-app); border-radius:var(--radius-sm); border-inline-start:3px solid var(--accent-primary);">');
         html.push('    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">');
         html.push('      <span style="font-size:0.75rem; color:var(--ink-muted);">' + U.escapeHtml(dateStr) + '</span>');
-        html.push('      <button class="task-action-btn btn-delete" onclick="StudioModalView.deleteClientNoteConfirm(\'' + client.id + '\',\'' + note.id + '\')" title="حذف">✕</button>');
+        html.push('      <button class="task-action-btn btn-delete" onclick="StudioModalView.deleteClientNoteConfirm(\'' + client.id + '\',\'' + note.id + '\')" title="' + I18n.t("agenda.010") + '">✕</button>');
         html.push('    </div>');
         html.push('    <div style="white-space:pre-wrap; font-size:0.9rem;">' + U.escapeHtml(note.text) + '</div>');
         html.push('  </div>');
@@ -523,13 +523,13 @@
     }
     var tasks = S.getItems().filter(function (item) { return String(item.pid || "") === String(project.id); });
     var content = document.getElementById("projectDetailContent");
-    var html = ['<div class="modal-header"><h3>ملف المشروع: ' + U.escapeHtml(project.name) + '</h3><button class="btn-icon" data-dialog-close aria-label="إغلاق">✕</button></div>'];
+    var html = ['<div class="modal-header"><h3>' + I18n.t("entities.039") + ' ' + U.escapeHtml(project.name) + '</h3><button class="btn-icon" data-dialog-close aria-label="' + I18n.t("events.030") + '">✕</button></div>'];
     html.push('<div style="margin-bottom:14px;color:var(--ink-secondary);font-size:0.9rem;">');
-    html.push('<div>الجهة: ' + U.escapeHtml(S.getClientName(project.cid) || "بدون جهة محددة") + '</div>');
-    if (project.due) html.push('<div>موعد التسليم: ' + U.escapeHtml(project.due) + '</div>');
-    html.push('<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm" onclick="StudioModalView.openProjectModal(\'' + project.id + '\')">تعديل المشروع</button><button class="btn btn-secondary btn-sm" onclick="StudioModalView.openTaskModal(null,\'' + project.id + '\')">+ مهمة جديدة</button></div></div>');
-    html.push('<h4 style="margin:12px 0 6px;color:var(--ink-primary);">المهام المرتبطة (' + tasks.length + ')</h4>');
-    if (!tasks.length) html.push('<p style="color:var(--ink-muted);font-size:0.86rem;">لا توجد مهام مرتبطة بهذا المشروع.</p>');
+    html.push('<div>' + I18n.t("entities.040") + ' ' + U.escapeHtml(S.getClientName(project.cid) || I18n.t("clients.011")) + '</div>');
+    if (project.due) html.push('<div>' + I18n.t("entities.041") + ' ' + U.escapeHtml(project.due) + '</div>');
+    html.push('<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm" onclick="StudioModalView.openProjectModal(\'' + project.id + '\')">' + I18n.t("agenda.008") + '</button><button class="btn btn-secondary btn-sm" onclick="StudioModalView.openTaskModal(null,\'' + project.id + '\')">+ ' + I18n.t("entities.030") + '</button></div></div>');
+    html.push('<h4 style="margin:12px 0 6px;color:var(--ink-primary);">' + I18n.t("clients.012") + ' (' + tasks.length + ')</h4>');
+    if (!tasks.length) html.push('<p style="color:var(--ink-muted);font-size:0.86rem;">' + I18n.t("entities.042") + '</p>');
     else {
       html.push('<div style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;">');
       tasks.forEach(function (item) { html.push('<div style="padding:9px 10px;background:var(--bg-app);border-radius:var(--radius-sm);display:flex;justify-content:space-between;gap:10px;"><span style="' + (item.done ? 'text-decoration:line-through;color:var(--ink-muted);' : '') + '">' + U.escapeHtml(item.title) + '</span><span style="color:var(--ink-muted);white-space:nowrap;">' + U.escapeHtml(item.date || '') + '</span></div>'); });
@@ -544,12 +544,12 @@
     var inp = document.getElementById("clientNoteInput");
     var text = inp ? inp.value.trim() : "";
     if (!text) {
-      this.showToast("يرجى كتابة ملاحظة", "error");
+      this.showToast(I18n.t("entities.043"), "error");
       return;
     }
     S.addClientNote(clientId, text);
     if (inp) inp.value = "";
-    this.showToast("تمت إضافة الملاحظة", "success");
+    this.showToast(I18n.t("entities.044"), "success");
     this.openClientDetail(clientId);
   };
 
@@ -557,11 +557,11 @@
     var self = this;
     var S = global.StudioStore;
     this.openConfirmModal({
-      title: "حذف الملاحظة",
-      message: "هل أنت متأكد من حذف هذه الملاحظة؟",
+      title: I18n.t("entities.045"),
+      message: I18n.t("entities.046"),
       onConfirm: function () {
         S.deleteClientNote(clientId, noteId);
-        self.showToast("تم حذف الملاحظة", "info");
+        self.showToast(I18n.t("entities.047"), "info");
         self.openClientDetail(clientId);
       }
     });

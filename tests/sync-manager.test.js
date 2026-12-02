@@ -32,6 +32,7 @@ function loadManager(storage, fetchImpl) {
     crypto: undefined,
   };
   vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", "i18n.js"), "utf8"), context);
   const source = fs.readFileSync(path.join(__dirname, "..", "js", "syncManager.js"), "utf8");
   vm.runInContext(source, context);
   return { manager: context.window.StudioSync, window: context.window };

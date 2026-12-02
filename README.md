@@ -38,7 +38,7 @@ API_URL=http://localhost:8080/api npm run test:api   # على قاعدة تجر�
 
 سير المشروع: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — فكرة المنتج: [docs/PRODUCT.md](docs/PRODUCT.md)
 
-دليل المطوّر: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — المساهمة: [CONTRIBUTING.md](CONTRIBUTING.md) — النشر: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — الخطة: [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md)
+دليل المطوّر: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — المساهمة: [CONTRIBUTING.md](CONTRIBUTING.md) — النشر: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — الخطة: [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md) — الترجمة: [docs/I18N.md](docs/I18N.md)
 
 ## الرخصة
 

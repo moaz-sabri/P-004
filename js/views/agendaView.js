@@ -15,7 +15,7 @@
     var S = global.StudioStore;
     var isProjMilestone = item.source === "project-delivery";
     var proj = S.getProject(item.pid);
-    var kindMeta = S.getCategoryMeta ? S.getCategoryMeta(item.kind) : { label: "عام", colorClass: "tag-custom", color: "#475569" };
+    var kindMeta = S.getCategoryMeta ? S.getCategoryMeta(item.kind) : { label: I18n.t("store.005"), colorClass: "tag-custom", color: "#475569" };
 
     var tagStyle = "";
     if (kindMeta.color) {
@@ -28,25 +28,25 @@
     var blocker = S.getBlocker(item);
 
     var checkHtml = isShift
-      ? '<div class="delivery-bullet" title="دوام متكرر">' + getIconSvg("clock") + '</div>'
+      ? '<div class="delivery-bullet" title="' + I18n.t("agenda.001") + '">' + getIconSvg("clock") + '</div>'
       : isProjMilestone
-      ? '<div class="delivery-bullet" title="موعد تسليم مشروع">' + getIconSvg("flag") + '</div>'
-      : '<label class="task-checkbox-label"><input type="checkbox" class="task-checkbox" data-action="toggle-item" data-id="' + item.id + '" ' + (item.done ? "checked" : "") + ' aria-label="تحديد كمكتمل"></label>';
+      ? '<div class="delivery-bullet" title="' + I18n.t("agenda.002") + '">' + getIconSvg("flag") + '</div>'
+      : '<label class="task-checkbox-label"><input type="checkbox" class="task-checkbox" data-action="toggle-item" data-id="' + item.id + '" ' + (item.done ? "checked" : "") + ' aria-label="' + I18n.t("agenda.003") + '"></label>';
 
     var actionsHtml = isShift
       ? '<div class="task-actions">' +
-        '  <button class="task-action-btn" data-action="skip-occurrence" data-id="' + item.shiftId + '" data-date="' + item.date + '" title="تخطي هذا اليوم">تخطي</button>' +
-        '  <button class="task-action-btn" data-action="edit-item" data-id="' + item.shiftId + '" title="تعديل الدوام">' + getIconSvg("edit") + '</button>' +
-        '  <button class="task-action-btn btn-delete" data-action="delete-item" data-id="' + item.shiftId + '" title="حذف الدوام كله">' + getIconSvg("trash") + '</button>' +
+        '  <button class="task-action-btn" data-action="skip-occurrence" data-id="' + item.shiftId + '" data-date="' + item.date + '" title="' + I18n.t("agenda.004") + '">' + I18n.t("agenda.005") + '</button>' +
+        '  <button class="task-action-btn" data-action="edit-item" data-id="' + item.shiftId + '" title="' + I18n.t("agenda.006") + '">' + getIconSvg("edit") + '</button>' +
+        '  <button class="task-action-btn btn-delete" data-action="delete-item" data-id="' + item.shiftId + '" title="' + I18n.t("agenda.007") + '">' + getIconSvg("trash") + '</button>' +
         '</div>'
       : isProjMilestone
       ? '<div class="task-actions">' +
-        '  <button class="task-action-btn" data-action="edit-project-from-task" data-id="' + item.pid + '" title="تعديل المشروع">' + getIconSvg("edit") + '</button>' +
-        '  <button class="task-action-btn btn-delete" data-action="delete-project-deadline" data-id="' + item.pid + '" title="حذف موعد التسليم">' + getIconSvg("trash") + '</button>' +
+        '  <button class="task-action-btn" data-action="edit-project-from-task" data-id="' + item.pid + '" title="' + I18n.t("agenda.008") + '">' + getIconSvg("edit") + '</button>' +
+        '  <button class="task-action-btn btn-delete" data-action="delete-project-deadline" data-id="' + item.pid + '" title="' + I18n.t("events.016") + '">' + getIconSvg("trash") + '</button>' +
         '</div>'
       : '<div class="task-actions">' +
-        '  <button class="task-action-btn" data-action="edit-item" data-id="' + item.id + '" title="تعديل">' + getIconSvg("edit") + '</button>' +
-        '  <button class="task-action-btn btn-delete" data-action="delete-item" data-id="' + item.id + '" title="حذف">' + getIconSvg("trash") + '</button>' +
+        '  <button class="task-action-btn" data-action="edit-item" data-id="' + item.id + '" title="' + I18n.t("agenda.009") + '">' + getIconSvg("edit") + '</button>' +
+        '  <button class="task-action-btn btn-delete" data-action="delete-item" data-id="' + item.id + '" title="' + I18n.t("agenda.010") + '">' + getIconSvg("trash") + '</button>' +
         '</div>';
 
     // Shared rows: only the creator deletes, viewers change nothing.
@@ -64,7 +64,7 @@
     var party = item.cid ? global.StudioStore.getClient(item.cid) : null;
 
     var phoneHtml = party && party.phone
-      ? '<span class="meta-item meta-phone"><a href="tel:' + U.escapeHtml(party.phone) + '" title="اتصال">' + getIconSvg("phone") + '<span>' + U.escapeHtml(party.phone) + '</span></a></span>'
+      ? '<span class="meta-item meta-phone"><a href="tel:' + U.escapeHtml(party.phone) + '" title="' + I18n.t("agenda.011") + '">' + getIconSvg("phone") + '<span>' + U.escapeHtml(party.phone) + '</span></a></span>'
       : "";
 
     var timeHtml = item.time
@@ -73,11 +73,11 @@
 
     var projectBadge = proj
       ? '<span class="meta-item meta-project">' + U.escapeHtml(proj.name) + '</span>'
-      : '<span class="meta-item" style="color:var(--ink-muted)">بدون مشروع</span>';
+      : '<span class="meta-item" style="color:var(--ink-muted)">' + I18n.t("agenda.012") + '</span>';
 
     var stateHtml = item.cancelled
-      ? '<span class="tag">ملغى</span>'
-      : global.StudioStore.needsBooking(item) ? '<span class="tag tag-late">يجب حجزه</span>' : "";
+      ? '<span class="tag">' + I18n.t("agenda.013") + '</span>'
+      : global.StudioStore.needsBooking(item) ? '<span class="tag tag-late">' + I18n.t("agenda.014") + '</span>' : "";
 
     var whoHtml = party ? '<span class="meta-item">· ' + U.escapeHtml(party.name) + '</span>' : "";
 
@@ -88,10 +88,10 @@
       '    <div class="task-title">' + U.escapeHtml(item.title) + '</div>',
       '    <div class="task-meta">',
       stateHtml,
-      blocker ? '<span class="meta-item">بانتظار: ' + U.escapeHtml(blocker.title) + '</span>' : "",
+      blocker ? '<span class="meta-item">' + I18n.t("agenda.015") + ' ' + U.escapeHtml(blocker.title) + '</span>' : "",
       timeHtml,
       projectBadge,
-      ownerName ? '<span class="tag">من ' + U.escapeHtml(ownerName) + '</span>' : (item.shared ? '<span class="tag">مشترك</span>' : ""),
+      ownerName ? '<span class="tag">' + I18n.t("agenda.016") + ' ' + U.escapeHtml(ownerName) + '</span>' : (item.shared ? '<span class="tag">' + I18n.t("agenda.017") + '</span>' : ""),
       whoHtml,
       phoneHtml,
       '    </div>',
@@ -149,7 +149,7 @@
 
     var chipsButtonsHtml = [
       '<button class="chip-btn" data-filter="all" aria-pressed="' + (activeFilter === "all") + '">',
-      '  <span>الكل</span>',
+      '  <span>' + I18n.t("store.003") + '</span>',
       '  <span class="chip-badge">' + (chipCounts.all || 0) + '</span>',
       '</button>'
     ].concat(visibleCategories.map(function (cat) {
@@ -168,24 +168,24 @@
 
     var chipsHtml = [
       '<div class="chips-bar-container">',
-      '  <div class="chips-wrapper" role="toolbar" aria-label="تصنيفات المهام">',
+      '  <div class="chips-wrapper" role="toolbar" aria-label="' + I18n.t("agenda.018") + '">',
       chipsButtonsHtml,
       '  </div>',
-      '  <button class="chip-manage-btn" id="openCategoryManagerBtn" title="إدارة وإضافة الأقسام والتصنيفات" aria-label="إدارة التصنيفات">',
+      '  <button class="chip-manage-btn" id="openCategoryManagerBtn" title="' + I18n.t("agenda.019") + '" aria-label="' + I18n.t("agenda.020") + '">',
       '    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
-      '    <span>إدارة الأقسام</span>',
+      '    <span>' + I18n.t("agenda.021") + '</span>',
       '  </button>',
-      '  <button class="chip-manage-btn" data-action="clear-agenda-filters" title="إظهار كل المهام وإلغاء البحث">مسح التصفية</button>',
+      '  <button class="chip-manage-btn" data-action="clear-agenda-filters" title="' + I18n.t("agenda.022") + '">' + I18n.t("agenda.023") + '</button>',
       '</div>',
       '<form class="quick-add-bar" id="quickAddForm" autocomplete="off">',
-      '  <span class="quick-add-icon" title="إضافة سريعة">',
+      '  <span class="quick-add-icon" title="' + I18n.t("agenda.024") + '">',
       '    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
       '  </span>',
-      '  <input type="text" id="quickAddInput" class="quick-add-input" placeholder="إضافة سريعة... اكتب المهمة واضغط Enter مباشرة" required>',
-      '  <select id="quickAddKind" class="quick-add-select" aria-label="نوع المهمة">',
+      '  <input type="text" id="quickAddInput" class="quick-add-input" placeholder="' + I18n.t("agenda.025") + '" required>',
+      '  <select id="quickAddKind" class="quick-add-select" aria-label="' + I18n.t("agenda.026") + '">',
       quickAddOptionsHtml,
       '  </select>',
-      '  <button type="submit" class="quick-add-submit"><span>إضافة</span></button>',
+      '  <button type="submit" class="quick-add-submit"><span>' + I18n.t("agenda.027") + '</span></button>',
       '</form>'
     ].join("");
 
@@ -196,10 +196,10 @@
       topToolbarHtml += [
         '<div class="online-auth-notice">',
         '  <div class="online-auth-notice-text">',
-        '    <strong>بدون حساب:</strong> بياناتك على هذا الجهاز فقط.',
+        '    <strong>' + I18n.t("agenda.028") + '</strong> ' + I18n.t("agenda.029"),
         '  </div>',
         '  <div class="online-auth-notice-actions">',
-        '    <button class="btn btn-sm" id="agendaAuthPromptBtn">تسجيل الدخول / إنشاء حساب</button>',
+        '    <button class="btn btn-sm" id="agendaAuthPromptBtn">' + I18n.t("agenda.030") + '</button>',
         '  </div>',
         '</div>'
       ].join("");
@@ -209,18 +209,18 @@
 
     if (allItems.length === 0 && bookingItems.length === 0) {
       var isSearch = searchQuery.trim() || activeFilter !== "all" || (CW && CW.filterByWeek);
-      var emptyMsg = "الأجندة فارغة حالياً";
+      var emptyMsg = I18n.t("agenda.031");
       if (CW && CW.filterByWeek) {
-        emptyMsg = "لا توجد مهام أو مواعيد في الأسبوع " + (weekInfo ? weekInfo.weekNumber : "");
+        emptyMsg = I18n.t("agenda.032") + " " + (weekInfo ? weekInfo.weekNumber : "");
       } else if (searchQuery.trim() || activeFilter !== "all") {
-        emptyMsg = "لا توجد نتائج مطابقة";
+        emptyMsg = I18n.t("agenda.033");
       }
 
       return topToolbarHtml + [
         '<div class="empty-state">',
         '  <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
         '  <h4>' + emptyMsg + '</h4>',
-        '  <p>' + (isSearch ? "جرّب تغيير عبارة البحث، اختيار تصنيف آخر، أو الانتقال لأسبوع مختلف." : "ابدأ بإضافة أول مهمة أو موعد من الشريط أعلاه.") + '</p>',
+        '  <p>' + (isSearch ? I18n.t("agenda.034") : I18n.t("agenda.035")) + '</p>',
         '</div>'
       ].join("");
     }
@@ -242,14 +242,14 @@
 
     if (bookingItems.length > 0) {
       output += '<section class="agenda-section">' +
-        '<h3 class="agenda-group-title"><span>يجب حجزه</span><span class="count-badge">' + bookingItems.length + '</span></h3>' +
+        '<h3 class="agenda-group-title"><span>' + I18n.t("agenda.014") + '</span><span class="count-badge">' + bookingItems.length + '</span></h3>' +
         bookingItems.map(renderItemRow).join("") +
         '</section>';
     }
 
     if (lateItems.length > 0) {
       output += '<section class="agenda-section">' +
-        '<h3 class="agenda-group-title group-late"><span>متأخر</span><span class="count-badge">' + lateItems.length + '</span></h3>' +
+        '<h3 class="agenda-group-title group-late"><span>' + I18n.t("agenda.036") + '</span><span class="count-badge">' + lateItems.length + '</span></h3>' +
         lateItems.map(renderItemRow).join("") +
         '</section>';
     }
@@ -282,7 +282,7 @@
 
     if (doneItems.length > 0) {
       output += '<section class="agenda-section">' +
-        '<h3 class="agenda-group-title"><span>منجز وملغى</span><span class="count-badge">' + doneItems.length + '</span></h3>' +
+        '<h3 class="agenda-group-title"><span>' + I18n.t("agenda.037") + '</span><span class="count-badge">' + doneItems.length + '</span></h3>' +
         doneItems.map(renderItemRow).join("") +
         '</section>';
     }

@@ -1,1 +1,1 @@
-<a class="context-help {{ class|default('') }}" href="/guide#{{ anchor }}" title="{{ title }}" aria-label="{{ label }}"><span class="context-help-icon">؟</span><span>{{ text }}</span></a>
+<a class="context-help {{ class|default('') }}" href="/guide#{{ anchor }}" title="{{ t(title) }}" data-i18n-title="{{ title }}" aria-label="{{ t(label) }}" data-i18n-aria-label="{{ label }}"><span class="context-help-icon" data-i18n="events.014">{{ t('events.014') }}</span><span data-i18n="{{ text }}">{{ t(text) }}</span></a>

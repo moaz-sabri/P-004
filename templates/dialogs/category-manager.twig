@@ -1,35 +1,35 @@
 <dialog id="categoryManagerDialog" class="cat-manager-dialog">
   <div class="modal-header">
-    <h3>إدارة أقسام وتصنيفات المهام</h3>
-    <button class="btn-icon" data-dialog-close aria-label="إغلاق">✕</button>
+    <h3 data-i18n="dialog_category_manager.002">{{ t('dialog_category_manager.002') }}</h3>
+    <button class="btn-icon" data-dialog-close aria-label="{{ t('events.030') }}" data-i18n-aria-label="events.030">✕</button>
   </div>
 
   <!-- Add / Edit Category Form -->
   <div class="cat-form-box">
-    <div class="cat-form-title" id="catFormTitle">إضافة قسم أو تصنيف جديد</div>
+    <div class="cat-form-title" id="catFormTitle" data-i18n="categories.019">{{ t('categories.019') }}</div>
     <div class="form-group" style="margin-bottom: 10px;">
-      <label for="catNameInput" style="font-size:0.84rem;">اسم التصنيف أو القسم *</label>
-      <input type="text" id="catNameInput" class="form-control" placeholder="مثال: مشتريات خامات، أعمال جبس، استشارات..." maxlength="30" autocomplete="off">
+      <label for="catNameInput" style="font-size:0.84rem;"><span data-i18n="dialog_category_manager.006">{{ t('dialog_category_manager.006') }}</span> *</label>
+      <input type="text" id="catNameInput" class="form-control" placeholder="{{ t('dialog_category_manager.001') }}" data-i18n-placeholder="dialog_category_manager.001" maxlength="30" autocomplete="off">
     </div>
-    <div style="font-size:0.84rem; font-weight:600; color:var(--ink-secondary); margin-bottom:4px;">لون التصنيف المميز:</div>
+    <div style="font-size:0.84rem; font-weight:600; color:var(--ink-secondary); margin-bottom:4px;" data-i18n="dialog_category_manager.003">{{ t('dialog_category_manager.003') }}</div>
     <div class="cat-color-grid" id="catColorSwatches"></div>
 
     <div style="display: flex; gap: 8px; justify-content: flex-end; align-items: center;">
-      <button type="button" class="btn btn-secondary btn-sm" id="catCancelEditBtn" style="display:none;">إلغاء التعديل</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="catCancelEditBtn" style="display:none;" data-i18n="dialog_category_manager.004">{{ t('dialog_category_manager.004') }}</button>
       <button type="button" class="btn btn-sm" id="catSubmitBtn">
-        <span>إضافة التصنيف</span>
+        <span data-i18n="categories.018">{{ t('categories.018') }}</span>
       </button>
     </div>
   </div>
 
   <!-- Existing Categories List -->
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-    <h4 style="font-size: 0.92rem; font-weight:600; color:var(--ink-primary); margin:0;">الأقسام والتصنيفات المتاحة:</h4>
-    <button type="button" id="catRestoreDefaultsBtn" style="font-size:0.8rem; color:var(--ink-muted); text-decoration:underline; cursor:pointer; background:none; border:none;">استعادة الافتراضيات</button>
+    <h4 style="font-size: 0.92rem; font-weight:600; color:var(--ink-primary); margin:0;" data-i18n="dialog_category_manager.005">{{ t('dialog_category_manager.005') }}</h4>
+    <button type="button" id="catRestoreDefaultsBtn" style="font-size:0.8rem; color:var(--ink-muted); text-decoration:underline; cursor:pointer; background:none; border:none;" data-i18n="categories.033">{{ t('categories.033') }}</button>
   </div>
   <div class="cat-items-list" id="catItemsList"></div>
 
   <div class="modal-actions" style="margin-top: 18px;">
-    <button type="button" class="btn btn-secondary" data-dialog-close>إغلاق</button>
+    <button type="button" class="btn btn-secondary" data-dialog-close data-i18n="events.030">{{ t('events.030') }}</button>
   </div>
 </dialog>

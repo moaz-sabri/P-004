@@ -6,15 +6,15 @@
       <line x1="8" y1="2" x2="8" y2="6"/>
       <line x1="3" y1="10" x2="21" y2="10"/>
     </svg>
-    <span>إعدادات التقويم الأسبوعي</span>
+    <span data-i18n="setting_calendar.001">{{ t('setting_calendar.001') }}</span>
   </h3>
-  <p class="setting-card-desc">حدد اليوم الذي يبدأ به الأسبوع في الاستوديو لحساب رقم الأسبوع وتجميع مواعيد وجداول الأجندة تلقائياً.</p>
+  <p class="setting-card-desc" data-i18n="setting_calendar.002">{{ t('setting_calendar.002') }}</p>
   <div class="form-group" style="max-width: 320px; margin-bottom: 12px;">
-    <label for="settingsWeekStartSelect">بداية الأسبوع المعتمدة:</label>
+    <label for="settingsWeekStartSelect" data-i18n="setting_calendar.003">{{ t('setting_calendar.003') }}</label>
     <select id="settingsWeekStartSelect" class="form-control">
-      <option value="saturday">يوم السبت (المعتمد في الدول العربية)</option>
-      <option value="sunday">يوم الأحد (التقويم الأمريكي والشائع)</option>
-      <option value="monday">يوم الاثنين (المعيار الدولي ISO 8601)</option>
+      <option value="saturday" data-i18n="setting_calendar.004">{{ t('setting_calendar.004') }}</option>
+      <option value="sunday" data-i18n="setting_calendar.005">{{ t('setting_calendar.005') }}</option>
+      <option value="monday"><span data-i18n="setting_calendar.006">{{ t('setting_calendar.006') }}</span> ISO 8601)</option>
     </select>
   </div>
 </section>

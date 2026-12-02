@@ -5,6 +5,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/lang.php';
+
 $uri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
 $uri = preg_replace('#^/api/#', '', $uri);
 $uri = trim($uri, '/');
@@ -57,7 +59,7 @@ if ($uri === 'health' || $uri === '') {
         error_log('[Studio Planner] Health check failed: ' . $e->getMessage());
         json_response([
             'status' => 'degraded',
-            'error'  => is_production() ? 'الخدمة غير متاحة حالياً.' : 'تعذر الاتصال بقاعدة البيانات.'
+            'error'  => is_production() ? __('server.unavailable') : __('server.db_unreachable')
         ], 500);
     }
     exit;

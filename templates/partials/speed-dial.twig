@@ -1,19 +1,19 @@
 <div class="speed-dial-container" id="speedDialContainer">
-  <div class="speed-dial-menu" role="menu" aria-label="قائمة الإضافة السريعة">
+  <div class="speed-dial-menu" role="menu" aria-label="{{ t('partial_speed_dial.001') }}" data-i18n-aria-label="partial_speed_dial.001">
     <button class="speed-dial-item" data-quick-action="project">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
-      <span>مشروع جديد</span>
+      <span data-i18n="entities.018">{{ t('entities.018') }}</span>
     </button>
 
     <button class="speed-dial-item" data-quick-action="task">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
       </svg>
-      <span>مهمة أو موعد جديد</span>
+      <span data-i18n="entities.009">{{ t('entities.009') }}</span>
     </button>
   </div>
 
-  <button class="speed-dial-trigger" id="speedDialTrigger" title="قائمة الإضافة السريعة (اضغط N)" aria-label="إضافة سريعة">
+  <button class="speed-dial-trigger" id="speedDialTrigger" title="{{ t('partial_speed_dial.002') }}" data-i18n-title="partial_speed_dial.002" aria-label="{{ t('agenda.024') }}" data-i18n-aria-label="agenda.024">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
       <line x1="12" y1="5" x2="12" y2="19"/>
       <line x1="5" y1="12" x2="19" y2="12"/>

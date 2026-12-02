@@ -29,16 +29,16 @@
     var colors = (T.CATEGORY_COLORS && T.CATEGORY_COLORS.length > 0)
       ? T.CATEGORY_COLORS
       : [
-        { name: "أخضر استوديو", hex: "#1f6355" },
-        { name: "أزرق ملكي", hex: "#2563eb" },
-        { name: "سماوي حديث", hex: "#0284c7" },
-        { name: "زمردي طبيعي", hex: "#16a34a" },
-        { name: "كهرماني دافئ", hex: "#d97706" },
-        { name: "نحاسي فاخر", hex: "#966a24" },
-        { name: "بنفسجي إبداعي", hex: "#7c3aed" },
-        { name: "وردي توتي", hex: "#e11d48" },
-        { name: "مرجاني حيوي", hex: "#ea580c" },
-        { name: "رمادي داكن", hex: "#475569" }
+        { name: I18n.t("categories.001"), hex: "#1f6355" },
+        { name: I18n.t("categories.002"), hex: "#2563eb" },
+        { name: I18n.t("categories.003"), hex: "#0284c7" },
+        { name: I18n.t("categories.004"), hex: "#16a34a" },
+        { name: I18n.t("categories.005"), hex: "#d97706" },
+        { name: I18n.t("categories.006"), hex: "#966a24" },
+        { name: I18n.t("categories.007"), hex: "#7c3aed" },
+        { name: I18n.t("categories.008"), hex: "#e11d48" },
+        { name: I18n.t("categories.009"), hex: "#ea580c" },
+        { name: I18n.t("categories.010"), hex: "#475569" }
       ];
 
     var self = this;
@@ -75,7 +75,7 @@
     var allItems = S.getItems();
 
     if (categories.length === 0) {
-      listContainer.innerHTML = '<div style="text-align:center; padding:16px; color:var(--ink-muted); font-size:0.88rem;">لا توجد تصنيفات حالياً. يمكنك إضافة تصنيف جديد أعلاه.</div>';
+      listContainer.innerHTML = '<div style="text-align:center; padding:16px; color:var(--ink-muted); font-size:0.88rem;">' + I18n.t("categories.011") + '</div>';
       return;
     }
 
@@ -92,14 +92,14 @@
         '      <span style="width:8px; height:8px; border-radius:50%; background-color:' + (cat.color || "#1f6355") + ';"></span>',
         '      <span>' + U.escapeHtml(cat.label) + '</span>',
         '    </span>',
-        '    <span class="cat-task-count">' + (count > 0 ? (count + " مهام") : "لا توجد مهام") + '</span>',
+        '    <span class="cat-task-count">' + (count > 0 ? (count + " " + I18n.t("categories.012")) : I18n.t("categories.013")) + '</span>',
         '  </div>',
         '  <div class="cat-item-actions">',
-        '    <button type="button" class="task-action-btn" data-cat-action="edit" data-id="' + cat.id + '" title="تعديل التصنيف">',
+        '    <button type="button" class="task-action-btn" data-cat-action="edit" data-id="' + cat.id + '" title="' + I18n.t("categories.014") + '">',
         '      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
         '    </button>',
         isTaskDefault ? '' : [
-          '    <button type="button" class="task-action-btn btn-delete" data-cat-action="delete" data-id="' + cat.id + '" title="حذف التصنيف">',
+          '    <button type="button" class="task-action-btn btn-delete" data-cat-action="delete" data-id="' + cat.id + '" title="' + I18n.t("categories.015") + '">',
           '      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
           '    </button>'
         ].join(""),
@@ -117,7 +117,7 @@
     this.editingCategoryId = catId;
     var nameInp = document.getElementById("catNameInput");
     if (nameInp) {
-      nameInp.value = cat.label;
+      nameInp.value = cat.isDefault ? I18n.defaultLabel("category." + cat.id, cat.label) : cat.label;
       nameInp.focus();
     }
 
@@ -125,7 +125,7 @@
 
     var submitBtn = document.getElementById("catSubmitBtn");
     if (submitBtn) {
-      submitBtn.innerHTML = '<span>حفظ التعديل</span>';
+      submitBtn.innerHTML = '<span>' + I18n.t("categories.016") + '</span>';
     }
 
     var cancelBtn = document.getElementById("catCancelEditBtn");
@@ -135,7 +135,7 @@
 
     var formTitle = document.getElementById("catFormTitle");
     if (formTitle) {
-      formTitle.textContent = "تعديل التصنيف: " + cat.label;
+      formTitle.textContent = I18n.t("categories.017") + " " + cat.label;
     }
   };
 
@@ -148,7 +148,7 @@
 
     var submitBtn = document.getElementById("catSubmitBtn");
     if (submitBtn) {
-      submitBtn.innerHTML = '<span>إضافة التصنيف</span>';
+      submitBtn.innerHTML = '<span>' + I18n.t("categories.018") + '</span>';
     }
 
     var cancelBtn = document.getElementById("catCancelEditBtn");
@@ -158,7 +158,7 @@
 
     var formTitle = document.getElementById("catFormTitle");
     if (formTitle) {
-      formTitle.textContent = "إضافة قسم أو تصنيف جديد";
+      formTitle.textContent = I18n.t("categories.019");
     }
   };
 
@@ -166,7 +166,7 @@
     var nameInp = document.getElementById("catNameInput");
     var label = nameInp ? nameInp.value.trim() : "";
     if (!label) {
-      this.showToast("يرجى كتابة اسم التصنيف", "error");
+      this.showToast(I18n.t("categories.020"), "error");
       if (nameInp) nameInp.focus();
       return;
     }
@@ -176,10 +176,10 @@
 
     if (this.editingCategoryId) {
       S.updateCategory(this.editingCategoryId, { label: label, color: color });
-      this.showToast('تم تحديث تصنيف "' + label + '" بنجاح', "success");
+      this.showToast(I18n.t("categories.021") + ' "' + label + '" ' + I18n.t("categories.022"), "success");
     } else {
       S.addCategory({ label: label, color: color });
-      this.showToast('تمت إضافة تصنيف "' + label + '" بنجاح', "success");
+      this.showToast(I18n.t("categories.023") + ' "' + label + '" ' + I18n.t("categories.022"), "success");
     }
 
     this.cancelEditCategory();
@@ -195,7 +195,7 @@
     if (!cat) return;
 
     if (catId === "general") {
-      this.showToast("لا يمكن حذف التصنيف الأساسي (عام)", "error");
+      this.showToast(I18n.t("categories.024"), "error");
       return;
     }
 
@@ -203,17 +203,17 @@
     var count = S.getItems().filter(function (i) { return i.kind === catId; }).length;
 
     var message = count > 0
-      ? 'هذا التصنيف يحتوي على (' + count + ') مهمة. سيتم تحويل هذه المهام تلقائياً إلى "عام" وحذف التصنيف نهائياً. هل أنت متأكد؟'
-      : 'هل أنت متأكد من حذف تصنيف "' + cat.label + '"؟';
+      ? I18n.t("categories.025") + ' (' + count + ') ' + I18n.t("categories.026") + ' "' + I18n.t("store.005") + '" ' + I18n.t("categories.027")
+      : I18n.t("categories.028") + ' "' + cat.label + '"' + I18n.t("events.014");
 
     this.openConfirmModal({
-      title: "تأكيد حذف التصنيف",
+      title: I18n.t("categories.029"),
       message: message,
-      confirmText: "حذف التصنيف",
+      confirmText: I18n.t("categories.015"),
       onConfirm: function () {
         S.deleteCategory(catId, "general");
         self.renderCategoryList();
-        self.showToast('تم حذف تصنيف "' + cat.label + '"', "info");
+        self.showToast(I18n.t("categories.030") + ' "' + cat.label + '"', "info");
         if (global.StudioApp && typeof global.StudioApp.render === "function") {
           global.StudioApp.render();
         }
@@ -224,14 +224,14 @@
   ModalManager.prototype.resetCategoriesWithConfirm = function () {
     var self = this;
     this.openConfirmModal({
-      title: "استعادة التصنيفات الافتراضية",
-      message: "هل تريد استعادة قائمة التصنيفات الافتراضية المدمجة في النظام؟ لن يتم حذف أي من مهامك الحالية.",
-      confirmText: "استعادة الافتراضيات",
+      title: I18n.t("categories.031"),
+      message: I18n.t("categories.032"),
+      confirmText: I18n.t("categories.033"),
       onConfirm: function () {
         global.StudioStore.resetCategories();
         self.cancelEditCategory();
         self.renderCategoryList();
-        self.showToast("تمت استعادة التصنيفات الافتراضية", "success");
+        self.showToast(I18n.t("categories.034"), "success");
         if (global.StudioApp && typeof global.StudioApp.render === "function") {
           global.StudioApp.render();
         }

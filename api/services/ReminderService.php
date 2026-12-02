@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../lang.php';
+
 /** Decides what is due and records it, so each reminder is sent once. */
 final class ReminderService
 {
@@ -20,7 +22,7 @@ final class ReminderService
      *
      * @return list<array{ref: string, title: string, body: string}>
      */
-    public static function due(array $items, array $projects, array $donePhases, int $lead, DateTimeImmutable $now): array
+    public static function due(array $items, array $projects, array $donePhases, int $lead, DateTimeImmutable $now, string $lang = 'en'): array
     {
         $due = [];
         $today = $now->format('Y-m-d');
@@ -32,21 +34,21 @@ final class ReminderService
             }
             if ($item['time'] === '') {
                 if ($morning && $item['date'] === $today) {
-                    $due[] = ['ref' => "item:{$item['id']}:{$item['date']}", 'title' => $item['title'], 'body' => 'اليوم'];
+                    $due[] = ['ref' => "item:{$item['id']}:{$item['date']}", 'title' => $item['title'], 'body' => __('reminder.today', [], $lang)];
                 }
                 continue;
             }
             $time = substr($item['time'], 0, 5);
             $start = DateTimeImmutable::createFromFormat('!Y-m-d H:i', "{$item['date']} {$time}", $now->getTimezone());
             if ($start !== false && $now >= $start->modify("-{$lead} minutes") && $now < $start->modify('+10 minutes')) {
-                $day = $item['date'] === $today ? 'اليوم' : $item['date'];
-                $due[] = ['ref' => "item:{$item['id']}:{$item['date']}T{$time}", 'title' => $item['title'], 'body' => "{$day} الساعة {$time}"];
+                $day = $item['date'] === $today ? __('reminder.today', [], $lang) : $item['date'];
+                $due[] = ['ref' => "item:{$item['id']}:{$item['date']}T{$time}", 'title' => $item['title'], 'body' => __('reminder.at_time', ['day' => $day, 'time' => $time], $lang)];
             }
         }
 
         foreach ($projects as $project) {
             if ($morning && $project['due'] === $today && !in_array((int)$project['phase'], $donePhases, true)) {
-                $due[] = ['ref' => "project:{$project['id']}:{$today}", 'title' => 'تسليم: ' . $project['name'], 'body' => 'موعد التسليم اليوم'];
+                $due[] = ['ref' => "project:{$project['id']}:{$today}", 'title' => __('reminder.delivery', [], $lang) . $project['name'], 'body' => __('reminder.delivery_today', [], $lang)];
             }
         }
 
@@ -61,10 +63,12 @@ final class ReminderService
     public function collect(DateTimeImmutable $now): array
     {
         $users = [];
-        // The newest device decides the user's time zone.
-        $rows = $this->pdo->query('SELECT user_id, timezone FROM push_subscriptions ORDER BY created_at, id')->fetchAll();
+        // The newest device decides the user's time zone and language.
+        $rows = $this->pdo->query('SELECT user_id, timezone, lang FROM push_subscriptions ORDER BY created_at, id')->fetchAll();
+        $langs = array_column($rows, 'lang', 'user_id');
 
         foreach (array_column($rows, 'timezone', 'user_id') as $userId => $zone) {
+            $lang = normalize_lang($langs[$userId] ?? null);
             $userId = (int)$userId;
             $local = $now->setTimezone(new DateTimeZone($zone));
             $range = [$userId, $local->modify('-1 day')->format('Y-m-d'), $local->modify('+2 days')->format('Y-m-d')];
@@ -73,7 +77,7 @@ final class ReminderService
             $projects = $this->rows('SELECT id, name, phase, due FROM projects
                 WHERE user_id = ? AND is_deleted = 0 AND due BETWEEN ? AND ?', $range);
 
-            foreach (self::due($items, $projects, $this->donePhases($userId), $this->lead($userId), $local) as $reminder) {
+            foreach (self::due($items, $projects, $this->donePhases($userId), $this->lead($userId), $local, $lang) as $reminder) {
                 if ($this->record($userId, $reminder)) {
                     $users[$userId] = $userId;
                 }

@@ -1,4 +1,4 @@
-<nav class="view-toggle" aria-label="طريقة عرض المشاريع">
-  <a href="/projects"{% if view == 'projects' %} aria-current="page"{% endif %}>قائمة</a>
-  <a href="/kanban"{% if view == 'kanban' %} aria-current="page"{% endif %}>لوحة</a>
+<nav class="view-toggle" aria-label="{{ t('partial_view_toggle.001') }}" data-i18n-aria-label="partial_view_toggle.001">
+  <a href="/projects"{% if view == 'projects' %} aria-current="page"{% endif %} data-i18n="partial_view_toggle.002">{{ t('partial_view_toggle.002') }}</a>
+  <a href="/kanban"{% if view == 'kanban' %} aria-current="page"{% endif %} data-i18n="partial_view_toggle.003">{{ t('partial_view_toggle.003') }}</a>
 </nav>

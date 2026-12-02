@@ -185,7 +185,11 @@
       var saved = JSON.parse(localStorage.getItem(PHASES_KEY) || "null");
       if (Array.isArray(saved) && saved.length) defaults = saved;
     } catch (e) {}
-    return defaults;
+    // Built-in phases follow the interface language until the user renames them.
+    return defaults.map(function (p) {
+      if (/^(planning|preparation|execution|review|completion)$/.test(p.key)) p.label = I18n.defaultLabel("phase." + p.key, p.label);
+      return p;
+    });
   };
 
   Store.prototype.saveProjectPhases = function (phases) {
@@ -199,7 +203,7 @@
         id = nextId++;
       }
       usedIds[id] = true;
-      return { id: id, key: p.key || ("phase_" + id), label: String(p.label || "مرحلة " + (i + 1)).trim(), done: !!p.done };
+      return { id: id, key: p.key || ("phase_" + id), label: String(p.label || I18n.t("store.001") + " " + (i + 1)).trim(), done: !!p.done };
     });
     localStorage.setItem(PHASES_KEY, JSON.stringify(phases));
     syncEnqueue("setting", "projectPhases", "update", { value: JSON.stringify(phases) });
@@ -349,7 +353,7 @@
   /* ---------------------------------------------------------------- clients */
   Store.prototype.getClients = function () {
     return (this.state.clients || []).slice().sort(function (a, b) {
-      return (a.name || "").localeCompare(b.name || "", "ar");
+      return (a.name || "").localeCompare(b.name || "", I18n.lang);
     });
   };
 
@@ -570,7 +574,7 @@
       if (!this.isPhaseDone(proj.phase) && proj.due) {
         list.push({
           id: "del-" + proj.id,
-          title: "تسليم: " + proj.name,
+          title: I18n.t("store.002") + " " + proj.name,
           kind: "delivery",
           date: proj.due,
           time: "",
@@ -712,15 +716,22 @@
   };
 
   /* ---------------------------------------------------------------- categories */
+  // Built-in categories follow the interface language until the user renames them.
+  function localizeCategory(cat) {
+    if (!cat || !cat.isDefault) return cat;
+    return Object.assign({}, cat, { label: I18n.defaultLabel("category." + cat.id, cat.label) });
+  }
+
   Store.prototype.getCategories = function () {
     if (!this.state.categories || !Array.isArray(this.state.categories) || this.state.categories.length === 0) {
       this.state.categories = JSON.parse(JSON.stringify(T.DEFAULT_CATEGORIES || []));
     }
-    return this.state.categories.slice();
+    return this.state.categories.map(localizeCategory);
   };
 
   Store.prototype.getCategory = function (id) {
-    var cats = this.getCategories();
+    this.getCategories();
+    var cats = this.state.categories;
     for (var i = 0; i < cats.length; i++) {
       if (cats[i].id === id) return cats[i];
     }
@@ -729,24 +740,24 @@
 
   Store.prototype.getCategoryMeta = function (id) {
     if (id === "all") {
-      return { id: "all", label: "الكل", color: "#1f6355", colorClass: "" };
+      return { id: "all", label: I18n.t("store.003"), color: "#1f6355", colorClass: "" };
     }
     var cat = this.getCategory(id);
     if (cat) {
       return {
         id: cat.id,
-        label: cat.label,
+        label: localizeCategory(cat).label,
         color: cat.color || "#1f6355",
         colorClass: cat.colorClass || "tag-custom"
       };
     }
     if (id === "delivery") {
-      return { id: "delivery", label: "تسليم", color: "#b45309", colorClass: "tag-delivery" };
+      return { id: "delivery", label: I18n.t("store.004"), color: "#b45309", colorClass: "tag-delivery" };
     }
     return {
       id: id,
       // Another member's custom category is unknown here.
-      label: !id || /^cat_/.test(id) ? "عام" : id,
+      label: !id || /^cat_/.test(id) ? I18n.t("store.005") : id,
       color: "#1f6355",
       colorClass: "tag-task"
     };
@@ -1011,7 +1022,7 @@
     try {
       var parsed = JSON.parse(jsonString);
       if (!parsed || !Array.isArray(parsed.projects) || !Array.isArray(parsed.items)) {
-        throw new Error("تنسيق الملف غير صالح.");
+        throw new Error(I18n.t("store.006"));
       }
       // Ids and colors end up inside HTML attributes.
       var safeId = /^[A-Za-z0-9_-]{1,64}$/;
@@ -1021,7 +1032,7 @@
         return !row || !safeId.test(String(row.id)) || (row.color && !/^#[0-9a-fA-F]{3,8}$/.test(row.color));
       });
       if (unsafe) {
-        throw new Error("الملف يحتوي على معرّفات أو ألوان غير صالحة.");
+        throw new Error(I18n.t("store.007"));
       }
       this.state = {
         version: 2,

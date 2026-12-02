@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const Twig = require("twig");
+const webpack = require("webpack");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
@@ -11,6 +12,7 @@ const BUILD_REVISION = process.env.BUILD_REVISION || String(Date.now());
 
 // Source scripts must load in this dependency order (IIFE globals).
 const SCRIPTS = [
+  "./js/i18n.js",
   "./js/utils.js",
   "./js/icons.js",
   "./js/router.js",
@@ -53,6 +55,19 @@ const PAGES = fs
   .sort()
   .map((file) => path.basename(file, ".twig"));
 
+// Translations: one JSON file per language in locales/. Static HTML is rendered in English
+// and translated at runtime (js/i18n.js) to the saved or browser language.
+const LOCALES_DIR = path.resolve(__dirname, "locales");
+const loadLocales = () => Object.fromEntries(
+  fs.readdirSync(LOCALES_DIR)
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => [path.basename(file, ".json"), JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), "utf8"))])
+);
+Twig.extendFunction("t", (key) => {
+  const en = loadLocales().en || {};
+  return Object.prototype.hasOwnProperty.call(en, key) ? en[key] : key;
+});
+
 Twig.cache(false);
 const renderPage = (name) => Twig.twig({
   path: path.join(TEMPLATES_DIR, "pages", `${name}.twig`),
@@ -66,6 +81,7 @@ const watchTemplatesPlugin = {
   apply(compiler) {
     compiler.hooks.thisCompilation.tap("WatchTemplates", (compilation) => {
       compilation.contextDependencies.add(TEMPLATES_DIR);
+      compilation.contextDependencies.add(LOCALES_DIR);
     });
   },
 };
@@ -94,6 +110,7 @@ module.exports = (env, argv) => {
   const revisionSuffix = BUILD_REVISION;
 
   const plugins = [
+    new webpack.DefinePlugin({ __DAFTAR_LOCALES__: webpack.DefinePlugin.runtimeValue(() => JSON.stringify(loadLocales()), { contextDependencies: [LOCALES_DIR] }) }),
     new MiniCssExtractPlugin({
       filename: `css/[name].[contenthash:12].${revisionSuffix}.css`,
       chunkFilename: `css/[id].[contenthash:12].${revisionSuffix}.css`,

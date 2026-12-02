@@ -6,6 +6,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/lang.php';
+
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
 
@@ -80,7 +82,7 @@ function assert_production_secrets(): void {
     foreach (['DB_PASSWORD', 'DB_ROOT_PASSWORD', 'AUTH_SECRET'] as $key) {
         $value = get_env_var($key, '');
         if ($value === '' || in_array($value, $weakValues, true) || ($key === 'AUTH_SECRET' && strlen($value) < 32)) {
-            json_response(['success' => false, 'error' => 'إعدادات الأسرار غير صالحة لبيئة الإنتاج.'], 500);
+            json_response(['success' => false, 'error' => __('server.secrets_invalid')], 500);
         }
     }
 }
@@ -90,6 +92,12 @@ function ensure_schema(PDO $pdo): void {
     $exists = $pdo->query('SELECT COUNT(*) FROM information_schema.tables
         WHERE table_schema = DATABASE() AND table_name = "push_subscriptions"');
     if ((int)$exists->fetchColumn() > 0) {
+        // Columns added after the first release.
+        $hasLang = $pdo->query('SELECT COUNT(*) FROM information_schema.columns
+            WHERE table_schema = DATABASE() AND table_name = "push_subscriptions" AND column_name = "lang"');
+        if ((int)$hasLang->fetchColumn() === 0) {
+            $pdo->exec("ALTER TABLE push_subscriptions ADD COLUMN lang VARCHAR(5) NOT NULL DEFAULT 'en' AFTER timezone");
+        }
         return;
     }
 
@@ -135,7 +143,7 @@ function get_db_connection(): PDO {
         return $pdo = $connection;
     } catch (PDOException $e) {
         error_log('[Studio Planner] Database setup failed: ' . $e->getMessage());
-        json_response(['success' => false, 'error' => 'تعذر الاتصال بالخدمة حالياً. يرجى المحاولة لاحقاً.'], 500);
+        json_response(['success' => false, 'error' => __('server.unavailable_retry')], 500);
     }
 }
 
@@ -183,7 +191,7 @@ function enforce_rate_limit(string $bucket, int $limit = 10, int $windowSeconds 
 
     if ($state['count'] > $limit) {
         header('Retry-After: ' . max(1, $windowSeconds - ($now - (int)$state['started_at'])));
-        json_response(['success' => false, 'error' => 'تم تجاوز عدد المحاولات. يرجى المحاولة لاحقاً.'], 429);
+        json_response(['success' => false, 'error' => __('server.rate_limited')], 429);
     }
 }
 
@@ -196,7 +204,7 @@ function auth_secret(): string {
     $secret = get_env_var('AUTH_SECRET');
     if ($secret === '') {
         error_log('[Studio Planner] AUTH_SECRET is not set.');
-        json_response(['success' => false, 'error' => 'إعدادات الخادم غير مكتملة.'], 500);
+        json_response(['success' => false, 'error' => __('server.config_incomplete')], 500);
     }
     return $secret;
 }
@@ -305,7 +313,7 @@ function require_auth(PDO $pdo): array {
         json_response([
             'success' => false,
             'auth_required' => true,
-            'error'   => 'يجب تسجيل الدخول أولاً للعمل أونلاين والمزامنة السحابية. العمل بدون حساب متاح فقط في الوضع المحلي (أوفلاين).'
+            'error'   => __('auth.login_required_online')
         ], 401);
     }
     return $user;

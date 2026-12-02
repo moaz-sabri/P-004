@@ -22,24 +22,24 @@
       this.dom.syncStatusBtn.classList.remove("is-online", "is-offline", "is-local", "is-syncing");
       if (isSyncing) {
         this.dom.syncStatusBtn.classList.add("is-syncing");
-        if (this.dom.syncStatusText) this.dom.syncStatusText.textContent = "جاري حفظ التغييرات...";
+        if (this.dom.syncStatusText) this.dom.syncStatusText.textContent = I18n.t("account.001");
       } else if (isOnline) {
         if (!isLoggedIn) {
           this.dom.syncStatusBtn.classList.add("is-local");
-          if (this.dom.syncStatusText) this.dom.syncStatusText.textContent = pendingCount > 0 ? "متصل · محفوظ محليًا (" + pendingCount + ")" : "متصل · الحفظ محليًا";
-          this.dom.syncStatusBtn.title = "الإنترنت متاح، والمزامنة السحابية تتطلب تسجيل الدخول";
+          if (this.dom.syncStatusText) this.dom.syncStatusText.textContent = pendingCount > 0 ? I18n.t("account.002") + " (" + pendingCount + ")" : I18n.t("account.003");
+          this.dom.syncStatusBtn.title = I18n.t("account.004");
         } else {
           this.dom.syncStatusBtn.classList.add("is-online");
-          var text = pendingCount > 0 ? "مزامنة معلقة (" + pendingCount + ")" : "المزامنة فعالة";
+          var text = pendingCount > 0 ? I18n.t("account.005") + " (" + pendingCount + ")" : I18n.t("account.006");
           if (this.dom.syncStatusText) this.dom.syncStatusText.textContent = text;
-          this.dom.syncStatusBtn.title = "المزامنة السحابية والحفظ المحلي يعملان تلقائيًا";
+          this.dom.syncStatusBtn.title = I18n.t("account.007");
         }
       } else {
         this.dom.syncStatusBtn.classList.add("is-offline");
-        var offlineText = "محفوظ محليًا · بانتظار الاتصال";
+        var offlineText = I18n.t("account.008");
         if (pendingCount > 0) offlineText += " (" + pendingCount + ")";
         if (this.dom.syncStatusText) this.dom.syncStatusText.textContent = offlineText;
-        this.dom.syncStatusBtn.title = "لا يوجد اتصال حاليًا؛ ستتم المزامنة تلقائيًا عند عودته";
+        this.dom.syncStatusBtn.title = I18n.t("account.009");
       }
     }
 
@@ -60,10 +60,10 @@
     if (settingSyncStatusEl) {
       if (isOnline) {
         settingSyncStatusEl.innerHTML = isLoggedIn
-          ? '<span class="status-badge is-online">🟢 متصل ويحفظ التعديلات تلقائياً</span>'
-          : '<span class="status-badge is-offline" style="color:var(--color-brass);">🟠 الإنترنت متاح؛ البيانات محفوظة محليًا حتى تسجيل الدخول</span>';
+          ? '<span class="status-badge is-online">🟢 ' + I18n.t("account.010") + '</span>'
+          : '<span class="status-badge is-offline" style="color:var(--color-brass);">🟠 ' + I18n.t("account.011") + '</span>';
       } else {
-        settingSyncStatusEl.innerHTML = '<span class="status-badge is-offline">💻 يعمل على هذا الجهاز دون اتصال</span>';
+        settingSyncStatusEl.innerHTML = '<span class="status-badge is-offline">💻 ' + I18n.t("account.012") + '</span>';
       }
     }
     var settingPendingCountEl = document.getElementById("settingPendingCount");
@@ -77,16 +77,16 @@
       if (user && (user.name || user.username)) {
         this.dom.userProfileName.textContent = user.name || user.username;
       } else {
-        this.dom.userProfileName.textContent = "تسجيل الدخول";
+        this.dom.userProfileName.textContent = I18n.t("account.013");
       }
     }
 
     var settingUserNameEl = document.getElementById("settingUserName");
     if (settingUserNameEl) {
       if (user) {
-        settingUserNameEl.textContent = (user.name || user.username) + " (" + (user.role === "admin" ? "مدير" : "مستخدم") + ")";
+        settingUserNameEl.textContent = (user.name || user.username) + " (" + (user.role === "admin" ? I18n.t("account.014") : I18n.t("account.015")) + ")";
       } else {
-        settingUserNameEl.textContent = "غير مسجل دخول (حساب محلي)";
+        settingUserNameEl.textContent = I18n.t("account.016");
       }
     }
 
@@ -106,9 +106,9 @@
         existing = document.createElement("section");
         existing.id = "adminUsersPanel";
         existing.className = "setting-card";
-        existing.innerHTML = '<h3 class="setting-card-title">👥 إدارة المستخدمين والصلاحيات</h3>' +
-          '<p class="setting-card-desc">هذه اللوحة متاحة للمدير فقط. يمكنك تغيير دور المستخدم مع الحفاظ على عزل بيانات كل حساب.</p>' +
-          '<div id="adminUsersStatus" class="setting-status-box">جاري تحميل المستخدمين...</div>';
+        existing.innerHTML = '<h3 class="setting-card-title">👥 ' + I18n.t("account.017") + '</h3>' +
+          '<p class="setting-card-desc">' + I18n.t("account.018") + '</p>' +
+          '<div id="adminUsersStatus" class="setting-status-box">' + I18n.t("account.019") + '</div>';
         grid.appendChild(existing);
       }
       this.loadAdminUsers();
@@ -125,10 +125,10 @@
       ? U.safeFetchJson("/api/auth/list_users", { headers: { "Authorization": "Bearer " + Auth.getToken() } })
       : fetch("/api/auth/list_users", { headers: { "Authorization": "Bearer " + Auth.getToken() } }).then(function (r) { return r.json(); });
     fetcher.then(function (data) {
-      if (!data || !data.success) throw new Error((data && data.error) || "تعذر تحميل المستخدمين");
+      if (!data || !data.success) throw new Error((data && data.error) || I18n.t("account.020"));
       var roles = [
-        ["admin", "مدير"], ["manager", "مدير مشاريع"], ["editor", "محرر"],
-        ["viewer", "مشاهد"], ["user", "مستخدم"]
+        ["admin", I18n.t("account.014")], ["manager", I18n.t("account.021")], ["editor", I18n.t("account.022")],
+        ["viewer", I18n.t("account.023")], ["user", I18n.t("account.015")]
       ];
       status.innerHTML = data.users.map(function (item) {
         var options = roles.map(function (role) {
@@ -137,14 +137,14 @@
         return '<div class="admin-user-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">' +
           '<span><strong>' + U.escapeHtml(item.name || item.username) + '</strong><small style="display:block;color:var(--ink-muted);">' + U.escapeHtml(item.username) + '</small></span>' +
           '<select class="form-control admin-role-select" data-user-id="' + item.id + '" style="max-width:170px;">' + options + '</select></div>';
-      }).join("") || '<span style="color:var(--ink-muted);">لا يوجد مستخدمون.</span>';
+      }).join("") || '<span style="color:var(--ink-muted);">' + I18n.t("account.024") + '</span>';
       status.querySelectorAll(".admin-role-select").forEach(function (select) {
         select.addEventListener("change", function () {
           self.updateUserRole(select);
         });
       });
     }).catch(function (error) {
-      status.textContent = error.message || "تعذر تحميل المستخدمين";
+      status.textContent = error.message || I18n.t("account.020");
     });
   };
 
@@ -164,12 +164,12 @@
     };
     var fetcher = U && U.safeFetchJson ? U.safeFetchJson("/api/auth/update_role", options) : fetch("/api/auth/update_role", options).then(function (r) { return r.json(); });
     fetcher.then(function (data) {
-      if (!data || !data.success) throw new Error((data && data.error) || "تعذر تحديث الدور");
+      if (!data || !data.success) throw new Error((data && data.error) || I18n.t("account.025"));
       select.setAttribute("data-previous", select.value);
-      if (M && M.showToast) M.showToast("تم تحديث صلاحية المستخدم بنجاح", "success");
+      if (M && M.showToast) M.showToast(I18n.t("account.026"), "success");
     }).catch(function (error) {
       select.value = previous;
-      if (M && M.showToast) M.showToast(error.message || "تعذر تحديث الدور", "error");
+      if (M && M.showToast) M.showToast(error.message || I18n.t("account.025"), "error");
     }).finally(function () {
       select.disabled = false;
       self.loadAdminUsers();

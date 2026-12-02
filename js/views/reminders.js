@@ -3,7 +3,7 @@
   "use strict";
 
   var U = global.StudioUtils;
-  var LEADS = [[15, "ربع ساعة"], [30, "نصف ساعة"], [60, "ساعة"], [120, "ساعتين"], [1440, "يوم"]];
+  var LEADS = [[15, I18n.t("reminders.001")], [30, I18n.t("reminders.002")], [60, I18n.t("reminders.003")], [120, I18n.t("reminders.004")], [1440, I18n.t("reminders.016")]];
 
   function supported() {
     return window.isSecureContext && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -22,7 +22,7 @@
       options.body = JSON.stringify(body);
     }
     return U.safeFetchJson("/api/push", options).then(function (data) {
-      if (!data || !data.success) throw new Error((data && data.error) || "تعذر تنفيذ الطلب");
+      if (!data || !data.success) throw new Error((data && data.error) || I18n.t("family.004"));
       return data;
     });
   }
@@ -40,7 +40,7 @@
 
   function enable() {
     return Notification.requestPermission().then(function (permission) {
-      if (permission !== "granted") throw new Error("اسمح بالإشعارات من إعدادات المتصفح");
+      if (permission !== "granted") throw new Error(I18n.t("reminders.005"));
       return Promise.all([request(), navigator.serviceWorker.ready]);
     }).then(function (results) {
       var manager = results[1].pushManager;
@@ -90,10 +90,10 @@
   }
 
   function run(action) {
-    if (action === "enable") return enable().then(function () { toast("فُعّلت التذكيرات على هذا الجهاز", "success"); });
-    if (action === "disable") return disable().then(function () { toast("أُوقفت التذكيرات على هذا الجهاز", "info"); });
+    if (action === "enable") return enable().then(function () { toast(I18n.t("reminders.006"), "success"); });
+    if (action === "disable") return disable().then(function () { toast(I18n.t("reminders.007"), "info"); });
     return request({ action: "test" }).then(function (data) {
-      toast(data.delivered ? "أُرسل تذكير تجريبي" : "لم تقبل خدمة الإشعارات الإرسال", data.delivered ? "success" : "error");
+      toast(data.delivered ? I18n.t("reminders.008") : I18n.t("reminders.009"), data.delivered ? "success" : "error");
     });
   }
 
@@ -127,8 +127,8 @@
     var anchor = document.getElementById("requestPermBtn");
     if (!anchor) return;
     var box = document.getElementById("reminderBox") || createBox(anchor.closest(".setting-card"));
-    var note = !user ? "التذكير والتطبيق مغلق يحتاج إلى حساب."
-      : !supported() ? "هذا المتصفح لا يدعم التذكير والتطبيق مغلق. يلزم HTTPS، وعلى iPhone أضف التطبيق إلى الشاشة الرئيسية أولاً." : "";
+    var note = !user ? I18n.t("reminders.010")
+      : !supported() ? I18n.t("reminders.011") : "";
     // One enable button and one test button: these replace the in-app-only pair.
     ["requestPermBtn", "testNotifBtn"].forEach(function (id) {
       var old = document.getElementById(id);
@@ -139,12 +139,12 @@
       return;
     }
     var lead = global.StudioStore.getReminderLead();
-    box.innerHTML = '<div class="family-form"><label for="reminderLead">ذكّرني قبل الموعد بـ</label>' +
+    box.innerHTML = '<div class="family-form"><label for="reminderLead">' + I18n.t("reminders.012") + '</label>' +
       '<select class="form-control" id="reminderLead">' + LEADS.map(function (pair) {
         return '<option value="' + pair[0] + '"' + (pair[0] === lead ? " selected" : "") + '>' + pair[1] + '</option>';
       }).join("") + '</select></div>' +
-      '<div class="setting-action-row">' + button("enable", "تفعيل التذكير والتطبيق مغلق", "") +
-      button("test", "تذكير تجريبي", "btn-secondary") + button("disable", "إيقاف على هذا الجهاز", "btn-secondary") + '</div>';
+      '<div class="setting-action-row">' + button("enable", I18n.t("reminders.013"), "") +
+      button("test", I18n.t("reminders.014"), "btn-secondary") + button("disable", I18n.t("reminders.015"), "btn-secondary") + '</div>';
     refresh(box);
   }
 
