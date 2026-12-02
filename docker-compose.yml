@@ -92,7 +92,7 @@ services:
       PMA_PORT: 3306
       UPLOAD_LIMIT: 64M
     ports:
-      - "${PMA_PORT:-8081}:80"
+      - "127.0.0.1:${PMA_PORT:-8081}:80"   # محلي فقط؛ لا تفتحه للشبكة
     profiles: ["tools"]
     depends_on:
       db:

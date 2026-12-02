@@ -90,7 +90,7 @@
         '    </div>',
         '    <div class="form-group">',
         '      <label for="regPassword">' + I18n.t("authgate.010") + '</label>',
-        '      <input type="password" id="regPassword" class="form-control" required autocomplete="new-password" placeholder="6 ' + I18n.t("auth.020") + '">',
+        '      <input type="password" id="regPassword" class="form-control" required autocomplete="new-password" placeholder="' + I18n.t("auth.020") + '">',
         '    </div>',
         '    <div class="auth-error-msg" id="regErrorMsg" style="display:none;"></div>',
         '    <button type="submit" class="btn btn-primary btn-block" id="regSubmitBtn">' + I18n.t("auth.021") + '</button>',

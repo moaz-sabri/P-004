@@ -296,7 +296,7 @@
           markInputError("gateRegPass", I18n.t("authgate.029"));
           return;
         }
-        if (p.length < 6) {
+        if (p.length < 10) {
           markInputError("gateRegPass", I18n.t("authgate.030"));
           return;
         }

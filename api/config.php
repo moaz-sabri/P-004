@@ -79,7 +79,8 @@ function assert_production_secrets(): void {
         'replace-with-a-different-long-random-password',
         'replace-with-at-least-32-random-characters',
     ];
-    foreach (['DB_PASSWORD', 'DB_ROOT_PASSWORD', 'AUTH_SECRET'] as $key) {
+    // DB_ROOT_PASSWORD belongs to the MySQL container only; the API never uses it.
+    foreach (['DB_PASSWORD', 'AUTH_SECRET'] as $key) {
         $value = get_env_var($key, '');
         if ($value === '' || in_array($value, $weakValues, true) || ($key === 'AUTH_SECRET' && strlen($value) < 32)) {
             json_response(['success' => false, 'error' => __('server.secrets_invalid')], 500);

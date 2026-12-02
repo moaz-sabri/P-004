@@ -1,0 +1,63 @@
+# Nginx لخادم بدون Docker. انسخه إلى /etc/nginx/sites-available/daftar ثم:
+#   ln -s /etc/nginx/sites-available/daftar /etc/nginx/sites-enabled/
+#   nginx -t && systemctl reload nginx
+#   certbot --nginx -d daftar.example.com        # يضيف HTTPS تلقائياً
+#
+# عدّل ثلاثة أشياء: server_name، مسار المشروع، ومقبس PHP-FPM (ls /run/php/).
+
+server {
+    listen 80;
+    server_name daftar.example.com;
+
+    # الجذر هو dist فقط. لا تجعله جذر المشروع أبداً: .env و api/ يجب أن يبقيا خارج الويب.
+    root /var/www/daftar/dist;
+    index index.html;
+    charset utf-8;
+
+    # خلف Cloudflare أو وسيط آخر: استعد عنوان الزائر الحقيقي، وإلا يتشارك الجميع
+    # عدّاد محاولات الدخول والتسجيل (REMOTE_ADDR سيكون عنوان الوسيط).
+    # ضع هنا عنوان/نطاقات الوسيط فقط (نطاقات Cloudflare منشورة على موقعهم)، ثم فعّل:
+    # set_real_ip_from 127.0.0.1;
+    # real_ip_header X-Forwarded-For;      # مع Cloudflare: CF-Connecting-IP
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;
+    gzip_min_length 256;
+
+    # الـ Service Worker والـ manifest لا يُخزَّنان أبداً.
+    # يجب أن يسبق قاعدة الملفات الثابتة لأن sw.js ينتهي بـ .js أيضاً.
+    location ~* ^/(sw\.js|manifest\.json)$ {
+        expires -1;
+        add_header Cache-Control "no-store, no-cache, must-revalidate, max-age=0";
+    }
+
+    # ملفات البناء تحمل رقم إصدار في اسمها، فيمكن تخزينها سنة.
+    location ~* \.(?:ico|css|js|gif|jpe?g|png|svg|woff2?|eot|ttf|otf)$ {
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    # كل طلبات /api تذهب إلى api/index.php (هو الذي يوجّه داخلياً).
+    location ~ ^/api(?:/|$) {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /var/www/daftar/api/index.php;
+        fastcgi_param SCRIPT_NAME /api/index.php;
+        # فعّله فقط إن كان TLS ينتهي عند وسيط أمامي (Cloudflare مثلاً) وليس عند هذا Nginx.
+        # بدونه لا يضع التطبيق علامة Secure على ملفات تعريف الجلسة.
+        # fastcgi_param HTTPS on;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+        fastcgi_read_timeout 180;
+    }
+
+    location / {
+        try_files $uri $uri/ $uri.html /index.html;
+    }
+
+    location ~ /\.(?!well-known).* { deny all; }
+    location ~* \.(map|bak|backup|sqlite|db)$ { deny all; }
+}
