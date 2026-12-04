@@ -40,6 +40,7 @@ FLUSH PRIVILEGES;
 ```
 - **الجداول تُنشأ تلقائياً** عند أول طلب للـ API، لذلك يحتاج المستخدم صلاحية `CREATE` و `ALTER` (يمنحها `ALL` على هذه القاعدة فقط).
 - قاعدة على خادم آخر: أنشئ المستخدم بعنوان الخادم (`'daftar'@'10.0.0.5'`) وضع `DB_HOST` و `DB_PORT` المناسبين.
+- في Docker اسم خدمة القاعدة الآن `mysql-004` (كان `db`)؛ `DB_HOST` الافتراضي في `docker-compose.yml` محدَّث تبعاً لذلك.
 - لا تستورد `init.sql` يدوياً بشكله الكامل: يحتوي `CREATE DATABASE studio_planner` و `USE`. إن أردت الاستيراد اليدوي:
   ```bash
   grep -viE '^(CREATE DATABASE|USE) ' docker/mysql/init.sql | mysql -u daftar -p daftar
@@ -194,7 +195,7 @@ cp .env.example .env     # APP_ENV=production وغيّر كل كلمات الم�
 npm ci && npm run build
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 ```
-- خدمة `cron` ترسل التذكيرات كل دقيقة: `docker compose logs cron`.
+- خدمة `cron-004` ترسل التذكيرات كل دقيقة: `docker compose logs cron-004`.
 - phpMyAdmin غير مفعّل في الإنتاج، ومنفذ MySQL غير منشور.
 - في Docker يُنشأ المخطط عند أول تشغيل لقاعدة فارغة؛ و`docker compose down -v` **يحذف كل البيانات**.
 - ضع Nginx أو وسيطاً يُنهي HTTPS أمام الحاوية.

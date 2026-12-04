@@ -1,21 +1,21 @@
 services:
-  web:
+  web-004:
     restart: always
-  php:
-    restart: always
-    environment:
-      APP_ENV: production
-    read_only: true
-    tmpfs:
-      - /tmp
-  cron:
+  app-004:
     restart: always
     environment:
       APP_ENV: production
     read_only: true
     tmpfs:
       - /tmp
-  db:
+  cron-004:
+    restart: always
+    environment:
+      APP_ENV: production
+    read_only: true
+    tmpfs:
+      - /tmp
+  mysql-004:
     restart: always
 
 # phpMyAdmin is intentionally not enabled in the production composition.

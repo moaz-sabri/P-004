@@ -3,7 +3,7 @@
 # الاستعمال من مجلد المشروع على الخادم:  sudo bash deploy/check-schema.sh [اسم-القاعدة] [مسار-init.sql]
 # يحتاج عميل mysql على الجهاز الذي يشغّله وصلاحية إنشاء قواعد. لتغيير طريقة الاتصال عرّف MYSQL:
 #   MYSQL="mysql -h 10.0.0.5 -u admin -p" bash deploy/check-schema.sh daftar          # خادم بعيد
-#   MYSQL="docker compose exec -T db mysql -uroot -pROOT_PASS" bash deploy/check-schema.sh studio_planner   # Docker
+#   MYSQL="docker compose exec -T mysql-004 mysql -uroot -pROOT_PASS" bash deploy/check-schema.sh studio_planner   # Docker
 # يُنشئ قاعدة مرجعية مؤقتة باسم <القاعدة>_ref ويحذفها عند الانتهاء. لا يلمس القاعدة الحية.
 set -euo pipefail
 MYSQL="${MYSQL:-mysql}"

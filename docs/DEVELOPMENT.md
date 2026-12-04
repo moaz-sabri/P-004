@@ -19,7 +19,7 @@ docker compose up -d --build
 ## العمل اليومي
 ```bash
 npm run dev               # يعيد بناء dist/ عند كل تعديل، ثم حدّث المتصفح
-docker compose logs -f php
+docker compose logs -f app-004
 ```
 - phpMyAdmin (اختياري): `docker compose --profile tools up -d` ثم http://localhost:8081. الدخول بـ `root` و`DB_ROOT_PASSWORD`، أو بـ `DB_USER` و`DB_PASSWORD`.
 - الـ Service Worker يخزّن الملفات: فعّل «Update on reload» في أدوات المطوّر.
