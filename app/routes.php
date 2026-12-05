@@ -5,8 +5,11 @@ declare(strict_types=1);
 use App\Controllers\{AuthController, HealthController, PageController, PushController, SpaceController, SyncController};
 use App\Core\{Request, Response, Router};
 use App\Middleware\{Localize, RequireAuth};
+use App\Services\SchemaService;
 
 return static function (Router $r): void {
+    (new SchemaService())->ensure();   // creates/updates tables on the first request after an upload (no SSH needed)
+
     $r->notFound(fn (Request $req): Response => $req->wantsJson()
         ? Response::error('not_found', '', 404)
         : Response::view('pages/error', ['status' => 404, 'code' => 'not_found'], 404));
