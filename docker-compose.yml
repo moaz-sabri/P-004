@@ -28,7 +28,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
     volumes: ["p004-mysql-data:/var/lib/mysql", "./docker/mysql/my.cnf:/etc/mysql/conf.d/app.cnf:ro"]
-    healthcheck: { test: ["CMD-SHELL", "mysqladmin ping -h localhost -p\$\$MYSQL_ROOT_PASSWORD --silent"], interval: 5s, retries: 30 }
+    healthcheck: { test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD --silent"], interval: 5s, retries: 30 }
     networks: [p004-network]
   phpmyadmin-004:
     image: phpmyadmin:5
