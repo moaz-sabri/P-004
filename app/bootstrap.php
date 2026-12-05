@@ -1,0 +1,13 @@
+<?php
+// Loads the environment and boots the shared services (Foundation full-stack).
+declare(strict_types=1);
+
+use App\Core\{Database, Env, Lang};
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+Env::load(base_path('.env'));
+date_default_timezone_set((string) env('APP_TIMEZONE', 'UTC'));
+ini_set('display_errors', env('APP_DEBUG', 'false') === 'true' ? '1' : '0');
+Database::boot();
+Lang::set(Lang::default());

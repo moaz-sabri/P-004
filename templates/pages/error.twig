@@ -1,0 +1,15 @@
+{% extends 'layouts/base.twig' %}
+
+{% set page = 'error' %}
+{% set title = 'app.title' %}
+{% set description = 'app.title' %}
+
+{% block body %}
+{% set activeTab = '' %}
+{% include 'partials/header.twig' %}
+<main class="container py-5 text-center">
+  <p class="display-4 fw-bold mb-2">{{ status }}</p>
+  <p class="text-body-secondary mb-4">{{ t('error.' ~ code) }}</p>
+  <a class="btn btn-primary" href="/" data-i18n="guide.008">{{ t('guide.008') }}</a>
+</main>
+{% endblock %}

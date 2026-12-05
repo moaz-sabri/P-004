@@ -12,7 +12,7 @@
   {% include 'partials/help-link.twig' with { anchor: 'projects-workflow', title: 'kanban.024', label: 'kanban.025', text: 'kanban.026' } %}
   <div class="toolbar-row">
     {% include 'partials/search.twig' with { placeholder: 'kanban.027' } %}
-    <button class="btn" id="newProjectTopBtn" onclick="StudioModalView.openProjectModal()">
+    <button class="btn btn-primary" id="newProjectTopBtn" data-run="StudioModalView.openProjectModal">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
       </svg>

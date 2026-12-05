@@ -1,18 +1,16 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
+<!doctype html>
+<html lang="{{ lang() }}" dir="{{ dir() }}" data-bs-theme="light">
 <head>
-  <script>(function(){try{var l=localStorage.getItem("daftar.lang");if(!l){var n=(navigator.languages||[navigator.language||""]);for(var i=0;i<n.length;i++){var c=String(n[i]).slice(0,2).toLowerCase();if(c==="ar"||c==="de"||c==="en"){l=c;break;}}}if(l==="ar"){document.documentElement.lang="ar";document.documentElement.dir="rtl";}else if(l==="de"){document.documentElement.lang="de";}}catch(e){}})();</script>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f766e">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="{{ t('pwa.003') }}" data-i18n-content="pwa.003">
+  <meta name="theme-color" content="#111111">
   <meta name="description" content="{{ t(description) }}" data-i18n-content="{{ description }}">
-  <title>{{ t(title) }} | {{ t('pwa.003') }}</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>{{ t(title) }} · {{ t('app.title') }}</title>
+  <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ asset('icons/icon.svg') }}">
+  <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
+  <link id="app-css" rel="stylesheet" href="{{ asset(dir() == 'rtl' ? 'assets/app.rtl.css' : 'assets/app.css') }}">
+  <script type="module" src="{{ asset('assets/app.js') }}"></script>
 </head>
 <body data-page="{{ page }}" data-i18n-doc-title="{{ title }}">
 {% block body %}{% endblock %}

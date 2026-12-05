@@ -1,4 +1,4 @@
-<dialog id="clientDialog">
+<dialog id="clientDialog" class="app-dialog">
   <div class="modal-header">
     <h3 id="clientModalTitle" data-i18n="clients.021">{{ t('clients.021') }}</h3>
     <button class="btn-icon" data-dialog-close aria-label="{{ t('events.030') }}" data-i18n-aria-label="events.030">✕</button>
@@ -19,8 +19,8 @@
       </div>
     </div>
     <div class="modal-actions">
-      <button type="button" class="btn btn-secondary" data-dialog-close data-i18n="events.034">{{ t('events.034') }}</button>
-      <button type="button" class="btn" onclick="StudioModalView.saveClient()" data-i18n="dialog_client.004">{{ t('dialog_client.004') }}</button>
+      <button type="button" class="btn btn-outline-secondary" data-dialog-close data-i18n="events.034">{{ t('events.034') }}</button>
+      <button type="button" class="btn btn-primary" data-run="StudioModalView.saveClient" data-i18n="dialog_client.004">{{ t('dialog_client.004') }}</button>
     </div>
   </form>
 </dialog>

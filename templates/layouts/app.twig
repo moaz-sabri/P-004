@@ -1,10 +1,14 @@
 {% extends 'layouts/base.twig' %}
 
 {% block body %}
-<main class="app-container">
-  {% include 'partials/header.twig' %}
-  <div id="authGateContainer" style="display:none;"></div>
-  {% include 'partials/nav.twig' %}
+{% include 'partials/header.twig' %}
+<main class="container app-container py-3">
+  <div id="authGateContainer" style="display:none"></div>
+  <div class="page-head">
+    <h1 class="h4" data-i18n="{{ heading }}">{{ t(heading) }}</h1>
+    <span class="brand-date" id="todayDate"></span>
+  </div>
+  <div class="stats-container" id="statsContainer"></div>
   {% block content %}{% endblock %}
 </main>
 

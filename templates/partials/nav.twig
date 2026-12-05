@@ -1,12 +1,12 @@
 {% set tabs = [
-  { route: 'agenda', href: './', label: 'guide.008' },
+  { route: 'agenda', href: '/', label: 'guide.008' },
   { route: 'projects', href: '/projects', label: 'entities.031' },
   { route: 'entities', href: '/entities', label: 'entities.048' },
   { route: 'settings', href: '/settings', label: 'guide.009' },
 ] %}
-<nav class="main-nav" aria-label="{{ t('partial_nav.001') }}" data-i18n-aria-label="partial_nav.001">
+<nav class="app-nav nav nav-pills flex-nowrap" aria-label="{{ t('partial_nav.001') }}" data-i18n-aria-label="partial_nav.001">
   {% for tab in tabs %}
-    <a href="{{ tab.href }}" class="nav-tab" data-route="{{ tab.route }}" aria-current="{{ tab.route == activeTab ? 'page' : 'false' }}">
+    <a href="{{ tab.href }}" class="nav-link{{ tab.route == activeTab ? ' active' }}" data-route="{{ tab.route }}"{% if tab.route == activeTab %} aria-current="page"{% endif %}>
       {% include 'icons/' ~ tab.route ~ '.twig' %}
       <span data-i18n="{{ tab.label }}">{{ t(tab.label) }}</span>
     </a>

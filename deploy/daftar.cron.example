@@ -1,4 +1,0 @@
-# /etc/cron.d/daftar — تذكيرات والتطبيق مغلق + نسخ احتياطي يومي.
-# www-data هو مستخدم PHP-FPM على Debian/Ubuntu؛ غيّره إن اختلف عندك.
-* * * * * www-data /usr/bin/php /var/www/daftar/api/bin/send_reminders.php >> /var/log/daftar-reminders.log 2>&1
-15 3 * * * root /usr/local/bin/daftar-backup.sh

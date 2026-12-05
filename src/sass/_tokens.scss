@@ -1,0 +1,61 @@
+// The planner's token names, mapped onto Foundation's one design (src/sass/foundation/_tokens.scss).
+// Monochrome: no brand color. Status (late, done, info) is told apart by weight and pattern, not hue.
+// Light and dark come from <html data-bs-theme>, like every Foundation project.
+:root, [data-bs-theme] {
+  --bg-app: transparent;
+  --bg-surface: var(--glass-strong);
+  --bg-surface-elevated: var(--glass-strong);
+  --bg-subtle: var(--soft);
+  --bg-chip: var(--soft);
+  --bg-chip-hover: var(--line);
+
+  --border-subtle: var(--line);
+  --border-line: var(--line);
+  --border-strong: var(--muted);
+
+  --ink-primary: var(--ink);
+  --ink-secondary: var(--muted);
+  --ink-muted: var(--muted);
+  --ink-inverse: var(--paper);
+
+  --accent-primary: var(--ink);
+  --accent-hover: var(--muted);
+  --accent-light: var(--soft);
+  --accent-border: var(--line);
+  --accent-ring: var(--line);
+  --accent-text: var(--paper);
+
+  --color-brass: var(--ink);
+  --color-brass-light: var(--soft);
+  --color-brass-border: var(--line);
+  --color-late: var(--ink);
+  --color-late-light: var(--soft);
+  --color-late-border: var(--ink);
+  --color-success: var(--muted);
+  --color-success-light: var(--soft);
+  --color-success-border: var(--line);
+  --color-info: var(--ink);
+  --color-info-light: var(--soft);
+  --color-info-border: var(--line);
+
+  --shadow-xs: none;
+  --shadow-sm: var(--shadow);
+  --shadow-md: var(--shadow);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-dialog: var(--shadow-lg);
+
+  --radius-xs: .4rem;
+  --radius-sm: .6rem;
+  --radius-md: var(--radius);
+  --radius-lg: 1rem;
+  --radius-xl: var(--radius-lg);
+  --radius-full: var(--radius-pill);
+
+  --font-family: var(--bs-body-font-family);
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.6;
+  --transition-fast: 150ms cubic-bezier(.4, 0, .2, 1);
+  --transition-normal: 240ms cubic-bezier(.4, 0, .2, 1);
+  --transition-smooth: 320ms cubic-bezier(.16, 1, .3, 1);
+  --touch-target-min: 44px;
+}

@@ -1,4 +1,4 @@
-<dialog id="categoryManagerDialog" class="cat-manager-dialog">
+<dialog id="categoryManagerDialog" class="app-dialog cat-manager-dialog">
   <div class="modal-header">
     <h3 data-i18n="dialog_category_manager.002">{{ t('dialog_category_manager.002') }}</h3>
     <button class="btn-icon" data-dialog-close aria-label="{{ t('events.030') }}" data-i18n-aria-label="events.030">✕</button>
@@ -15,8 +15,8 @@
     <div class="cat-color-grid" id="catColorSwatches"></div>
 
     <div style="display: flex; gap: 8px; justify-content: flex-end; align-items: center;">
-      <button type="button" class="btn btn-secondary btn-sm" id="catCancelEditBtn" style="display:none;" data-i18n="dialog_category_manager.004">{{ t('dialog_category_manager.004') }}</button>
-      <button type="button" class="btn btn-sm" id="catSubmitBtn">
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="catCancelEditBtn" style="display:none;" data-i18n="dialog_category_manager.004">{{ t('dialog_category_manager.004') }}</button>
+      <button type="button" class="btn btn-primary btn-sm" id="catSubmitBtn">
         <span data-i18n="categories.018">{{ t('categories.018') }}</span>
       </button>
     </div>
@@ -30,6 +30,6 @@
   <div class="cat-items-list" id="catItemsList"></div>
 
   <div class="modal-actions" style="margin-top: 18px;">
-    <button type="button" class="btn btn-secondary" data-dialog-close data-i18n="events.030">{{ t('events.030') }}</button>
+    <button type="button" class="btn btn-outline-secondary" data-dialog-close data-i18n="events.030">{{ t('events.030') }}</button>
   </div>
 </dialog>

@@ -5,18 +5,13 @@
 {% set description = 'guide.002' %}
 
 {% block body %}
-<main class="app-container help-container">
-  <header class="app-header help-header">
-    <div class="brand-section">
-      <div class="help-eyebrow"><span class="help-eyebrow-dot"></span> <span data-i18n="guide.001">{{ t('guide.001') }}</span></div>
-      <h1 class="brand-title" data-i18n="guide.005">{{ t('guide.005') }}</h1>
-      <p class="brand-date" data-i18n="guide.006">{{ t('guide.006') }}</p>
-    </div>
-    <div class="help-header-badge"><span data-i18n="pwa.003">{{ t('pwa.003') }}</span><small data-i18n="guide.007">{{ t('guide.007') }}</small></div>
-  </header>
-  <nav class="main-nav" aria-label="{{ t('guide.003') }}" data-i18n-aria-label="guide.003">
-    <a href="/" class="nav-tab" data-i18n="guide.008">{{ t('guide.008') }}</a><a href="/projects" class="nav-tab" data-i18n="entities.031">{{ t('entities.031') }}</a><a href="/entities" class="nav-tab" data-i18n="entities.048">{{ t('entities.048') }}</a><a href="/settings" class="nav-tab" data-i18n="guide.009">{{ t('guide.009') }}</a><a href="/guide" class="nav-tab" aria-current="true" data-i18n="guide.010">{{ t('guide.010') }}</a>
-  </nav>
+{% set activeTab = 'guide' %}
+{% include 'partials/header.twig' %}
+<main class="container app-container help-container py-3">
+  <div class="page-head">
+    <h1 class="h4" data-i18n="guide.005">{{ t('guide.005') }}</h1>
+    <span class="brand-date" data-i18n="guide.006">{{ t('guide.006') }}</span>
+  </div>
   <section class="help-hero" aria-labelledby="helpHeroTitle">
     <div class="help-hero-copy"><span class="help-kicker" data-i18n="guide.011">{{ t('guide.011') }}</span><h2 id="helpHeroTitle" data-i18n="guide.012">{{ t('guide.012') }}</h2><p data-i18n="guide.013">{{ t('guide.013') }}</p><a class="help-primary-link" href="/"><span data-i18n="guide.095">{{ t('guide.095') }}</span> <span class="dir-arrow">←</span></a></div>
     <div class="help-hero-visual" aria-hidden="true"><div class="help-hero-note"><b data-i18n="agenda.014">{{ t('agenda.014') }}</b><span data-i18n="guide.014">{{ t('guide.014') }}</span><i>!</i></div><div class="help-hero-note muted"><b data-i18n="utils.001">{{ t('utils.001') }}</b><span data-i18n="guide.015">{{ t('guide.015') }}</span><i>✓</i></div></div>

@@ -1,0 +1,36 @@
+// Entry point. The app is a set of classic modules that register themselves on globalThis
+// (StudioStore, StudioModalView …); the import order below is their dependency order.
+import "./i18n.js";
+import "./utils.js";
+import "./ui/platform.js";
+import "./ui/icons.js";
+import "./ui/router.js";
+import "./ui/templates.js";
+import "./ui/view-templates.js";
+import "./services/auth-manager.js";
+import "./services/sync-manager.js";
+import "./services/calendar-week.js";
+import "./services/store.js";
+import "./services/notification-manager.js";
+import "./ui/views/stats-view.js";
+import "./ui/views/modal/core.js";
+import "./ui/views/modal/entities.js";
+import "./ui/views/modal/system.js";
+import "./ui/views/modal/categories.js";
+import "./ui/views/modal/boot.js";
+import "./ui/views/conflict-modal.js";
+import "./ui/views/auth-modal.js";
+import "./ui/views/auth-gate-view.js";
+import "./ui/views/change-log-modal.js";
+import "./ui/views/family-panel.js";
+import "./ui/views/reminders.js";
+import "./ui/views/agenda-view.js";
+import "./ui/views/kanban-view.js";
+import "./ui/views/clients-view.js";
+import "./ui/app/core.js";
+import "./ui/app/pwa.js";
+import "./ui/app/account.js";
+import "./ui/app/render.js";
+import "./ui/app/events.js";
+import "./ui/actions.js";
+import "./ui/app/boot.js";

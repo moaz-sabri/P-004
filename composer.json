@@ -1,0 +1,30 @@
+{
+  "name": "foundation/p-004-daftar",
+  "description": "Daftar",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "ext-mbstring": "*",
+    "ext-pdo": "*",
+    "illuminate/database": "^11.0",
+    "illuminate/events": "^11.0",
+    "php": ">=8.2",
+    "twig/twig": "^3.14"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "app/"
+    },
+    "files": [
+      "app/Core/helpers.php"
+    ]
+  },
+  "scripts": {
+    "test": "php tests/php/run.php",
+    "migrate": "php bin/console migrate"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true
+  }
+}

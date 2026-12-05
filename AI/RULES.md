@@ -1,73 +1,46 @@
-# Rules for AI-assisted work on Daftar (P-004)
+<!-- Managed by Foundation (kit/common/AI/RULES.md) — identical in every project. Change it in Foundation only. -->
+# RULES — قواعد العمل (Foundation Standard v2)
 
-1. **Do not introduce a framework.** No Slim, no Eloquent, no bundler-managed
-   PHP autoloading beyond what's already there. The flat `api/index.php`
-   router and vanilla-JS `window`-registration pattern are deliberate — see
-   `docs/DEVELOPMENT.md` §"كيف يعمل" for why.
+المرجع الكامل: `MVP-Development-Foundation/STANDARD.md`. هذا الملف هو الخلاصة الملزمة.
 
-2. **Schema changes never touch a released `init.sql` table definition
-   directly for existing deployments.** Add new columns/tables to `init.sql`
-   (for fresh databases) **and** add a forward migration inside
-   `ensure_schema()` in `api/config.php` (for existing databases). Skipping
-   the second step silently breaks every deployed instance — `init.sql`
-   only runs on an empty database.
+## 1. قبل أي تعديل
+1. اقرأ `AI/PROJECT.md` ثم `foundation.json`.
+2. افهم الطبقة التي ستعدّلها قبل أن تلمسها.
+3. لا تغيّر التقنيات المعتمدة، ولا تضف مكتبة — هذه قرارات عامة تُتخذ في Foundation (`decisions/`).
 
-3. **Every DB query goes through `api/repositories/EntityRepository.php`
-   (or an equivalent repository) using PDO prepared statements.** Never
-   build a query by string-concatenating user input.
+## 2. الملفات المُدارة — لا تُعدَّل هنا
+`AI/RULES.md`, `AI/WORKFLOW.md`, `AGENTS.md`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/DEPLOYMENT.md`,
+`.editorconfig`, `.gitattributes`, `.gitignore`, `eslint.config.js`, `scripts/*.mjs` (build, serve, check),
+`src/js/foundation/**`, `src/sass/foundation/*`, `docker-compose.yml`, `docker/nginx/default.conf`, `.github/*`
+و(full-stack) `app/Core/*`, `docker/php/*`, `docker/mysql/my.cnf`.
+إن احتاج أحدها تغييراً: اقترح القرار في Foundation، ثم `node tools/sync.mjs` لكل المشاريع.
 
-4. **User-controlled text destined for `innerHTML` must pass through
-   `StudioUtils.escapeHtml`** (client) or the equivalent server-side escaping.
-   No raw interpolation of user content into HTML.
+## 3. البنية
+- الواجهة: `src/js/` بطبقات `ui → services → repositories`، و`domain/` نقي بلا I/O.
+- محركات الألعاب/المحاكاة: `src/js/engine/`.
+- **التصميم واحد لكل المشاريع**: `src/sass/app.scss` يبدأ بـ `@import "foundation/index";` ويستعمل المتغيرات فقط (`--ink`, `--paper`, `--muted`, `--line`, `--soft`). لا لوحات ألوان خاصة.
+- الواجهة تُبنى بمكوّنات `src/js/foundation/ui/` (`h`, `card`, `row`, `menu`, `toast` …) وهيكل `app-header` / `app-nav` / `page-head`.
+- الترجمة: `src/i18n/<lang>.json` فقط.
+- التوثيق بالأقسام الثابتة (STANDARD §14). لا ملفات قديمة ولا كود توافق — احذف فوراً.
+- ملفات ثابتة: `public/`. الناتج: `dist/` أو `public/assets/` — لا تُعدَّل يدوياً ولا تُرفع.
+- (full-stack) `Route → Middleware → Controller → Service → Repository → Model`:
+  - لا منطق أعمال في Controller، لا استعلام في Service، الاستعلامات في Repository عبر Eloquent.
+  - `public/` هو Document Root الوحيد، و`public/index.php` نقطة الدخول الوحيدة.
+  - ردود JSON: `{ "ok": true, "data": … }` / `{ "ok": false, "error": { "code", "message" } }`.
 
-5. **`localStorage` keys (`studio_*`) are a migration boundary.** Never
-   rename or restructure one without a compatibility path — doing so loses
-   local, unsynced user data for anyone who hasn't logged in.
+## 4. الكود
+- JavaScript ES modules فقط (لا TypeScript، لا IIFE globals جديدة).
+- PHP: `declare(strict_types=1);`، type declarations، PSR-4 (`App\` → `app/`)، PSR-12.
+- التسمية: ملفات JS/SCSS/Twig kebab-case، PHP classes PascalCase، مفاتيح التخزين `p{id}.{name}`.
+- لا نصوص واجهة داخل الكود: كل نص عبر `t("key")` ومفتاحه موجود في **كل** لغات `src/i18n/`.
+- الألوان عبر CSS variables — والوضع الداكن يعمل لكل عنصر جديد.
+- لا `innerHTML` لبيانات المستخدم بدون تهريب. لا أسرار في Git. Prepared statements / Eloquent دائماً.
 
-6. **The sync protocol's invariants are load-bearing — do not relax them:**
-   - every mutation carries an `operation_id`; duplicates are ignored
-   - conflicting edits (server copy newer, or target deleted) are surfaced
-     as **conflicts**, never silently overwritten
-   - shared-space fields that belong to the owner are rejected server-side,
-     not merely hidden client-side
-   See `docs/ARCHITECTURE.md` for the full flow.
+## 5. بعد التنفيذ
+1. `npm run check` و `npm test` و `npm run build` — يجب أن تنجح كلها.
+2. حدّث `CHANGELOG.md` والتوثيق إن تغيّر سلوك أو بنية.
+3. **لا تدّعِ نجاح شيء لم تشغّله فعلاً.**
 
-7. **Rate limiting depends on the real client IP.** Any change to how the
-   app sits behind a reverse proxy must also update `set_real_ip_from`
-   (bare-metal) or the equivalent Docker-network trust config — otherwise
-   every visitor behind that proxy shares one rate-limit bucket and the
-   whole site gets locked out together (`docs/DEPLOYMENT.md` §5 documents
-   this exact failure mode).
-
-8. **No CSP has been added yet — do not add one blindly.** The existing
-   Twig templates and JS have not been verified free of inline
-   `<script>`/`style="…"`/`onclick=`. Adding `Content-Security-Policy`
-   without that check first risks silently breaking the UI. Verify in a
-   real browser (console errors on CSP violations) before deploying one.
-
-9. **Docker service naming follows Foundation's `{service}-{project_id}`
-   convention**: `web-004` (nginx), `app-004` (PHP-FPM), `mysql-004`,
-   `cron-004`, `phpmyadmin-004` (tools profile only). `DB_HOST` default is
-   now `mysql-004`, not `db` — any new doc, script or compose override must
-   use the new names.
-
-10. **MySQL is never published externally** (no `ports:` on `mysql-004` in
-    `docker-compose.yml`). Keep it that way; use an SSH tunnel for ad-hoc
-    external DB access, as `docs/DEPLOYMENT.md` §11 already documents.
-
-11. **No default admin account exists, by design.** The first registered
-    user is promoted to admin manually via a documented SQL statement
-    (`docs/DEPLOYMENT.md` §7). Do not add a seeded admin account.
-
-12. **"Never declare success without running it."** Before calling a change
-    done: `npm test`, `npm run test:php`, and `npm run build` must all pass.
-    If the change touches the API, also run the live API test suite against
-    a throwaway/test database only — never against real user data
-    (`docs/DEVELOPMENT.md` §"الاختبارات" explicitly warns about this).
-
-13. **No PHP/Composer/Eloquent/Slim artifacts belong in this repo**, and no
-    `database/migrations/*.sql` folder should be added as a literal
-    Foundation-template exercise — this project's single-`init.sql` +
-    `ensure_schema()` approach is the deliberate, already-documented
-    migration strategy. If a future task asks to "apply Foundation
-    structure" literally here, stop and clarify with the user first.
+## 6. Docker
+- `docker compose up -d` · `docker compose down` · `docker compose logs -f`
+- الخدمات `{service}-{id}`، المنفذ `8{id}`، phpMyAdmin `9{id}`.

@@ -1,24 +1,27 @@
 {
-  "name": "daftar",
+  "name": "p-004-daftar",
   "version": "1.0.0",
-  "description": "دفتر - تطبيق Offline-First لإدارة المشاريع والمواعيد والعملاء",
+  "private": true,
+  "type": "module",
+  "description": "Daftar — offline-first planner (P-004)",
+  "license": "MIT",
   "scripts": {
-    "dev": "webpack --config webpack.config.js --mode development --watch",
-    "start": "webpack serve --config webpack.config.js --mode development",
-    "build": "webpack --config webpack.config.js --mode production",
-    "test": "node --test tests/*.test.js",
-    "test:api": "node --test tests/api.test.js",
-    "test:php": "php tests/SyncServiceTest.php && php tests/AuthTokenTest.php && php tests/AuthorizationTest.php && php tests/ReminderServiceTest.php"
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "eslint src tests scripts && node --test \"tests/**/*.test.mjs\"",
+    "lint": "eslint src tests scripts",
+    "check": "node scripts/check.mjs",
+    "test:api": "node --test tests/api.test.mjs"
   },
   "devDependencies": {
-    "copy-webpack-plugin": "^12.0.2",
-    "css-loader": "^7.1.2",
-    "html-webpack-plugin": "^5.6.3",
-    "mini-css-extract-plugin": "^2.9.2",
-    "twig": "^3.0.0",
-    "webpack": "^5.99.0",
-    "webpack-cli": "^5.1.4"
+    "bootstrap": "^5.3.3",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "rtlcss": "^4.3.0",
+    "sass": "^1.83.0"
   },
-  "license": "GPL-3.0-only",
-  "private": true
+  "engines": {
+    "node": ">=22"
+  }
 }

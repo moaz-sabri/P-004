@@ -1,4 +1,4 @@
-<dialog id="taskDialog">
+<dialog id="taskDialog" class="app-dialog">
   <div class="modal-header">
     <h3 id="taskModalTitle" data-i18n="entities.009">{{ t('entities.009') }}</h3>
     <button class="btn-icon" data-dialog-close aria-label="{{ t('events.030') }}" data-i18n-aria-label="events.030">✕</button>
@@ -90,8 +90,8 @@
     </div>
 
     <div class="modal-actions">
-      <button type="button" class="btn btn-secondary" data-dialog-close data-i18n="events.034">{{ t('events.034') }}</button>
-      <button type="submit" class="btn" data-i18n="events.035">{{ t('events.035') }}</button>
+      <button type="button" class="btn btn-outline-secondary" data-dialog-close data-i18n="events.034">{{ t('events.034') }}</button>
+      <button type="submit" class="btn btn-primary" data-i18n="events.035">{{ t('events.035') }}</button>
     </div>
   </form>
 </dialog>

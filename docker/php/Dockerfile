@@ -1,24 +1,14 @@
-FROM php:8.4-fpm-alpine
-
-# Install system dependencies and build tools
-RUN apk update && apk add --no-cache \
-    tzdata \
-    bash \
-    curl \
-    mysql-client
-
-# Install PHP extensions
-RUN docker-php-ext-install pdo pdo_mysql mysqli opcache
-
-# Configure PHP settings
-RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && \
-    sed -i 's/upload_max_filesize = 2M/upload_max_filesize = 32M/g' "$PHP_INI_DIR/php.ini" && \
-    sed -i 's/post_max_size = 8M/post_max_size = 32M/g' "$PHP_INI_DIR/php.ini" && \
-    sed -i 's/memory_limit = 128M/memory_limit = 256M/g' "$PHP_INI_DIR/php.ini" && \
-    sed -i 's/;date.timezone =/date.timezone = UTC/g' "$PHP_INI_DIR/php.ini"
-
+# Managed by Foundation (kit/full-stack/docker/php/Dockerfile) — do not edit in the project.
+FROM php:8.2-fpm-alpine
+RUN apk add --no-cache libwebp-dev libjpeg-turbo-dev libpng-dev sqlite-dev tzdata git unzip $PHPIZE_DEPS \
+ && docker-php-ext-configure gd --with-webp --with-jpeg \
+ && docker-php-ext-install -j"$(nproc)" gd pdo_mysql pdo_sqlite opcache exif \
+ && pecl install redis && docker-php-ext-enable redis \
+ && apk del $PHPIZE_DEPS
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY docker/php/php.ini /usr/local/etc/php/conf.d/app.ini
+COPY docker/php/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 WORKDIR /var/www/html
-
-EXPOSE 9000
-
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["php-fpm"]

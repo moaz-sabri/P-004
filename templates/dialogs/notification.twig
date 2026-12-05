@@ -1,4 +1,4 @@
-<dialog id="notificationDialog">
+<dialog id="notificationDialog" class="app-dialog">
   <div class="modal-header">
     <h3 data-i18n="dialog_notification.001">{{ t('dialog_notification.001') }}</h3>
     <button class="btn-icon" data-dialog-close aria-label="{{ t('events.030') }}" data-i18n-aria-label="events.030">✕</button>
@@ -8,12 +8,12 @@
 
     <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;">
 {% if compactNotifications %}
-      <button class="btn btn-secondary btn-sm" onclick="StudioNotifications.playChime()">🔊 <span data-i18n="dialog_notification.004">{{ t('dialog_notification.004') }}</span></button>
-      <button class="btn btn-secondary btn-sm" onclick="StudioNotifications.testNotification()">🔔 <span data-i18n="dialog_notification.005">{{ t('dialog_notification.005') }}</span></button>
+      <button class="btn btn-outline-secondary btn-sm" data-run="StudioNotifications.playChime">🔊 <span data-i18n="dialog_notification.004">{{ t('dialog_notification.004') }}</span></button>
+      <button class="btn btn-outline-secondary btn-sm" data-run="StudioNotifications.testNotification">🔔 <span data-i18n="dialog_notification.005">{{ t('dialog_notification.005') }}</span></button>
 {% else %}
-      <button class="btn btn-sm" id="requestPermBtn" data-i18n="dialog_notification.002">{{ t('dialog_notification.002') }}</button>
-      <button class="btn btn-secondary btn-sm" id="testChimeBtn">🔊 <span data-i18n="dialog_notification.006">{{ t('dialog_notification.006') }}</span></button>
-      <button class="btn btn-secondary btn-sm" id="testNotifBtn">🔔 <span data-i18n="dialog_notification.007">{{ t('dialog_notification.007') }}</span></button>
+      <button class="btn btn-primary btn-sm" id="requestPermBtn" data-i18n="dialog_notification.002">{{ t('dialog_notification.002') }}</button>
+      <button class="btn btn-outline-secondary btn-sm" id="testChimeBtn">🔊 <span data-i18n="dialog_notification.006">{{ t('dialog_notification.006') }}</span></button>
+      <button class="btn btn-outline-secondary btn-sm" id="testNotifBtn">🔔 <span data-i18n="dialog_notification.007">{{ t('dialog_notification.007') }}</span></button>
 {% endif %}
     </div>
 
@@ -21,6 +21,6 @@
     <div id="notifTasksList" style="max-height: 220px; overflow-y: auto;"></div>
   </div>
   <div class="modal-actions">
-    <button type="button" class="btn btn-secondary" data-dialog-close data-i18n="events.030">{{ t('events.030') }}</button>
+    <button type="button" class="btn btn-outline-secondary" data-dialog-close data-i18n="events.030">{{ t('events.030') }}</button>
   </div>
 </dialog>

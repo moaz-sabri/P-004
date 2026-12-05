@@ -1,11 +1,11 @@
-<dialog id="confirmDialog">
+<dialog id="confirmDialog" class="app-dialog">
   <div class="modal-header">
     <h3 id="confirmTitle" data-i18n="system.002">{{ t('system.002') }}</h3>
     <button class="btn-icon" data-dialog-close aria-label="{{ t('events.030') }}" data-i18n-aria-label="events.030">✕</button>
   </div>
   <p id="confirmMessage" style="color: var(--ink-secondary); margin: 12px 0 20px; line-height: 1.6;"></p>
   <div class="modal-actions">
-    <button type="button" class="btn btn-secondary" data-dialog-close data-i18n="render.001">{{ t('render.001') }}</button>
-    <button type="button" class="btn btn-danger" id="confirmActionBtn" data-i18n="dialog_confirm.001">{{ t('dialog_confirm.001') }}</button>
+    <button type="button" class="btn btn-outline-secondary" data-dialog-close data-i18n="render.001">{{ t('render.001') }}</button>
+    <button type="button" class="btn btn-outline-danger" id="confirmActionBtn" data-i18n="dialog_confirm.001">{{ t('dialog_confirm.001') }}</button>
   </div>
 </dialog>
