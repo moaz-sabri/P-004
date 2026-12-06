@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Foundation Standard 2.2.0: `npm run package` يبني زيب النشر.
 ### Changed
 - Foundation Standard 2.1.0: الخادم صار Foundation full-stack — `app/` (Controllers · Services · Repositories · Models\User) فوق `app/Core` المشترك، بدل `api/*.php`.
 - قاعدة البيانات: `database/migrations/0001_init.sql` (MySQL/SQLite)، أعمدة snake_case (`color_class`)، `updated_ms`/`server_ts` بالملّي ثانية. **القواعد القديمة لا تُرحَّل**: ابدأ بقاعدة جديدة.

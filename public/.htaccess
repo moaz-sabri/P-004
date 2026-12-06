@@ -1,4 +1,5 @@
-# Apache fallback only. On nginx use deploy/nginx.conf (in the build zip).
+# Managed by Foundation. Apache / shared hosting only (nginx ignores it: use deploy/nginx.conf from the zip).
+# Everything that is not a real file goes to index.php.
 Options -Indexes
 RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f

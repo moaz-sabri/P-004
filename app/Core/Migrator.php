@@ -35,6 +35,14 @@ final class Migrator
         return $ran;
     }
 
+    /** Call at the top of app/routes.php: a host without SSH gets its tables on the first request. */
+    public static function ensure(): void
+    {
+        if (self::pending()) {
+            self::run();
+        }
+    }
+
     /** Marks migrations as applied without running them: all of them, or only the given file names. */
     public static function baseline(?array $only = null): array
     {

@@ -48,7 +48,7 @@ for (const f of forbidden) if (existsSync(f)) fail(`legacy path must be removed 
 for (const f of await list("src")) if (/\.(ts|tsx)$/.test(f)) fail(`TypeScript is not part of the standard: ${f}`);
 
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
-for (const s of ["dev", "build", "test", "lint", "check"]) if (!pkg.scripts?.[s]) fail(`package.json: missing script "${s}"`);
+for (const s of ["dev", "build", "test", "lint", "check", "package"]) if (!pkg.scripts?.[s]) fail(`package.json: missing script "${s}"`);
 if (pkg.name !== `p-${project.id}-${project.name}`) fail(`package.json: name must be "p-${project.id}-${project.name}"`);
 for (const dep of ["webpack", "vite", "typescript", "vitest", "jest", "express"]) {
     if (pkg.dependencies?.[dep] || pkg.devDependencies?.[dep]) fail(`package.json: "${dep}" is not part of the standard`);
@@ -58,7 +58,7 @@ for (const dep of ["webpack", "vite", "typescript", "vitest", "jest", "express"]
 const ROOT = new Set(["AI", "src", "public", "scripts", "tests", "docs", "docker", "dist", "node_modules", ".github", ".git",
     "foundation.json", "package.json", "package-lock.json", "docker-compose.yml", "eslint.config.js", "AGENTS.md", "README.md",
     "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "LICENSE", ".editorconfig", ".gitattributes", ".gitignore", ".env", ".env.example",
-    "Claude outputs", "_to_delete"]);
+    "release", "Claude outputs", "_to_delete"]);
 if (fullStack) for (const f of ["app", "bin", "templates", "database", "storage", "vendor", "composer.json", "composer.lock"]) ROOT.add(f);
 for (const f of await readdir(".")) if (!ROOT.has(f)) fail(`not part of the standard layout (move or delete): ${f}`);
 const DOCS = new Set(["ARCHITECTURE.md", "DEVELOPMENT.md", "DEPLOYMENT.md", "ROADMAP.md", "USER_GUIDE.md"]);

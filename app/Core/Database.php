@@ -49,6 +49,9 @@ final class Database
             if ($path !== base_path(':memory:') && !is_dir(dirname($path))) {
                 @mkdir(dirname($path), 0750, true);
             }
+            if (!str_ends_with($path, ':memory:') && !is_file($path)) {
+                @touch($path); // Illuminate refuses a missing SQLite file (first run on a new host)
+            }
             return ['driver' => 'sqlite', 'database' => str_ends_with($path, ':memory:') ? ':memory:' : $path, 'prefix' => '', 'foreign_key_constraints' => true];
         }
         return [

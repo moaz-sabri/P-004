@@ -11,6 +11,7 @@
     "test": "eslint src tests scripts && node --test \"tests/**/*.test.mjs\"",
     "lint": "eslint src tests scripts",
     "check": "node scripts/check.mjs",
+    "package": "node scripts/build.mjs && node scripts/package.mjs",
     "test:api": "node --test tests/api.test.mjs"
   },
   "devDependencies": {

@@ -1,5 +1,5 @@
 {
-  "standard": "2.1.0",
+  "standard": "2.2.0",
   "id": "004",
   "name": "daftar",
   "title": "Daftar",
@@ -47,5 +47,11 @@
   "docker": {
     "redis": false,
     "cron": "php bin/console reminders:send"
+  },
+  "deploy": {
+    "notes": [
+      "إشعارات Web Push: فعّل allow_url_fopen وإضافة openssl، وعيّن PUSH_CONTACT=mailto:بريدك في .env.",
+      "التذكيرات: Cron كل دقيقة: * * * * * cd /مسار/الموقع && php bin/console reminders:send"
+    ]
   }
 }
