@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Core\{App, Request};
+use App\Core\{App, Request, Response};
 
 $routes = fn () => require base_path('app/routes.php');
 
@@ -17,6 +17,6 @@ return [
         assert_same(false, json_decode($res->body, true)['ok']);
     },
     'the CSP allows no inline scripts' => function (): void {
-        assert_true(str_contains(App\Core\Response::securityHeaders()['Content-Security-Policy'], "script-src 'self';"));
+        assert_true(str_contains(Response::securityHeaders()['Content-Security-Policy'], "script-src 'self';"));
     },
 ];
