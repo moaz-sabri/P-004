@@ -8,7 +8,10 @@ use App\Services\{SpaceService, SyncService};
 
 $user = function (string $name): array {
     Migrator::run();
-    $id = (new UserRepository())->create($name, $name, '', password_hash('password12345', PASSWORD_BCRYPT));
+    // Accounts come from TAM; the first one becomes admin, so tests pin the plain role.
+    $users = new UserRepository();
+    $id = $users->createFromTam('test-' . $name . '-' . bin2hex(random_bytes(3)), $name, 'user');
+    $users->setRole($id, 'user');
     return (array) (new UserRepository())->find($id);
 };
 $change = fn (string $id, string $action, array $payload, int $ts, string $op): array =>

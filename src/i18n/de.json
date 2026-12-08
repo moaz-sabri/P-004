@@ -800,5 +800,14 @@
   "upload.corrupt": "The image file is damaged.",
   "upload.write": "The image could not be saved.",
   "app.title": "Daftar",
-  "error.unavailable": "Der Server ist gerade nicht erreichbar. Deine Daten sind auf diesem Gerät sicher."
+  "error.unavailable": "Der Server ist gerade nicht erreichbar. Deine Daten sind auf diesem Gerät sicher.",
+  "auth.tam_failed": "Die Anmeldung über TAM konnte nicht abgeschlossen werden. Bitte erneut versuchen.",
+  "auth.tam_unreachable": "Der Kontodienst ist gerade nicht erreichbar. Bitte gleich erneut versuchen.",
+  "auth.accounts_disabled": "Konten sind in dieser Installation nicht aktiviert. Du kannst lokal auf deinem Gerät arbeiten.",
+  "tam.login": "Mit TAM anmelden",
+  "tam.one_account": "Ein TAM-Konto gilt für dieses und weitere Projekte. Konto anlegen und Passwort zurücksetzen auf der TAM-Seite.",
+  "tam.redirecting": "Weiterleitung zur Anmeldung…",
+  "tam.signed_in": "Angemeldet",
+  "tam.plan": "Tarif",
+  "tam.error": "Anmeldung fehlgeschlagen. Bitte erneut versuchen."
 }

@@ -1,6 +1,6 @@
 /* global I18n */
 /**
- * Studio Planner - Auth Gate View (Mandatory Login / Register on Web)
+ * Studio Planner - Auth Gate View (sign in through TAM, or continue on this device)
  * Prevents using the site online/on web without an account.
  * When authenticated, claims and associates local offline data to the registered user.
  */
@@ -10,7 +10,6 @@
 
   function AuthGateView() {
     this.container = null;
-    this.activeTab = "login"; // 'login' | 'register'
   }
 
   AuthGateView.prototype.init = function () {
@@ -100,50 +99,11 @@
         '</div>'
       ].join("") : ""),
 
-      '    <div class="auth-tabs">',
-      '      <button type="button" class="auth-tab-btn ' + (this.activeTab === "login" ? "active" : "") + '" id="gateTabLogin">',
-      '        ' + I18n.t("account.013"),
-      '      </button>',
-      '      <button type="button" class="auth-tab-btn ' + (this.activeTab === "register" ? "active" : "") + '" id="gateTabRegister">',
-      '        ' + I18n.t("authgate.008"),
-      '      </button>',
-      '    </div>',
-
       '    <div id="gateErrorBox" class="auth-error-msg" style="display:none;"></div>',
-
-      // Login Form
-      '    <form id="gateLoginForm" novalidate style="' + (this.activeTab === "login" ? "" : "display:none;") + '">',
-      '      <div class="form-group">',
-      '        <label for="gateLoginUser">' + I18n.t("authgate.009") + ' <span style="color:var(--color-late)">*</span></label>',
-      '        <input type="text" id="gateLoginUser" class="form-control" autocomplete="username" placeholder="' + I18n.t("authgate.009") + '">',
-      '      </div>',
-      '      <div class="form-group">',
-      '        <label for="gateLoginPass">' + I18n.t("authgate.010") + ' <span style="color:var(--color-late)">*</span></label>',
-      '        <input type="password" id="gateLoginPass" class="form-control" autocomplete="current-password" placeholder="••••••••">',
-      '      </div>',
-      '      <button type="submit" class="btn btn-primary btn-block" style="padding: 12px; font-size: 1rem; margin-top: 14px;" id="gateLoginSubmitBtn">',
-      '        <span>' + I18n.t("authgate.011") + '</span>',
-      '      </button>',
-      '    </form>',
-
-      // Register Form
-      '    <form id="gateRegisterForm" novalidate style="' + (this.activeTab === "register" ? "" : "display:none;") + '">',
-      '      <div class="form-group">',
-      '        <label for="gateRegName">' + I18n.t("authgate.012") + '</label>',
-      '        <input type="text" id="gateRegName" class="form-control" placeholder="' + I18n.t("authgate.013") + '">',
-      '      </div>',
-      '      <div class="form-group">',
-      '        <label for="gateRegUser">' + I18n.t("authgate.014") + ' <span style="color:var(--color-late)">*</span></label>',
-      '        <input type="text" id="gateRegUser" class="form-control" autocomplete="username" placeholder="' + I18n.t("authgate.015") + ' designer1">',
-      '      </div>',
-      '      <div class="form-group">',
-      '        <label for="gateRegPass">' + I18n.t("authgate.016") + ' <span style="color:var(--color-late)">*</span></label>',
-      '        <input type="password" id="gateRegPass" class="form-control" autocomplete="new-password" placeholder="••••••••">',
-      '      </div>',
-      '      <button type="submit" class="btn btn-primary btn-block" style="padding: 12px; font-size: 1rem; margin-top: 14px;" id="gateRegSubmitBtn">',
-      '        <span>' + I18n.t("authgate.017") + '</span>',
-      '      </button>',
-      '    </form>',
+      '    <p class="gate-guest-note">' + I18n.t("tam.one_account") + '</p>',
+      '    <button type="button" class="btn btn-primary btn-block" style="padding: 12px; font-size: 1rem; margin-top: 14px;" id="gateTamLoginBtn">',
+      '      <span>' + I18n.t("tam.login") + '</span>',
+      '    </button>',
 
       '    <button type="button" class="btn btn-outline-secondary btn-block" id="gateGuestBtn" style="margin-top: 10px;">' + I18n.t("authgate.018") + '</button>',
       '    <p class="gate-guest-note">' + I18n.t("authgate.019") + '</p>',
@@ -159,46 +119,17 @@
     var self = this;
     var Auth = global.StudioAuth;
     var M = global.StudioModalView;
-
-    var tabLogin = document.getElementById("gateTabLogin");
-    var tabReg = document.getElementById("gateTabRegister");
-    var formLogin = document.getElementById("gateLoginForm");
-    var formReg = document.getElementById("gateRegisterForm");
     var errBox = document.getElementById("gateErrorBox");
 
-    function clearInputErrors() {
-      var inputs = document.querySelectorAll("#authGateContainer .form-control");
-      inputs.forEach(function (inp) {
-        inp.style.borderColor = "";
+    var tamBtn = document.getElementById("gateTamLoginBtn");
+    if (tamBtn) {
+      tamBtn.addEventListener("click", function () {
+        tamBtn.disabled = true;
+        tamBtn.innerHTML = '<span>' + I18n.t("tam.redirecting") + '</span>';
+        Auth.startLogin();
       });
     }
 
-    function markInputError(inputId, msg) {
-      clearInputErrors();
-      var input = document.getElementById(inputId);
-      if (input) {
-        input.style.borderColor = "var(--color-late)";
-        input.focus();
-      }
-      showError(msg);
-    }
-
-    function showError(msg) {
-      if (errBox) {
-        errBox.textContent = msg;
-        errBox.style.display = "block";
-      }
-    }
-
-    function hideError() {
-      clearInputErrors();
-      if (errBox) {
-        errBox.textContent = "";
-        errBox.style.display = "none";
-      }
-    }
-
-    // PWA Install Button Handler
     var guestBtn = document.getElementById("gateGuestBtn");
     if (guestBtn) {
       guestBtn.addEventListener("click", function () {
@@ -206,121 +137,6 @@
         self.checkGate();
         if (global.StudioAppInstance) global.StudioAppInstance.render();
         if (M) M.showToast(I18n.t("authgate.020"), "info", 5000);
-      });
-    }
-
-    if (tabLogin && tabReg) {
-      tabLogin.addEventListener("click", function () {
-        self.activeTab = "login";
-        tabLogin.classList.add("active");
-        tabReg.classList.remove("active");
-        if (formLogin) formLogin.style.display = "";
-        if (formReg) formReg.style.display = "none";
-        hideError();
-      });
-
-      tabReg.addEventListener("click", function () {
-        self.activeTab = "register";
-        tabReg.classList.add("active");
-        tabLogin.classList.remove("active");
-        if (formReg) formReg.style.display = "";
-        if (formLogin) formLogin.style.display = "none";
-        hideError();
-      });
-    }
-
-    if (formLogin) {
-      formLogin.addEventListener("submit", function (e) {
-        e.preventDefault();
-        hideError();
-        var submitBtn = document.getElementById("gateLoginSubmitBtn");
-        var u = (document.getElementById("gateLoginUser").value || "").trim();
-        var p = (document.getElementById("gateLoginPass").value || "").trim();
-
-        // Friendly Input Validation
-        if (!u) {
-          markInputError("gateLoginUser", I18n.t("authgate.021"));
-          return;
-        }
-        if (!p) {
-          markInputError("gateLoginPass", I18n.t("authgate.022"));
-          return;
-        }
-
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.innerHTML = '<span>' + I18n.t("authgate.023") + '</span>';
-        }
-
-        Auth.login(u, p)
-          .then(function (res) {
-            if (M) M.showToast(I18n.t("authgate.024"), "success");
-            self.checkGate();
-            if (global.StudioAppInstance) {
-              global.StudioAppInstance.render();
-            }
-          })
-          .catch(function (err) {
-            showError(err.message || I18n.t("authgate.025"));
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.innerHTML = '<span>' + I18n.t("authgate.011") + '</span>';
-            }
-          });
-      });
-    }
-
-    if (formReg) {
-      formReg.addEventListener("submit", function (e) {
-        e.preventDefault();
-        hideError();
-        var submitBtn = document.getElementById("gateRegSubmitBtn");
-        var name = (document.getElementById("gateRegName").value || "").trim();
-        var u = (document.getElementById("gateRegUser").value || "").trim();
-        var p = (document.getElementById("gateRegPass").value || "").trim();
-
-        // Friendly Input Validation
-        if (!u) {
-          markInputError("gateRegUser", I18n.t("authgate.026"));
-          return;
-        }
-        if (u.length < 3) {
-          markInputError("gateRegUser", I18n.t("authgate.027"));
-          return;
-        }
-        if (/\s/.test(u) || !/^[a-zA-Z0-9_-]+$/.test(u)) {
-          markInputError("gateRegUser", I18n.t("authgate.028"));
-          return;
-        }
-        if (!p) {
-          markInputError("gateRegPass", I18n.t("authgate.029"));
-          return;
-        }
-        if (p.length < 10) {
-          markInputError("gateRegPass", I18n.t("authgate.030"));
-          return;
-        }
-
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.innerHTML = '<span>' + I18n.t("authgate.031") + '</span>';
-        }
-
-        Auth.register(u, p, name)
-          .then(function (res) {
-            if (M) M.showToast(I18n.t("authgate.032"), "success");
-            self.checkGate();
-            if (global.StudioAppInstance) {
-              global.StudioAppInstance.render();
-            }
-          })
-          .catch(function (err) {
-            showError(err.message || I18n.t("authgate.033"));
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.innerHTML = '<span>' + I18n.t("authgate.017") + '</span>';
-            }
-          });
       });
     }
   };

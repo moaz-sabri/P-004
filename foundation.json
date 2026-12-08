@@ -42,6 +42,10 @@
       "/entities",
       "/settings",
       "/guide"
+    ],
+    "swBypass": [
+      "/api/",
+      "/auth/"
     ]
   },
   "docker": {
@@ -53,5 +57,8 @@
       "إشعارات Web Push: فعّل allow_url_fopen وإضافة openssl، وعيّن PUSH_CONTACT=mailto:بريدك في .env.",
       "التذكيرات: Cron كل دقيقة: * * * * * cd /مسار/الموقع && php bin/console reminders:send"
     ]
-  }
+  },
+  "gitignore": [
+    "/private/"
+  ]
 }

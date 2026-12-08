@@ -20,8 +20,9 @@ return static function (Router $r): void {
         }
 
         $r->get('/api/health', [HealthController::class, 'show']);
-        $r->post('/api/auth/login', [AuthController::class, 'login']);
-        $r->post('/api/auth/register', [AuthController::class, 'register']);
+        // Accounts live in TAM: /auth/login sends the browser there, /auth/callback brings it back.
+        $r->get('/auth/login', [AuthController::class, 'login']);
+        $r->get('/auth/callback', [AuthController::class, 'callback']);
         $r->post('/api/auth/logout', [AuthController::class, 'logout']);
 
         $r->group('/api', [RequireAuth::class], function (Router $r): void {

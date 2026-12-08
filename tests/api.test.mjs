@@ -1,6 +1,8 @@
 // Runs against a live API: API_URL=http://127.0.0.1:8004/api npm run test:api
-// Use a disposable database: it creates accounts.
+// Use a disposable database: it creates accounts. Accounts live in TAM, so test accounts come from
+// `php bin/console user:test-session` (SESSION_CMD overrides how it is run).
 import assert from "node:assert/strict";
+import { execSync } from "node:child_process";
 import test from "node:test";
 
 const BASE = process.env.API_URL;
@@ -15,9 +17,10 @@ async function call(path, body, token) {
   return json.ok ? json.data : json;
 }
 
+const SESSION_CMD = process.env.SESSION_CMD || "docker compose exec -T app-004 php bin/console user:test-session";
+
 async function register() {
-  const username = "t" + Math.random().toString(36).slice(2, 12);
-  return (await call("auth/register", { username, password: "password12345" })).token;
+  return execSync(SESSION_CMD, { encoding: "utf8" }).trim().split("\n").pop();
 }
 
 let operation = 0;

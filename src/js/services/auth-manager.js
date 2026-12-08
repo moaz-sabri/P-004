@@ -1,7 +1,7 @@
 /* global I18n */
 /**
  * Studio Planner - Auth Manager
- * Manages user authentication, token storage, and session state.
+ * Manages the session. Accounts live in TAM: sign-in is a redirect (/auth/login → TAM → /auth/callback).
  * Enforces registered account requirement for online sync,
  * while allowing local-only guest work offline.
  */
@@ -99,8 +99,9 @@
   // Signed in (login or register): remember the user, claim local rows, then sync.
   AuthManager.prototype._signedIn = function (data) {
     var self = this;
-    self.token = data.token;
+    self.token = data.token || "";
     self.user = data.user;
+    self.limits = data.limits || null;
     takeOwnership(data.user);
     localStorage.setItem(USER_KEY, JSON.stringify(data.user));
     if (data.settings && data.settings.weekStartDay && global.StudioStore) {
@@ -113,16 +114,9 @@
     });
   };
 
-  AuthManager.prototype.login = function (username, password) {
-    var self = this;
-    return global.StudioUtils.api("/api/auth/login", { body: { username: username, password: password } })
-      .then(function (data) { return self._signedIn(data); });
-  };
-
-  AuthManager.prototype.register = function (username, password, name, email) {
-    var self = this;
-    return global.StudioUtils.api("/api/auth/register", { body: { username: username, password: password, name: name, email: email } })
-      .then(function (data) { return self._signedIn(data); });
+  // Accounts live in TAM: the server sends the browser to the TAM sign-in page.
+  AuthManager.prototype.startLogin = function () {
+    global.location.href = "/auth/login";
   };
 
   // Explicit sign-out: upload what is pending, then remove the account's data from this device.
@@ -154,13 +148,36 @@
     this._notify();
   };
 
+  // Back from TAM with ?auth_error=…: tell the user, then clean the URL.
+  AuthManager.prototype._reportLoginError = function () {
+    var params = new URLSearchParams(global.location.search);
+    if (!params.has("auth_error")) return;
+    var code = params.get("auth_error");
+    params.delete("auth_error");
+    var qs = params.toString();
+    global.history.replaceState(null, "", global.location.pathname + (qs ? "?" + qs : "") + global.location.hash);
+    var key = code === "accounts_disabled" ? "auth.accounts_disabled" : "tam.error";
+    var M = global.StudioModalView;
+    if (M && M.showToast) M.showToast(I18n.t(key), "error", 7000);
+    else global.alert(I18n.t(key));
+  };
+
   AuthManager.prototype.verifySession = function () {
     var self = this;
+    this._reportLoginError();
     var version = this.sessionVersion;
     return global.StudioUtils.api("/api/auth/me")
       .then(function (data) {
         if (version !== self.sessionVersion) return null;
+        var params = new URLSearchParams(global.location.search);
+        if (params.has("signed_in")) {
+          params.delete("signed_in");
+          var qs = params.toString();
+          global.history.replaceState(null, "", global.location.pathname + (qs ? "?" + qs : "") + global.location.hash);
+          return self._signedIn(data).then(function () { return data.user; });
+        }
         self.user = data.user;
+        self.limits = data.limits || null;
         takeOwnership(data.user);
         localStorage.setItem(USER_KEY, JSON.stringify(data.user));
         self._notify();

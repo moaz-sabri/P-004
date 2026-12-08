@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\{Lang, Request, Response};
+use App\Core\{HttpException, Lang, Logger, Request, Response};
 use App\Middleware\RequireAuth;
 use App\Services\AuthService;
 
@@ -13,22 +13,37 @@ final class AuthController
     {
     }
 
+    /** GET /auth/login → TAM sign-in page. */
     public function login(Request $r): Response
     {
-        RequireAuth::requireJson($r);
-        return Response::ok($this->auth->login($r->str('username', 50), (string) $r->input('password', ''), $r->ip()) + ['message' => Lang::t('auth.login_ok')]);
+        try {
+            return Response::redirect($this->auth->loginUrl());
+        } catch (HttpException $e) {
+            return Response::redirect(url('/') . '?auth_error=' . rawurlencode($e->errorCode));
+        }
     }
 
-    public function register(Request $r): Response
+    /** GET /auth/callback?code&state → back from TAM. */
+    public function callback(Request $r): Response
     {
-        RequireAuth::requireJson($r);
-        $data = $this->auth->register($r->str('username', 50), (string) $r->input('password', ''), $r->str('name', 100), $r->str('email', 100), $r->ip());
-        return Response::ok($data + ['message' => Lang::t('auth.register_ok')], 201);
+        if ($r->str('error', 50) !== '') {
+            return Response::redirect(url('/') . '?auth_error=denied');
+        }
+        try {
+            $this->auth->completeLogin($r->str('code', 200), $r->str('state', 200), $r->cookie(AuthService::STATE_COOKIE), $r->ip());
+        } catch (HttpException $e) {
+            Logger::error('TAM callback failed: ' . $e->errorCode . ' (state cookie ' . ($r->cookie(AuthService::STATE_COOKIE) === null ? 'missing' : 'present') . ')');
+            return Response::redirect(url('/') . '?auth_error=' . rawurlencode($e->errorCode));
+        } catch (\Throwable $e) {
+            Logger::error('TAM callback crashed: ' . $e->getMessage());
+            throw $e;
+        }
+        return Response::redirect(url('/') . '?signed_in=1');
     }
 
-    public function logout(): Response
+    public function logout(Request $r): Response
     {
-        $this->auth->logout();
+        $this->auth->logout($this->auth->user($r));
         return Response::ok(['message' => Lang::t('auth.logout_ok')]);
     }
 

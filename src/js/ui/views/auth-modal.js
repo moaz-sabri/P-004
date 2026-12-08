@@ -1,6 +1,6 @@
 /* global I18n */
 /**
- * Studio Planner - Auth Dialog (Login, Register & User Account)
+ * Studio Planner - Auth Dialog (sign in through TAM & user account)
  * Native <dialog> with the shared .app-dialog style.
  */
 (function (global) {
@@ -41,7 +41,7 @@
         '  <h4 class="user-profile-name">' + U.escapeHtml(user.name || user.username) + '</h4>',
         '  <div class="user-profile-meta">',
         '    <span class="user-role-badge">' + (user.role === "admin" ? I18n.t("auth.007") : I18n.t("auth.008")) + '</span>',
-        '    <span class="user-username-badge">@' + U.escapeHtml(user.username) + '</span>',
+        '    <span class="user-username-badge">' + I18n.t("tam.plan") + ': ' + U.escapeHtml(user.plan || "user") + '</span>',
         '  </div>',
         (user.email ? '  <p style="color:var(--ink-secondary); font-size:0.85rem; margin-bottom:12px;">' + U.escapeHtml(user.email) + '</p>' : ''),
         '  <div class="auth-sync-status-card">',
@@ -60,42 +60,9 @@
     } else {
       contentHtml = [
         noticeHtml,
-        '<div class="auth-tabs" role="tablist">',
-        '  <button class="auth-tab-btn active" id="tabLoginBtn" role="tab" aria-selected="true">' + I18n.t("account.013") + '</button>',
-        '  <button class="auth-tab-btn" id="tabRegisterBtn" role="tab" aria-selected="false">' + I18n.t("authgate.008") + '</button>',
-        '</div>',
         '<div class="auth-form-container">',
-        '  <!-- Login Form -->',
-        '  <form id="authLoginForm" class="auth-form">',
-        '    <div class="form-group">',
-        '      <label for="loginUsername">' + I18n.t("authgate.009") + '</label>',
-        '      <input type="text" id="loginUsername" class="form-control" required autocomplete="username" placeholder="' + I18n.t("authgate.015") + ' admin">',
-        '    </div>',
-        '    <div class="form-group">',
-        '      <label for="loginPassword">' + I18n.t("authgate.010") + '</label>',
-        '      <input type="password" id="loginPassword" class="form-control" required autocomplete="current-password" placeholder="••••••••">',
-        '    </div>',
-        '    <div class="auth-error-msg" id="loginErrorMsg" style="display:none;"></div>',
-        '    <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">' + I18n.t("auth.015") + '</button>',
-        '    <p class="auth-hint">' + I18n.t("auth.016") + ' <strong>admin</strong> / ' + I18n.t("auth.017") + ' <strong>admin123</strong></p>',
-        '  </form>',
-        '  <!-- Register Form -->',
-        '  <form id="authRegisterForm" class="auth-form" style="display:none;">',
-        '    <div class="form-group">',
-        '      <label for="regName">' + I18n.t("auth.018") + '</label>',
-        '      <input type="text" id="regName" class="form-control" placeholder="' + I18n.t("authgate.012") + '">',
-        '    </div>',
-        '    <div class="form-group">',
-        '      <label for="regUsername">' + I18n.t("authgate.009") + '</label>',
-        '      <input type="text" id="regUsername" class="form-control" required autocomplete="username" placeholder="' + I18n.t("auth.019") + '">',
-        '    </div>',
-        '    <div class="form-group">',
-        '      <label for="regPassword">' + I18n.t("authgate.010") + '</label>',
-        '      <input type="password" id="regPassword" class="form-control" required autocomplete="new-password" placeholder="' + I18n.t("auth.020") + '">',
-        '    </div>',
-        '    <div class="auth-error-msg" id="regErrorMsg" style="display:none;"></div>',
-        '    <button type="submit" class="btn btn-primary btn-block" id="regSubmitBtn">' + I18n.t("auth.021") + '</button>',
-        '  </form>',
+        '  <p class="auth-hint">' + I18n.t("tam.one_account") + '</p>',
+        '  <button type="button" class="btn btn-primary btn-block" id="authTamLoginBtn">' + I18n.t("tam.login") + '</button>',
         '</div>'
       ].join("");
     }
@@ -166,76 +133,11 @@
         });
       }
     } else {
-      var tabLoginBtn = document.getElementById("tabLoginBtn");
-      var tabRegisterBtn = document.getElementById("tabRegisterBtn");
-      var loginForm = document.getElementById("authLoginForm");
-      var regForm = document.getElementById("authRegisterForm");
-      var loginError = document.getElementById("loginErrorMsg");
-      var regError = document.getElementById("regErrorMsg");
-
-      tabLoginBtn.addEventListener("click", function () {
-        tabLoginBtn.classList.add("active");
-        tabRegisterBtn.classList.remove("active");
-        loginForm.style.display = "block";
-        regForm.style.display = "none";
-      });
-
-      tabRegisterBtn.addEventListener("click", function () {
-        tabRegisterBtn.classList.add("active");
-        tabLoginBtn.classList.remove("active");
-        regForm.style.display = "block";
-        loginForm.style.display = "none";
-      });
-
-      loginForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var u = document.getElementById("loginUsername").value.trim();
-        var p = document.getElementById("loginPassword").value;
-        var btn = document.getElementById("loginSubmitBtn");
-        btn.disabled = true;
-        btn.textContent = I18n.t("auth.027");
-        loginError.style.display = "none";
-
-        auth.login(u, p)
-          .then(function () {
-            btn.textContent = "✓ " + I18n.t("auth.028");
-            setTimeout(function () {
-              closeDialog();
-              location.reload();
-            }, 400);
-          })
-          .catch(function (err) {
-            btn.disabled = false;
-            btn.textContent = I18n.t("auth.015");
-            loginError.textContent = err.message || I18n.t("auth.029");
-            loginError.style.display = "block";
-          });
-      });
-
-      regForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var name = document.getElementById("regName").value.trim();
-        var u = document.getElementById("regUsername").value.trim();
-        var p = document.getElementById("regPassword").value;
-        var btn = document.getElementById("regSubmitBtn");
-        btn.disabled = true;
-        btn.textContent = I18n.t("auth.030");
-        regError.style.display = "none";
-
-        auth.register(u, p, name)
-          .then(function () {
-            btn.textContent = "✓ " + I18n.t("auth.031");
-            setTimeout(function () {
-              closeDialog();
-              location.reload();
-            }, 400);
-          })
-          .catch(function (err) {
-            btn.disabled = false;
-            btn.textContent = I18n.t("auth.021");
-            regError.textContent = err.message || I18n.t("auth.032");
-            regError.style.display = "block";
-          });
+      var tamBtn = document.getElementById("authTamLoginBtn");
+      tamBtn.addEventListener("click", function () {
+        tamBtn.disabled = true;
+        tamBtn.textContent = I18n.t("tam.redirecting");
+        auth.startLogin();
       });
     }
 

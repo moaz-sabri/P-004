@@ -1,8 +1,8 @@
 <?php
-// Tokens and roles. Runs with tests/php/run.php (Docker: docker compose exec app-004 composer test).
+// Session tokens, plan limits and roles. Runs with tests/php/run.php (Docker: docker compose exec app-004 composer test).
 declare(strict_types=1);
 
-use App\Services\{AccessPolicy, AuthService};
+use App\Services\{AccessPolicy, AuthService, PlanLimits};
 
 putenv('APP_KEY=test-only-secret-0123456789012345678901');
 $b64 = fn (string $s): string => rtrim(strtr(base64_encode($s), '+/', '-_'), '=');
@@ -19,10 +19,10 @@ return [
     'an expired token is rejected' => function (): void {
         assert_same(null, AuthService::verify(AuthService::token(['id' => 42], time() - 86400 * 31)));
     },
-    'usernames: letters, digits, _ . - and 3 to 50 long' => function (): void {
-        assert_true(AuthService::validUsername('سارة_1'));
-        assert_same(false, AuthService::validUsername('ab'));
-        assert_same(false, AuthService::validUsername('a b c'));
+    'plan limits: known plans map to limits, unknown plans fall back to the default' => function (): void {
+        assert_same(10, PlanLimits::limit('user', 'projects'));
+        assert_same(null, PlanLimits::limit('contributor', 'projects'));
+        assert_same(PlanLimits::for('user'), PlanLimits::for('no-such-plan'));
     },
     'roles grant what the policy says' => function (): void {
         assert_true(AccessPolicy::has(['role' => 'admin'], 'anything'));

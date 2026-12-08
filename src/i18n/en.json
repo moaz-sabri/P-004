@@ -800,5 +800,14 @@
   "upload.corrupt": "The image file is damaged.",
   "upload.write": "The image could not be saved.",
   "app.title": "Daftar",
-  "error.unavailable": "The server is unavailable right now. Your data is safe on this device."
+  "error.unavailable": "The server is unavailable right now. Your data is safe on this device.",
+  "auth.tam_failed": "Signing in through TAM could not be completed. Please try again.",
+  "auth.tam_unreachable": "The account service is unreachable right now. Try again shortly.",
+  "auth.accounts_disabled": "Accounts are not enabled on this install. You can work locally on your device.",
+  "tam.login": "Sign in with TAM",
+  "tam.one_account": "One TAM account works for this project and for others. Create an account or reset your password on the TAM page.",
+  "tam.redirecting": "Redirecting to sign-in…",
+  "tam.signed_in": "Signed in",
+  "tam.plan": "Plan",
+  "tam.error": "Could not sign in. Please try again."
 }
