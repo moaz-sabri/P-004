@@ -20,6 +20,4 @@ public/uploads/*
 !public/uploads/.htaccess
 storage/*/*
 !storage/*/.gitkeep
-
-# Private TAM client (separate repo)
 /private/

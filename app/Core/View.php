@@ -61,6 +61,7 @@ final class View
         $twig = new Environment(new FilesystemLoader(base_path('templates')), [
             'cache' => $debug ? false : base_path('storage/cache/twig'),
             'debug' => $debug,
+            'auto_reload' => true, // a template replaced by an update must never be served from the old compiled copy
             'strict_variables' => false,
             'autoescape' => 'html',
         ]);

@@ -66,7 +66,10 @@ final class Uploader
     public static function delete(?string $rel): void
     {
         if ($rel && str_starts_with($rel, 'uploads/') && !str_contains($rel, '..')) {
-            @unlink(base_path('public/' . $rel));
+            $file = base_path('public/' . $rel);
+            if (is_file($file) && !@unlink($file)) {
+                Logger::warning('Upload: cannot delete file', ['file' => $rel]);
+            }
         }
     }
 }
