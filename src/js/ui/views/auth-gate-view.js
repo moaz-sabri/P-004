@@ -99,7 +99,6 @@
         '</div>'
       ].join("") : ""),
 
-      '    <div id="gateErrorBox" class="auth-error-msg" style="display:none;"></div>',
       '    <p class="gate-guest-note">' + I18n.t("tam.one_account") + '</p>',
       '    <button type="button" class="btn btn-primary btn-block" style="padding: 12px; font-size: 1rem; margin-top: 14px;" id="gateTamLoginBtn">',
       '      <span>' + I18n.t("tam.login") + '</span>',
@@ -119,7 +118,6 @@
     var self = this;
     var Auth = global.StudioAuth;
     var M = global.StudioModalView;
-    var errBox = document.getElementById("gateErrorBox");
 
     var tamBtn = document.getElementById("gateTamLoginBtn");
     if (tamBtn) {
