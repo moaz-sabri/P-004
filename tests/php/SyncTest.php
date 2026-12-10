@@ -2,12 +2,12 @@
 // Sync rules, and a full round trip on SQLite in memory.
 declare(strict_types=1);
 
-use App\Core\{HttpException, Migrator};
+use App\Core\{HttpException, Schema};
 use App\Repositories\{EntityRepository, UserRepository};
 use App\Services\{SpaceService, SyncService};
 
 $user = function (string $name): array {
-    Migrator::run();
+    Schema::ensure();
     // Accounts come from MS; the first one becomes admin, so tests pin the plain role.
     $users = new UserRepository();
     $id = $users->createFromMs('test-' . $name . '-' . bin2hex(random_bytes(3)), $name, 'user');

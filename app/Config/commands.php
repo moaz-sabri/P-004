@@ -1,5 +1,5 @@
 <?php
-// Project commands for `php bin/console` (migrate, migrate:baseline and migrate:status are built in).
+// Project commands for `php bin/console` (db:install and db:status are built in).
 declare(strict_types=1);
 
 use App\Models\User;

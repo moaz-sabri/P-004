@@ -9,7 +9,7 @@ docker compose logs -f app-004
 docker compose exec app-004 composer test
 docker compose down        # docker compose down -v يحذف القاعدة
 ```
-الخدمات: `app-004` (PHP-FPM، يشغّل `composer install` و`migrate` عند البدء)، `web-004` (nginx)، `mysql-004`، `phpmyadmin-004`، `node-004` (بناء ومراقبة الأصول).
+الخدمات: `app-004` (PHP-FPM، يشغّل `composer install` ويبني قاعدة فارغة من `database/schema.sql` عند البدء)، `web-004` (nginx)، `mysql-004`، `phpmyadmin-004`، `node-004` (بناء ومراقبة الأصول).
 
 ## استضافة PHP (الإنتاج)
 ```bash

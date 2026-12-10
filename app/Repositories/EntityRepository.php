@@ -7,7 +7,7 @@ use App\Core\Database;
 
 /**
  * The only place that reads and writes synced entities (projects, items, clients, categories) of one user.
- * To add a field or an entity: edit SCHEMA and add a migration.
+ * To add a field or an entity: edit SCHEMA and database/schema.sql, then reinstall (php bin/console db:install --fresh).
  * Field names are the client's; COLUMNS maps the few that differ from the snake_case columns.
  */
 final class EntityRepository

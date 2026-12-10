@@ -11,7 +11,7 @@ API_URL=http://127.0.0.1:8004/api npm run test:api   # على قاعدة تجر�
 ```
 Docker: `docker compose up -d` → http://127.0.0.1:8004 · phpMyAdmin http://127.0.0.1:9004 · `docker compose exec app-004 composer test`
 
-أوامر الخادم: `php bin/console migrate` · `php bin/console reminders:send` · `php bin/console help`.
+أوامر الخادم: `php bin/console db:install [--fresh]` · `php bin/console db:status` · `php bin/console reminders:send` · `php bin/console help`.
 
 ## أين أضيف
 
@@ -20,7 +20,7 @@ Docker: `docker compose up -d` → http://127.0.0.1:8004 · phpMyAdmin http://12
 | صفحة | `PageController::PAGES` + `templates/pages/<name>.twig` + `foundation.json` → `build.pages` (للعمل دون إنترنت) |
 | رابط في التنقل | `templates/partials/nav.twig` + أيقونة في `templates/icons/` |
 | نقطة API | `app/routes.php` → Controller → Service (القواعد) → Repository (الاستعلام) |
-| حقل لكيان متزامن | Migration جديدة `database/migrations/000N_*.sql` + `EntityRepository::SCHEMA` + `src/js/services/store.js` |
+| حقل لكيان متزامن | عمود في `database/schema.sql` (ثم `db:install --fresh`) + `EntityRepository::SCHEMA` + `src/js/services/store.js` |
 | صلاحية دور | `app/Services/AccessPolicy.php` |
 | أمر طرفية | `app/Config/commands.php` |
 | نص واجهة | `src/i18n/{ar,en,de}.json` (كل اللغات) ثم `{{ t('key') }}` مع `data-i18n="key"` في Twig، أو `I18n.t("key")` في JS، أو `Lang::t('key')` في PHP |

@@ -47,18 +47,18 @@ app/routes.php → Middleware (Localize · RequireAuth) → Controllers → Serv
 ## البيانات
 **على الجهاز** (localStorage، مفاتيح `p004.*`): `p004.data` (المشاريع، العناصر، الجهات، التصنيفات، الإعدادات)، `p004.syncQueue`، `p004.syncConflicts`، `p004.lastSync`، `p004.authUser`، `p004.dataOwner`، `p004.lang`، `p004.space`، `p004.kanbanPhases`، `p004.reminderLead`، `p004.week*`، `p004.agendaFilter`.
 
-**على الخادم** (MySQL، `database/migrations/0001_init.sql`):
+**على الخادم** (MySQL، ملف واحد `database/schema.sql`، بلا ترحيل):
 
 | الجدول | المحتوى |
 |---|---|
-| `users` | الحسابات (`role`: admin · manager · editor · viewer · user) |
+| `users` | الحسابات من MS (`ms_uid`، `plan`، جلسة MS) و`role`: admin · manager · editor · viewer · user |
 | `projects` · `items` · `clients` · `categories` | الكيانات المتزامنة، مفتاحها `(id, user_id)`، مع `client_ts` و`updated_ms` و`is_deleted` |
 | `user_settings` | إعدادات المستخدم (مفتاح/قيمة) |
 | `change_log` | كل تغيير: `applied` · `conflict` · `resolved` |
 | `spaces` · `space_members` | مساحة العائلة (عضو واحد لكل حساب) |
 | `reminders` · `push_subscriptions` · `app_keys` | التذكيرات المرسلة، الأجهزة، مفتاح VAPID |
 
-حقل جديد لكيان متزامن: عمود في Migration جديدة + سطر في `EntityRepository::SCHEMA` + الحقل في `src/js/services/store.js`.
+حقل جديد لكيان متزامن: عمود في `database/schema.sql` (ثم `db:install --fresh`) + سطر في `EntityRepository::SCHEMA` + الحقل في `src/js/services/store.js`.
 
 ## الإضافات
 - **Web Push** بلا مكتبات: رسالة فارغة موقّعة VAPID توقظ الـService Worker (`src/sw.extra.js`) فيسأل `/api/push` عمّا يعرضه. الخدمة `cron-004` تشغّل `php bin/console reminders:send` كل دقيقة.
