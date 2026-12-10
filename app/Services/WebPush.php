@@ -97,6 +97,7 @@ final class WebPush
             'follow_location' => 0,
             'ignore_errors' => true,
         ]]);
+        // @: an unreachable push service only warns; status 0 is logged by the caller.
         $stream = @fopen($endpoint, 'r', false, $context);
         if ($stream === false) {
             return 0;

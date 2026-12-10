@@ -61,7 +61,9 @@
     navigator.serviceWorker.getRegistration()
       .then(function (registration) { return registration && registration.pushManager.getSubscription(); })
       .then(function (subscription) { return subscription && subscription.unsubscribe(); })
-      .catch(function () {});
+      .catch(function (error) {
+        console.warn("[reminders] push unsubscribe failed", error);
+      });
   }
 
   function toast(message, type) {

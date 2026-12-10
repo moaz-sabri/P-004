@@ -125,7 +125,10 @@
     var sync = global.StudioSync;
     var flush = sync && sync.queue.length ? sync.sync() : Promise.resolve();
 
-    return flush.catch(function () {}).then(function () {
+    return flush.catch(function (error) {
+      // The queue length check below still asks before losing unsent changes.
+      console.warn("[sync] final sync before logout failed", error);
+    }).then(function () {
       if (sync && sync.queue.length && !global.confirm(I18n.t("auth.004"))) {
         return false;
       }

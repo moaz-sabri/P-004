@@ -6,6 +6,8 @@
     app.init();
     global.StudioApp = app;
     // Opening a page fetches what changed elsewhere, including what the family shared.
-    if (global.StudioSync) global.StudioSync.sync().catch(function () {});
+    if (global.StudioSync) global.StudioSync.sync().catch(function (error) {
+      console.warn("[sync] sync on open failed", error);
+    });
   });
 })(window);

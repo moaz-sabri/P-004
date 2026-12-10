@@ -158,7 +158,9 @@
     try {
       var saved = JSON.parse(localStorage.getItem(PHASES_KEY) || "null");
       if (Array.isArray(saved) && saved.length) defaults = saved;
-    } catch (e) {}
+    } catch (e) {
+      console.warn("[store] saved phases are not valid JSON; using defaults", e);
+    }
     // Built-in phases follow the interface language until the user renames them.
     return defaults.map(function (p) {
       if (/^(planning|preparation|execution|review|completion)$/.test(p.key)) p.label = I18n.defaultLabel("phase." + p.key, p.label);
