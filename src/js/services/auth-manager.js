@@ -1,7 +1,7 @@
 /* global I18n */
 /**
  * Studio Planner - Auth Manager
- * Manages the session. Accounts live in TAM: sign-in is a redirect (/auth/login → TAM → /auth/callback).
+ * Manages the session. Accounts live in MS: sign-in is a redirect (/auth/login → MS → /auth/callback).
  * Enforces registered account requirement for online sync,
  * while allowing local-only guest work offline.
  */
@@ -114,7 +114,7 @@
     });
   };
 
-  // Accounts live in TAM: the server sends the browser to the TAM sign-in page.
+  // Accounts live in MS: the server sends the browser to the MS sign-in page.
   AuthManager.prototype.startLogin = function () {
     global.location.href = "/auth/login";
   };
@@ -148,7 +148,7 @@
     this._notify();
   };
 
-  // Back from TAM with ?auth_error=…: tell the user, then clean the URL.
+  // Back from MS with ?auth_error=…: tell the user, then clean the URL.
   AuthManager.prototype._reportLoginError = function () {
     var params = new URLSearchParams(global.location.search);
     if (!params.has("auth_error")) return;
@@ -156,7 +156,7 @@
     params.delete("auth_error");
     var qs = params.toString();
     global.history.replaceState(null, "", global.location.pathname + (qs ? "?" + qs : "") + global.location.hash);
-    var key = code === "accounts_disabled" ? "auth.accounts_disabled" : "tam.error";
+    var key = code === "accounts_disabled" ? "auth.accounts_disabled" : "ms.error";
     var M = global.StudioModalView;
     if (M && M.showToast) M.showToast(I18n.t(key), "error", 7000);
     else global.alert(I18n.t(key));

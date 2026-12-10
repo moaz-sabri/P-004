@@ -1,6 +1,6 @@
 /* global I18n */
 /**
- * Studio Planner - Auth Gate View (sign in through TAM, or continue on this device)
+ * Studio Planner - Auth Gate View (sign in through MS, or continue on this device)
  * Prevents using the site online/on web without an account.
  * When authenticated, claims and associates local offline data to the registered user.
  */
@@ -99,9 +99,9 @@
         '</div>'
       ].join("") : ""),
 
-      '    <p class="gate-guest-note">' + I18n.t("tam.one_account") + '</p>',
-      '    <button type="button" class="btn btn-primary btn-block" style="padding: 12px; font-size: 1rem; margin-top: 14px;" id="gateTamLoginBtn">',
-      '      <span>' + I18n.t("tam.login") + '</span>',
+      '    <p class="gate-guest-note">' + I18n.t("ms.one_account") + '</p>',
+      '    <button type="button" class="btn btn-primary btn-block" style="padding: 12px; font-size: 1rem; margin-top: 14px;" id="gateMsLoginBtn">',
+      '      <span>' + I18n.t("ms.login") + '</span>',
       '    </button>',
 
       '    <button type="button" class="btn btn-outline-secondary btn-block" id="gateGuestBtn" style="margin-top: 10px;">' + I18n.t("authgate.018") + '</button>',
@@ -119,11 +119,11 @@
     var Auth = global.StudioAuth;
     var M = global.StudioModalView;
 
-    var tamBtn = document.getElementById("gateTamLoginBtn");
-    if (tamBtn) {
-      tamBtn.addEventListener("click", function () {
-        tamBtn.disabled = true;
-        tamBtn.innerHTML = '<span>' + I18n.t("tam.redirecting") + '</span>';
+    var msBtn = document.getElementById("gateMsLoginBtn");
+    if (msBtn) {
+      msBtn.addEventListener("click", function () {
+        msBtn.disabled = true;
+        msBtn.innerHTML = '<span>' + I18n.t("ms.redirecting") + '</span>';
         Auth.startLogin();
       });
     }

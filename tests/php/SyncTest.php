@@ -8,9 +8,9 @@ use App\Services\{SpaceService, SyncService};
 
 $user = function (string $name): array {
     Migrator::run();
-    // Accounts come from TAM; the first one becomes admin, so tests pin the plain role.
+    // Accounts come from MS; the first one becomes admin, so tests pin the plain role.
     $users = new UserRepository();
-    $id = $users->createFromTam('test-' . $name . '-' . bin2hex(random_bytes(3)), $name, 'user');
+    $id = $users->createFromMs('test-' . $name . '-' . bin2hex(random_bytes(3)), $name, 'user');
     $users->setRole($id, 'user');
     return (array) (new UserRepository())->find($id);
 };

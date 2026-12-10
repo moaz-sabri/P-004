@@ -5,7 +5,7 @@ namespace App\Repositories;
 
 use App\Models\User;
 
-/** Accounts live in TAM; this table keeps the TAM id, the plan key, the TAM session and the project role. */
+/** Accounts live in MS; this table keeps the MS id, the plan key, the MS session and the project role. */
 final class UserRepository
 {
     private const PUBLIC = ['id', 'username', 'name', 'email', 'role', 'plan'];
@@ -17,26 +17,26 @@ final class UserRepository
         return $user ? self::shape($user->toArray()) : null;
     }
 
-    public function findByTamUid(string $tamUid): ?array
+    public function findByMsUid(string $msUid): ?array
     {
-        $user = User::query()->where('tam_uid', $tamUid)->first(self::PUBLIC);
+        $user = User::query()->where('ms_uid', $msUid)->first(self::PUBLIC);
         return $user ? self::shape($user->toArray()) : null;
     }
 
     /** @return array{refresh:?string,checked_at:int} */
-    public function tamSession(int $id): array
+    public function msSession(int $id): array
     {
-        $row = User::query()->find($id, ['tam_refresh', 'tam_checked_at']);
-        return ['refresh' => $row?->getAttribute('tam_refresh') ?: null, 'checked_at' => (int) ($row?->getAttribute('tam_checked_at') ?? 0)];
+        $row = User::query()->find($id, ['ms_refresh', 'ms_checked_at']);
+        return ['refresh' => $row?->getAttribute('ms_refresh') ?: null, 'checked_at' => (int) ($row?->getAttribute('ms_checked_at') ?? 0)];
     }
 
-    /** First TAM account on this project becomes its admin. */
-    public function createFromTam(string $tamUid, string $name, string $plan): int
+    /** First MS account on this project becomes its admin. */
+    public function createFromMs(string $msUid, string $name, string $plan): int
     {
-        $role = User::query()->where('role', 'admin')->whereNotNull('tam_uid')->exists() ? 'user' : 'admin';
+        $role = User::query()->where('role', 'admin')->whereNotNull('ms_uid')->exists() ? 'user' : 'admin';
         return (int) User::query()->create([
-            'tam_uid' => $tamUid,
-            'username' => 'u' . substr(hash('sha256', $tamUid), 0, 12),
+            'ms_uid' => $msUid,
+            'username' => 'u' . substr(hash('sha256', $msUid), 0, 12),
             'name' => $name,
             'email' => '',
             'password_hash' => '',
@@ -45,9 +45,9 @@ final class UserRepository
         ])->getKey();
     }
 
-    public function saveTamSession(int $id, ?string $refresh, ?string $name = null, ?string $plan = null): void
+    public function saveMsSession(int $id, ?string $refresh, ?string $name = null, ?string $plan = null): void
     {
-        $data = ['tam_refresh' => $refresh, 'tam_checked_at' => time()];
+        $data = ['ms_refresh' => $refresh, 'ms_checked_at' => time()];
         if ($name !== null && $name !== '') {
             $data['name'] = $name;
         }
@@ -58,12 +58,12 @@ final class UserRepository
     }
 
     /**
-     * Claims the right to renew the TAM session. Refresh tokens rotate, so two parallel
+     * Claims the right to renew the MS session. Refresh tokens rotate, so two parallel
      * requests must not both spend the same one (the loser would end a valid session).
      */
     public function claimRenewal(int $id, int $seenCheckedAt): bool
     {
-        return User::query()->whereKey($id)->where('tam_checked_at', $seenCheckedAt)->update(['tam_checked_at' => time()]) === 1;
+        return User::query()->whereKey($id)->where('ms_checked_at', $seenCheckedAt)->update(['ms_checked_at' => time()]) === 1;
     }
 
     public function setRole(int $id, string $role): void
@@ -73,7 +73,7 @@ final class UserRepository
 
     public function all(): array
     {
-        return User::query()->whereNotNull('tam_uid')->orderBy('id')->get([...self::PUBLIC, 'created_at'])->toArray();
+        return User::query()->whereNotNull('ms_uid')->orderBy('id')->get([...self::PUBLIC, 'created_at'])->toArray();
     }
 
     private static function shape(array $u): array

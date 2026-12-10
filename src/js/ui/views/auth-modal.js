@@ -1,6 +1,6 @@
 /* global I18n */
 /**
- * Studio Planner - Auth Dialog (sign in through TAM & user account)
+ * Studio Planner - Auth Dialog (sign in through MS & user account)
  * Native <dialog> with the shared .app-dialog style.
  */
 (function (global) {
@@ -41,7 +41,7 @@
         '  <h4 class="user-profile-name">' + U.escapeHtml(user.name || user.username) + '</h4>',
         '  <div class="user-profile-meta">',
         '    <span class="user-role-badge">' + (user.role === "admin" ? I18n.t("auth.007") : I18n.t("auth.008")) + '</span>',
-        '    <span class="user-username-badge">' + I18n.t("tam.plan") + ': ' + U.escapeHtml(user.plan || "user") + '</span>',
+        '    <span class="user-username-badge">' + I18n.t("ms.plan") + ': ' + U.escapeHtml(user.plan || "user") + '</span>',
         '  </div>',
         (user.email ? '  <p style="color:var(--ink-secondary); font-size:0.85rem; margin-bottom:12px;">' + U.escapeHtml(user.email) + '</p>' : ''),
         '  <div class="auth-sync-status-card">',
@@ -61,8 +61,8 @@
       contentHtml = [
         noticeHtml,
         '<div class="auth-form-container">',
-        '  <p class="auth-hint">' + I18n.t("tam.one_account") + '</p>',
-        '  <button type="button" class="btn btn-primary btn-block" id="authTamLoginBtn">' + I18n.t("tam.login") + '</button>',
+        '  <p class="auth-hint">' + I18n.t("ms.one_account") + '</p>',
+        '  <button type="button" class="btn btn-primary btn-block" id="authMsLoginBtn">' + I18n.t("ms.login") + '</button>',
         '</div>'
       ].join("");
     }
@@ -133,10 +133,10 @@
         });
       }
     } else {
-      var tamBtn = document.getElementById("authTamLoginBtn");
-      tamBtn.addEventListener("click", function () {
-        tamBtn.disabled = true;
-        tamBtn.textContent = I18n.t("tam.redirecting");
+      var msBtn = document.getElementById("authMsLoginBtn");
+      msBtn.addEventListener("click", function () {
+        msBtn.disabled = true;
+        msBtn.textContent = I18n.t("ms.redirecting");
         auth.startLogin();
       });
     }

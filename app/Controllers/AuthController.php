@@ -13,7 +13,7 @@ final class AuthController
     {
     }
 
-    /** GET /auth/login → TAM sign-in page. */
+    /** GET /auth/login → MS sign-in page. */
     public function login(Request $r): Response
     {
         try {
@@ -23,7 +23,7 @@ final class AuthController
         }
     }
 
-    /** GET /auth/callback?code&state → back from TAM. */
+    /** GET /auth/callback?code&state → back from MS. */
     public function callback(Request $r): Response
     {
         if ($r->str('error', 50) !== '') {
@@ -32,10 +32,10 @@ final class AuthController
         try {
             $this->auth->completeLogin($r->str('code', 200), $r->str('state', 200), $r->cookie(AuthService::STATE_COOKIE), $r->ip());
         } catch (HttpException $e) {
-            Logger::error('TAM callback failed: ' . $e->errorCode . ' (state cookie ' . ($r->cookie(AuthService::STATE_COOKIE) === null ? 'missing' : 'present') . ')');
+            Logger::error('MS callback failed: ' . $e->errorCode . ' (state cookie ' . ($r->cookie(AuthService::STATE_COOKIE) === null ? 'missing' : 'present') . ')');
             return Response::redirect(url('/') . '?auth_error=' . rawurlencode($e->errorCode));
         } catch (\Throwable $e) {
-            Logger::error('TAM callback crashed: ' . $e->getMessage());
+            Logger::error('MS callback crashed: ' . $e->getMessage());
             throw $e;
         }
         return Response::redirect(url('/') . '?signed_in=1');

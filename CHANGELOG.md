@@ -3,7 +3,7 @@
 ## [Unreleased]
 - Foundation Standard 2.2.0: `npm run package` يبني زيب النشر.
 ### Changed
-- Foundation Standard 2.4.0 (بلا الوحدة `tam-sync`: الدخول هنا إلزامي).
+- Foundation Standard 2.4.0 (بلا الوحدة `ms-sync`: الدخول هنا إلزامي).
 - Foundation Standard 2.1.0: الخادم صار Foundation full-stack — `app/` (Controllers · Services · Repositories · Models\User) فوق `app/Core` المشترك، بدل `api/*.php`.
 - قاعدة البيانات: `database/migrations/0001_init.sql` (MySQL/SQLite)، أعمدة snake_case (`color_class`)، `updated_ms`/`server_ts` بالملّي ثانية. **القواعد القديمة لا تُرحَّل**: ابدأ بقاعدة جديدة.
 - الردود `{ ok, data }` / `{ ok: false, error: { code, message } }`؛ المسارات: `/api/auth/claim`، `/api/users`، `/api/users/{id}/role`، `/api/change-log`.
@@ -15,5 +15,5 @@
 - الترخيص MIT.
 
 ### Removed
-- بقايا الدخول المحلي: `gateErrorBox` (أخطاء TAM تظهر كتنبيه من `auth-manager`) وأنماط `.auth-tabs`/`.auth-tab-btn`/`.auth-error-msg`/`.auth-gate-footer`؛ كان ESLint يفشل بـ `errBox` غير المستخدم.
+- بقايا الدخول المحلي: `gateErrorBox` (أخطاء MS تظهر كتنبيه من `auth-manager`) وأنماط `.auth-tabs`/`.auth-tab-btn`/`.auth-error-msg`/`.auth-gate-footer`؛ كان ESLint يفشل بـ `errBox` غير المستخدم.
 - `api/`، `webpack.config.js`، `deploy/`، `docker-compose.prod.yml`، `dist/`، ترحيل `mazen-planner-v1`، والمعالجات inline (CSP بلا `unsafe-inline` للسكربت).

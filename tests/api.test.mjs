@@ -1,5 +1,5 @@
 // Runs against a live API: API_URL=http://127.0.0.1:8004/api npm run test:api
-// Use a disposable database: it creates accounts. Accounts live in TAM, so test accounts come from
+// Use a disposable database: it creates accounts. Accounts live in MS, so test accounts come from
 // `php bin/console user:test-session` (SESSION_CMD overrides how it is run).
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
